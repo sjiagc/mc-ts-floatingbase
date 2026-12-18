@@ -1,0 +1,15 @@
+{
+  "itemGroup.floatingbase": "Floating Base Tab",
+  "block.floatingbase.example_block": "Example Block",
+  "item.floatingbase.example_item": "Example Item",
+  "item.floatingbase.fuel": "Fuel",
+  "item.floatingbase.fb": "Floating Base",
+
+  "floatingbase.configuration.title": "Floating Base Configs",
+  "floatingbase.configuration.section.floatingbase.common.toml": "Floating Base Configs",
+  "floatingbase.configuration.section.floatingbase.common.toml.title": "Floating Base Configs",
+  "floatingbase.configuration.items": "Item List",
+  "floatingbase.configuration.logDirtBlock": "Log Dirt Block",
+  "floatingbase.configuration.magicNumberIntroduction": "Magic Number Text",
+  "floatingbase.configuration.magicNumber": "Magic Number"
+}
