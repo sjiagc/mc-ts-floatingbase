@@ -1,0 +1,39 @@
+{
+  "parent": "floatingbase:fb",
+  "display": {
+    "icon": {
+      "id": "floatingbase:fuel"
+    },
+    "title": {
+      "translate": "advancements.floatingbase.fuel.title"
+    },
+    "description": {
+      "translate": "advancements.floatingbase.fuel.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "floatingbase": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "floatingbase:fb",
+            "count": {
+              "min": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "floatingbase:fuel"
+    ]
+  }
+}

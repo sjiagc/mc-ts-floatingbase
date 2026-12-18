@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "floatingbase:fb"
+    },
+    "title": {
+      "translate": "advancements.floatingbase.fb.title"
+    },
+    "description": {
+      "translate": "advancements.floatingbase.fb.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "floatingbase:background/advancement"
+  },
+  "criteria": {
+    "floatingbase": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:diamond_block",
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": "minecraft:lapis_block",
+            "count": {
+              "min": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "floatingbase:fb"
+    ]
+  }
+}

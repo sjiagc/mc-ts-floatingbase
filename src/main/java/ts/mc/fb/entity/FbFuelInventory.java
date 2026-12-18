@@ -1,0 +1,34 @@
+package ts.mc.fb.entity;
+
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import ts.mc.fb.setup.FbItems;
+
+/**
+ * The chest a floating base burns fuel from. Any item can be stored, but only Floating Base Fuel is consumed.
+ */
+public class FbFuelInventory extends FbInventory {
+
+    FbFuelInventory(FbEntity owner) {
+        super(owner);
+    }
+
+    /**
+     * Removes up to {@code amount} fuel items.
+     *
+     * @return how many of the requested items could not be removed because the chest ran out of fuel
+     */
+    int deductFuel(int amount) {
+        SimpleContainer container = getContainer();
+        for (int i = 0; amount > 0 && i < container.getContainerSize(); ++i) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.is(FbItems.FUEL.get()))
+                continue;
+            int taken = Math.min(stack.getCount(), amount);
+            stack.shrink(taken);
+            amount -= taken;
+        }
+        container.setChanged();
+        return amount;
+    }
+}

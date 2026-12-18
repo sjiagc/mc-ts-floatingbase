@@ -36,11 +36,12 @@ displayName="${mod_name}" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="Tom Shen"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-A NeoForge mod for Minecraft 26.3.
+A large floating vehicle that sails on water, dives under it and flies on electricity made from fuel.
+Carries up to 4 players and 4 mobs, with a fuel chest and 10 on-board chests.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

@@ -1,0 +1,473 @@
+package ts.mc.fb.entity;
+
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidType;
+import ts.mc.fb.setup.FbItems;
+
+/**
+ * The floating base: a large vehicle for up to 4 players and 4 other mobs. It floats on and dives under water,
+ * flies on electricity made from fuel in its fuel chest, and carries 10 extra chests.
+ */
+public class FbEntity extends Entity {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final String NBT_KEY_ENTITY_TAG = "EntityTag";
+    private static final String NBT_KEY_ELECTRICITY = "electricity";
+    private static final String NBT_KEY_FUEL_INVENTORY = "fuelInventory";
+    private static final String NBT_KEY_INVENTORIES = "inventories";
+    private static final String NBT_KEY_INVENTORY_SIZE = "size";
+    private static final String NBT_KEY_INVENTORY_PATTERN = "inventory_%02d";
+
+    private static final double MOMENTUM = 0.05F;
+    private static final int TURN_SPEED = 3;    // Degrees per tick
+    public static final int INVENTORY_COUNT = 10;
+    private static final int FUEL_CONVERT_BATCH_COUNT = 4;
+    private static final int FUEL_ELECTRICITY_CONVERT_RATE = 500;
+    private static final int ELECTRICITY_CHARGE_WATER_LEVEL = 100;
+
+    private static final int PASSENGER_PLAYER_CAPACITY = 4;
+    private static final int PASSENGER_OTHER_CAPACITY = 4;
+    // Where passengers' feet go, relative to the base, before rotating by the base's yaw.
+    private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
+            new Vec3(1.0, 0.45, 0.0),
+            new Vec3(0.0, 0.45, -1.0),
+            new Vec3(0.0, 0.45, 1.0),
+            new Vec3(-1.0, 0.45, 0.0)
+    };
+    private static final Vec3[] PASSENGER_OTHER_OFFSETS = {
+            new Vec3(1.5, 2.8, -1.5),
+            new Vec3(1.5, 2.8, 1.5),
+            new Vec3(-1.5, 2.8, -1.5),
+            new Vec3(-1.5, 2.8, 1.5)
+    };
+
+    private static final EntityDataAccessor<Float> DATA_ELECTRICITY =
+            SynchedEntityData.defineId(FbEntity.class, EntityDataSerializers.FLOAT);
+
+    private final FbFuelInventory fuelInventory;
+    private final FbInventory[] inventories;
+    // Driver input, set on the driving client by the key bindings.
+    private boolean rising;
+    private boolean sinking;
+    private float deltaRotation;
+    // Server only: where the base was when electricity was last charged for movement.
+    private @Nullable Vec3 lastChargedPosition;
+    private float lastChargedYRot;
+
+    public FbEntity(EntityType<? extends FbEntity> type, Level level) {
+        super(type, level);
+        fuelInventory = new FbFuelInventory(this);
+        inventories = new FbInventory[INVENTORY_COUNT];
+        for (int i = 0; i < INVENTORY_COUNT; ++i) {
+            inventories[i] = new FbInventory(this);
+        }
+    }
+
+    // ---- Inventories -------------------------------------------------------------------------------------------
+
+    public void openFuelInventory(ServerPlayer player) {
+        player.openMenu(fuelInventory);
+    }
+
+    public void openInventory(ServerPlayer player, int index) {
+        if (index < 0 || index >= INVENTORY_COUNT) {
+            LOGGER.error("Open inventory failed: index {} out of range", index);
+            return;
+        }
+        player.openMenu(inventories[index]);
+    }
+
+    // ---- Electricity -------------------------------------------------------------------------------------------
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ELECTRICITY, 0.0F);
+    }
+
+    public float getElectricity() {
+        return entityData.get(DATA_ELECTRICITY);
+    }
+
+    private void setElectricity(float electricity) {
+        entityData.set(DATA_ELECTRICITY, electricity);
+    }
+
+    /** Burns fuel whenever the stored electricity drops below the charge level. */
+    private void updateElectricity() {
+        if (getElectricity() >= ELECTRICITY_CHARGE_WATER_LEVEL)
+            return;
+        int consumed = FUEL_CONVERT_BATCH_COUNT - fuelInventory.deductFuel(FUEL_CONVERT_BATCH_COUNT);
+        if (consumed > 0)
+            setElectricity(getElectricity() + consumed * FUEL_ELECTRICITY_CONVERT_RATE);
+    }
+
+    /** Movement and turning cost electricity, multiplied by the number of passengers. */
+    private void chargeElectricityForMovement() {
+        Vec3 position = position();
+        float yRot = getYRot();
+        if (lastChargedPosition != null) {
+            double moved = position.distanceTo(lastChargedPosition) + Mth.degreesDifferenceAbs(lastChargedYRot, yRot) / 5.0;
+            if (!isSmallAbsValue(moved)) {
+                float deduct = (float) (getPassengers().size() * moved);
+                setElectricity(Math.max(0.0F, getElectricity() - deduct));
+            }
+        }
+        lastChargedPosition = position;
+        lastChargedYRot = yRot;
+    }
+
+    // ---- Ticking and movement ----------------------------------------------------------------------------------
+
+    @Override
+    public void tick() {
+        setXRot(0.0F);
+        super.tick();
+        if (isLocalInstanceAuthoritative()) {
+            updateMotion();
+            if (level().isClientSide())
+                drive();
+            move(MoverType.SELF, getDeltaMovement());
+        } else {
+            setDeltaMovement(Vec3.ZERO);
+        }
+
+        if (level() instanceof ServerLevel) {
+            updateElectricity();
+            chargeElectricityForMovement();
+        }
+
+        applyEffectsFromBlocks();
+        List<Entity> entities = level().getEntities(this, getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
+        boolean canPickUp = !level().isClientSide();
+        for (Entity entity : entities) {
+            if (entity.hasPassenger(this))
+                continue;
+            if (canPickUp
+                    && entity instanceof LivingEntity
+                    && !(entity instanceof WaterAnimal)
+                    && !(entity instanceof Player)
+                    && !entity.isPassenger()
+                    && entity.getBbWidth() < getBbWidth()
+                    && canAddPassenger(entity)) {
+                entity.startRiding(this);
+            } else {
+                push(entity);
+            }
+        }
+    }
+
+    /** Applies momentum, and floats the base to the surface (or lets it sink on land) when nobody is driving. */
+    private void updateMotion() {
+        double vertical = 0.0;
+        if (!(getControllingPassenger() instanceof Player)) {
+            vertical = 0.2 * (isAboveWater() ? 0 : (isInWater() ? 1 : -1));
+        } else if (onGround()) {
+            vertical = -0.2;
+        }
+        Vec3 motion = getDeltaMovement();
+        setDeltaMovement(preventSmallAbsValue(motion.x * MOMENTUM),
+                preventSmallAbsValue(motion.y * MOMENTUM + vertical),
+                preventSmallAbsValue(motion.z * MOMENTUM));
+        deltaRotation *= (float) MOMENTUM;
+    }
+
+    /** Runs on the driving client: turns the driver's input into movement. */
+    private void drive() {
+        if (!(getControllingPassenger() instanceof Player driver))
+            return;
+        float forward = driver.zza;
+        float upward = rising ? 1.0F : (sinking ? -1.0F : 0.0F);
+        float turn = driver.xxa > 0 ? -TURN_SPEED : (driver.xxa < 0 ? TURN_SPEED : 0.0F);
+
+        if (getElectricity() <= 0) {
+            // Out of power: no driving or turning; it can only float up in water or sink on land.
+            forward = 0.0F;
+            turn = 0.0F;
+            upward = isInWater() ? Math.max(upward, 0.0F) : Math.min(upward, 0.0F);
+        }
+        if (isAboveWater())
+            upward /= 25;
+
+        deltaRotation += turn;
+        setYRot(getYRot() + deltaRotation);
+        float yRotRad = getYRot() * Mth.DEG_TO_RAD;
+        setDeltaMovement(getDeltaMovement().add(Mth.sin(-yRotRad) * forward, upward, Mth.cos(yRotRad) * forward));
+    }
+
+    public void setRising(boolean rising) {
+        this.rising = rising;
+    }
+
+    public void setSinking(boolean sinking) {
+        this.sinking = sinking;
+    }
+
+    public boolean isSafeToDismount() {
+        return onGround() || isAboveWater();
+    }
+
+    private boolean isAboveWater() {
+        Vec3 pos = position();
+        return level().getBlockState(BlockPos.containing(pos)).is(Blocks.WATER)
+                && level().getBlockState(BlockPos.containing(pos.add(0, 1.5, 0))).is(Blocks.AIR);
+    }
+
+    // Keeps the server from kicking the driver for "floating a vehicle too long".
+    @Override
+    public boolean isFlyingVehicle() {
+        return true;
+    }
+
+    @Override
+    public float maxUpStep() {
+        return 0.9999F;
+    }
+
+    // ---- Passengers --------------------------------------------------------------------------------------------
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof Player player ? player : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        if (passenger.getVehicle() == this)
+            return false;
+        boolean isPlayer = passenger instanceof Player;
+        long sameKind = getPassengers().stream().filter(p -> (p instanceof Player) == isPlayer).count();
+        return sameKind < (isPlayer ? PASSENGER_PLAYER_CAPACITY : PASSENGER_OTHER_CAPACITY);
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+        boolean isPlayer = passenger instanceof Player;
+        Vec3[] offsets = isPlayer ? PASSENGER_PLAYER_OFFSETS : PASSENGER_OTHER_OFFSETS;
+        int index = 0;
+        for (Entity other : getPassengers()) {
+            if (other == passenger)
+                break;
+            if ((other instanceof Player) == isPlayer)
+                ++index;
+        }
+        Vec3 feet = index < offsets.length ? offsets[index] : new Vec3(0.0, 5.0, 0.0);
+        // The game subtracts the passenger's own attachment point, so add it back to place the passenger's feet at `feet`.
+        double y = feet.y + passenger.getVehicleAttachmentPoint(this).y;
+        return new Vec3(feet.x, y, feet.z).yRot(-getYRot() * Mth.DEG_TO_RAD - Mth.HALF_PI);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (isInWater())
+            passenger.setAirSupply(passenger.getMaxAirSupply());
+        passenger.setYRot(passenger.getYRot() + deltaRotation);
+        passenger.setYHeadRot(passenger.getYHeadRot() + deltaRotation);
+        clampRotation(passenger);
+        if (passenger instanceof Animal animal && getPassengers().size() > 1) {
+            int turn = animal.getId() % 2 == 0 ? 90 : 270;
+            animal.setYBodyRot(animal.yBodyRot + turn);
+            animal.setYHeadRot(animal.getYHeadRot() + turn);
+        }
+    }
+
+    @Override
+    public void onPassengerTurned(Entity passenger) {
+        clampRotation(passenger);
+    }
+
+    /** Keeps passengers facing roughly the way the base faces, like a boat does. */
+    private void clampRotation(Entity passenger) {
+        passenger.setYBodyRot(getYRot());
+        float delta = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float clamped = Mth.clamp(delta, -105.0F, 105.0F);
+        passenger.yRotO += clamped - delta;
+        passenger.setYRot(passenger.getYRot() + clamped - delta);
+        passenger.setYHeadRot(passenger.getYRot());
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        AABB box = getBoundingBox();
+        return new Vec3(box.maxX + 1, box.minY + 1, passenger.getZ());
+    }
+
+    @Override
+    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
+        return true;
+    }
+
+    // ---- Interaction and damage --------------------------------------------------------------------------------
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (player.isSecondaryUseActive()) {
+            // Sneak + use opens the fuel chest.
+            if (player instanceof ServerPlayer serverPlayer)
+                openFuelInventory(serverPlayer);
+            return InteractionResult.SUCCESS;
+        }
+        if (!level().isClientSide())
+            return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.FAIL;
+        return player.getRootVehicle() == getRootVehicle() ? InteractionResult.FAIL : InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (isRemoved() || !canBeShrunkBy(source))
+            return false;
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS))
+            dropAsItem(level);
+        discard();
+        return true;
+    }
+
+    /** Only a player who isn't on board, holding a shrink ray in the main hand, can break a base. */
+    private boolean canBeShrunkBy(DamageSource source) {
+        if (!(source.getEntity() instanceof Player player))
+            return false;
+        if (player.isPassengerOfSameVehicle(this))
+            return false;
+        return player.getMainHandItem().is(FbItems.SHRINK_RAY.get());
+    }
+
+    private void dropAsItem(ServerLevel level) {
+        ItemStack stack = new ItemStack(FbItems.FB.get());
+        CompoundTag tag = new CompoundTag();
+        tag.put(NBT_KEY_ENTITY_TAG, saveContents());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        spawnAtLocation(level, stack);
+    }
+
+    @Override
+    public void push(Entity entity) {
+        if (entity instanceof FbEntity) {
+            if (entity.getBoundingBox().minY < getBoundingBox().maxY)
+                super.push(entity);
+        } else if (entity.getBoundingBox().minY <= getBoundingBox().minY) {
+            super.push(entity);
+        }
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return true;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
+    @Override
+    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+        return false;
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(FbItems.FB.get());
+    }
+
+    // ---- Saving ------------------------------------------------------------------------------------------------
+
+    /** Restores electricity and chest contents saved in an item dropped by a broken base. */
+    public void initFromItemStack(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null)
+            return;
+        data.copyTag().getCompound(NBT_KEY_ENTITY_TAG).ifPresent(this::loadContents);
+    }
+
+    private CompoundTag saveContents() {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registryAccess());
+            addAdditionalSaveData(output);
+            return output.buildResult();
+        }
+    }
+
+    private void loadContents(CompoundTag tag) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), LOGGER)) {
+            readAdditionalSaveData(TagValueInput.create(reporter, registryAccess(), tag));
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        setElectricity(input.getFloatOr(NBT_KEY_ELECTRICITY, 0.0F));
+        fuelInventory.load(input.childOrEmpty(NBT_KEY_FUEL_INVENTORY));
+        ValueInput inventoriesInput = input.childOrEmpty(NBT_KEY_INVENTORIES);
+        int savedCount = inventoriesInput.getIntOr(NBT_KEY_INVENTORY_SIZE, INVENTORY_COUNT);
+        if (savedCount != INVENTORY_COUNT)
+            LOGGER.error("Inventory count doesn't match: got {}, expected {}", savedCount, INVENTORY_COUNT);
+        int countToRead = Math.min(INVENTORY_COUNT, savedCount);
+        for (int i = 0; i < countToRead; ++i) {
+            inventories[i].load(inventoriesInput.childOrEmpty(String.format(NBT_KEY_INVENTORY_PATTERN, i)));
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putFloat(NBT_KEY_ELECTRICITY, getElectricity());
+        fuelInventory.save(output.child(NBT_KEY_FUEL_INVENTORY));
+        ValueOutput inventoriesOutput = output.child(NBT_KEY_INVENTORIES);
+        inventoriesOutput.putInt(NBT_KEY_INVENTORY_SIZE, INVENTORY_COUNT);
+        for (int i = 0; i < INVENTORY_COUNT; ++i) {
+            inventories[i].save(inventoriesOutput.child(String.format(NBT_KEY_INVENTORY_PATTERN, i)));
+        }
+    }
+
+    // ---- Helpers -----------------------------------------------------------------------------------------------
+
+    private static double preventSmallAbsValue(double value) {
+        return isSmallAbsValue(value) ? 0.0 : value;
+    }
+
+    private static boolean isSmallAbsValue(double value) {
+        return Math.abs(value) <= 1e-6;
+    }
+}
