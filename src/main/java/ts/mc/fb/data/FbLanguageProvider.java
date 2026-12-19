@@ -46,9 +46,12 @@ public class FbLanguageProvider extends LanguageProvider {
 
         add("key.category.floatingbase.fb", "Floating Base");
         add("key.floatingbase.rise", "Rise");
-        add("key.floatingbase.sink", "Sink");
         add("key.floatingbase.immersive", "Toggle Immersive View");
         add("key.floatingbase.panel", "Open Control Panel");
+        add("key.floatingbase.auto_land", "Auto Land");
+        add("message.floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
+        add("message.floatingbase.auto_land.cancelled", "Auto-landing cancelled");
+        add("message.floatingbase.auto_land.done", "Landed");
 
         add("floatingbase.configuration.title", "Floating Base Settings");
         add("floatingbase.configuration.section.floatingbase.synced.toml", "Floating Base Settings");

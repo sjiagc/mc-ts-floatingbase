@@ -129,7 +129,7 @@ Handled in `FbCommonEvents` and `FbEntity.positionRider`:
 ### Dismounting
 
 - **When players can get off:** only while the base is on the ground or at the water surface, and is neither in lava nor under water (`isSafeToDismount`). "At the surface" means water, including waterlogged blocks, at the base's position, with open space and no water 1.5 blocks above. "Under water" means water 1.5 blocks above the base's bottom; it blocks getting off even when the base rests on a lake or sea floor, and lava blocks it on a lava pool's floor, because a passenger put out there would no longer be protected.
-- **Where the rule is enforced:** on the client, `FbClientEvents` clears the sneak input so the client doesn't predict a dismount. On the server, `FbCommonEvents` cancels a sneaking player's dismount request. Other dismounts still go through: the base being removed, the player dying, teleporting or leaving.
+- **Where the rule is enforced:** on the client, `FbClientEvents` clears the sneak input where getting off isn't allowed, so the client doesn't predict a dismount. For the driver, that held Sneak sets the base's sinking flag instead; a Sneak press used for sinking keeps being cleared until it's released, so landing with Sneak held doesn't drop the driver off. At the water surface the driver's Sneak is also held back: held for 10 ticks it starts sinking (diving), and a shorter tap sends the `get_off` payload when released, which the server honours only if `isSafeToDismount()`. "On the ground" uses `isResting()`, which also checks for collision just below the base, because `onGround()` isn't updated until the base moves, so a freshly placed base wouldn't count. On the server, `FbCommonEvents` cancels a sneaking player's dismount request. Other dismounts still go through: the base being removed, the player dying, teleporting or leaving.
 - **Where passengers land:** `getDismountLocationForPassenger` searches for a safe spot just outside the base with vanilla's `DismountHelper.findSafeDismountLocation`, which requires a floor, room, and nothing dangerous such as lava or fire.
   1. Ground level all round first, then one block lower, then higher up to the base's top.
   2. At each level, the passenger's right, left, the corners, behind and ahead.
@@ -172,18 +172,24 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 ## Client
 
 - **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
-- **Key bindings:** `FbKeyBindings` registers Rise (Space), Sink (C), Immersive view (Ctrl+I) and Control panel (Ctrl+P) under the "Floating Base" category. Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload.
+- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+S), Immersive view (Ctrl+I) and Control panel (Ctrl+P) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload.
+- **Auto-land:** Ctrl+S toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+S doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". NeoForge still reports plain S as held while Ctrl+S is pressed, so the base ignores backward input while the Ctrl+S binding is down (`setIgnoreBackward`). Only the driver's client simulates movement, so this needs no network message.
 - **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
 
 ## Networking
 
-There is one custom payload: `floatingbase:open_panel`, from client to server, with no data. Ctrl+P sends it, and the server opens the panel if the player is riding a base. Everything else uses vanilla mechanisms:
+There are two custom payloads, both from client to server with no data:
+
+- `floatingbase:open_panel`: Ctrl+P sends it, and the server opens the panel if the player is riding a base.
+- `floatingbase:get_off`: a driver's short tap of Sneak at the water surface. The server makes the player get off if `isSafeToDismount()`.
+
+Everything else uses vanilla mechanisms:
 
 - entity data for electricity;
 - menu data slots and button clicks for the panel;
 - vehicle movement packets for driving.
 
-The payload protocol version is `"1"`. Bump it if the payload changes.
+The payload protocol version is `"1"`. Bump it if a payload changes.
 
 ## Configuration
 

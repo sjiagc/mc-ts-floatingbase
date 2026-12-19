@@ -94,6 +94,9 @@ public class FbEntity extends Entity {
     };
     private static final int FORWARD_FACING_MOBS = 2;
     private static final int CHASER_CHECK_INTERVAL = 10;
+    // Auto-landing comes down at sinking speed, then slows to this (blocks per tick) for the last stretch.
+    private static final float AUTO_LAND_FINAL_SPEED = 0.15F;
+    private static final double AUTO_LAND_SLOWDOWN_DISTANCE = 1.5;
     private static final double CHASER_CHECK_RADIUS = 48.0;
     // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
     // 5-block-long deck takes a horse's full length at the front and at the back).
@@ -108,6 +111,13 @@ public class FbEntity extends Entity {
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
     private boolean sinking;
+    // Driver's client only: auto-landing (Ctrl+S) and ignoring the backward key while Ctrl+S is held.
+    private boolean autoLanding;
+    private boolean autoLandingEndedByLanding;
+    private boolean autoLandingStarting;
+    private int heldForward;
+    private int heldTurn;
+    private boolean ignoreBackward;
     private float deltaRotation;
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
@@ -279,9 +289,14 @@ public class FbEntity extends Entity {
         if (!(getControllingPassenger() instanceof Player driver))
             return;
         float forward = driver.zza;
-        float upward = rising ? 1.0F : (sinking ? -1.0F : 0.0F);
+        if (ignoreBackward && forward < 0)
+            forward = 0.0F;
         float turnSpeed = (float) FbConfig.TURN_SPEED.getAsDouble();
         float turn = driver.xxa > 0 ? -turnSpeed : (driver.xxa < 0 ? turnSpeed : 0.0F);
+        updateAutoLanding((int) Math.signum(forward), (int) Math.signum(turn));
+        float upward = rising ? 1.0F : (sinking ? -1.0F : 0.0F);
+        if (autoLanding && !rising && !sinking)
+            upward = isNearLandingSurface() ? -AUTO_LAND_FINAL_SPEED : -1.0F;
 
         if (getElectricity() <= 0) {
             // Out of power: no driving or turning; it can only float up in water or sink on land.
@@ -296,6 +311,69 @@ public class FbEntity extends Entity {
         setYRot(getYRot() + deltaRotation);
         float yRotRad = getYRot() * Mth.DEG_TO_RAD;
         setDeltaMovement(getDeltaMovement().add(Mth.sin(-yRotRad) * forward, upward, Mth.cos(yRotRad) * forward));
+    }
+
+    /** Auto-landing: descend at sinking speed until the base touches ground, water or lava (see hasLanded). */
+    public void setAutoLanding(boolean autoLanding) {
+        this.autoLanding = autoLanding;
+        autoLandingStarting = autoLanding;
+    }
+
+    /**
+     * Ends auto-landing when the base touches down, or when the driver presses Rise, Sink, or a driving or turning key
+     * that wasn't already held when auto-landing started. A key held at the start counts again once it's let go.
+     */
+    private void updateAutoLanding(int forward, int turn) {
+        if (!autoLanding)
+            return;
+        if (autoLandingStarting) {
+            heldForward = forward;
+            heldTurn = turn;
+            autoLandingStarting = false;
+        }
+        if (forward == 0)
+            heldForward = 0;
+        if (turn == 0)
+            heldTurn = 0;
+        boolean steered = (forward != 0 && forward != heldForward) || (turn != 0 && turn != heldTurn);
+        if (rising || sinking || steered || hasLanded()) {
+            autoLanding = false;
+            autoLandingEndedByLanding = !rising && !sinking && !steered;
+        }
+    }
+
+    public boolean isAutoLanding() {
+        return autoLanding;
+    }
+
+    /** Whether the last auto-landing ended by touching down (rather than by Rise or Sink). */
+    public boolean didAutoLandingTouchDown() {
+        return autoLandingEndedByLanding;
+    }
+
+    /** While Ctrl+S is held, its S would also drive the base backwards; this ignores that. */
+    public void setIgnoreBackward(boolean ignoreBackward) {
+        this.ignoreBackward = ignoreBackward;
+    }
+
+    /**
+     * Something to land on within {@link #AUTO_LAND_SLOWDOWN_DISTANCE} blocks below: solid ground or another solid
+     * entity, or water or lava under the base's middle. Auto-landing slows down for the last stretch so it doesn't
+     * plunge into water.
+     */
+    private boolean isNearLandingSurface() {
+        if (!level().noCollision(this, getBoundingBox().move(0.0, -AUTO_LAND_SLOWDOWN_DISTANCE, 0.0)))
+            return true;
+        for (double d = 0.25; d <= AUTO_LAND_SLOWDOWN_DISTANCE; d += 0.25) {
+            if (!level().getFluidState(BlockPos.containing(getX(), getY() - d, getZ())).isEmpty())
+                return true;
+        }
+        return false;
+    }
+
+    /** The base touches something that isn't air below or around it: solid ground, water or lava. */
+    private boolean hasLanded() {
+        return isResting() || isInWater() || isInLava();
     }
 
     public void setRising(boolean rising) {
@@ -314,7 +392,15 @@ public class FbEntity extends Entity {
     public boolean isSafeToDismount() {
         if (isInLava() || isWaterAbove())
             return false;
-        return onGround() || isAboveWater();
+        return isResting() || isAboveWater();
+    }
+
+    /**
+     * Standing on the ground (or another solid entity). Checks directly below the base instead of only trusting
+     * onGround(), which isn't updated until the base moves; a freshly placed base would otherwise not count.
+     */
+    public boolean isResting() {
+        return onGround() || !level().noCollision(this, getBoundingBox().move(0.0, -0.05, 0.0));
     }
 
     /** Water 1.5 blocks above the base's bottom: it is resting under water rather than at the surface. */

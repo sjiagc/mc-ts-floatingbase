@@ -67,7 +67,7 @@ If you renamed the item on an anvil, the base keeps that name.
 ## Getting on and off
 
 - **Board:** right-click the base.
-- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air, under water (even resting on the bottom of a lake or the sea) or in lava, Sneak does nothing. Shallow water is fine. A waterlogged block, such as a waterlogged slab, counts as water.
+- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air, under water (even resting on the bottom of a lake or the sea) or in lava, Sneak doesn't get you off; for the driver it sinks the base instead (see [Controls](#controls)). Shallow water is fine. A waterlogged block, such as a waterlogged slab, counts as water.
 
 When you get off, you're put just outside the base, on the first safe spot it finds: ground level first, starting at your right side, then your left, the corners, behind and ahead. Spots with lava, fire or a drop, or without room to stand, are skipped. On open water you're put in the water beside the base. If there's no room anywhere, you stay where you are.
 
@@ -100,12 +100,25 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | W / S | Move forward / backward |
 | A / D | Turn left / right |
 | Space | Rise |
-| C | Sink |
+| Ctrl + S | Auto-land: start or stop |
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
-| Sneak (Shift) | Get off (only on the ground or the water's surface) |
+| Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
+| Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
-Only the driver can steer, rise and sink. To change these keys, open **Options > Controls > Key Binds** and find the **Floating Base** section.
+Only the driver can steer, rise, sink and auto-land.
+
+**Sneak sinks or gets you off.** For the driver:
+
+- **In the air, under water or in lava:** holding Sneak sinks the base.
+- **On the ground:** Sneak gets you off.
+- **At the water's surface:** tap Sneak to get off, or hold it for half a second to dive. The base keeps diving while you hold it.
+
+If you're holding Sneak to sink when the base lands, you stay on board; let go and press Sneak again to get off. For passengers, Sneak only ever gets them off.
+
+**Auto-land** (Ctrl + S) lowers the base at normal sinking speed, slowing down for the last 1½ blocks for a soft landing, until it touches something that isn't air: the ground or a block, water (it then floats at the surface) or lava (it then hovers on top). Pressing Ctrl + S again, Rise, sinking with Sneak, or any driving or turning key (W, A, S, D) stops it. A driving key you were already holding when you pressed Ctrl + S doesn't stop it, so you can keep driving forwards while it lands; once you let go of that key, pressing it again does. A message above your hotbar says when it starts and when it lands or stops. While Ctrl + S is held, its S doesn't drive the base backwards.
+
+To change these keys, open **Options > Controls > Key Binds** and find the **Floating Base** section.
 
 **Immersive view** hides the base's model from you while you're on board, so it doesn't block your view. It turns off when you get off.
 

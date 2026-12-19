@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,7 +22,8 @@ import ts.mc.fb.entity.FbEntity;
 
 /**
  * Floating base controls, listed under "Floating Base" in Options > Controls > Key Binds:
- * Space rises, C sinks, Ctrl+I toggles immersive view, Ctrl+P opens the control panel.
+ * Space rises, Ctrl+S starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel.
+ * Sinking is on the vanilla Sneak key (see FbClientEvents).
  */
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
 public final class FbKeyBindings {
@@ -32,9 +34,6 @@ public final class FbKeyBindings {
             new KeyAction(new KeyMapping("key.floatingbase.rise", KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_SPACE, CATEGORY),
                     isDown -> withRiddenBase(base -> base.setRising(isDown))),
-            new KeyAction(new KeyMapping("key.floatingbase.sink", KeyConflictContext.IN_GAME,
-                    InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY),
-                    isDown -> withRiddenBase(base -> base.setSinking(isDown))),
             new KeyAction(new KeyMapping("key.floatingbase.immersive", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_I, CATEGORY),
                     isDown -> {
@@ -46,7 +45,21 @@ public final class FbKeyBindings {
                     isDown -> {
                         if (isDown && FbClientState.isPlayerRidingFb())
                             ClientPacketDistributor.sendToServer(new FbNetwork.OpenPanel());
-                    }));
+                    }),
+            new KeyAction(new KeyMapping("key.floatingbase.auto_land", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
+                    InputConstants.Type.KEYBOARD, InputConstants.KEY_S, CATEGORY),
+                    isDown -> withDrivenBase(base -> {
+                        base.setIgnoreBackward(isDown);
+                        if (isDown) {
+                            base.setAutoLanding(!base.isAutoLanding());
+                            wasAutoLanding = base.isAutoLanding();
+                            Minecraft.getInstance().player.sendOverlayMessage(Component.translatable(
+                                    base.isAutoLanding() ? "message.floatingbase.auto_land.start" : "message.floatingbase.auto_land.cancelled"));
+                        }
+                    })));
+
+    // The driven base's auto-landing state last tick, to report when it finishes by itself.
+    private static boolean wasAutoLanding;
 
     private FbKeyBindings() {
     }
@@ -63,6 +76,19 @@ public final class FbKeyBindings {
         if (mc.player == null || mc.level == null || mc.gui.screen() != null)
             return;
         KEY_ACTIONS.forEach(KeyAction::update);
+        FbEntity base = FbClientState.getRiddenBase();
+        boolean autoLanding = base != null && base.isAutoLanding();
+        if (wasAutoLanding && !autoLanding && base != null)
+            mc.player.sendOverlayMessage(Component.translatable(base.didAutoLandingTouchDown()
+                    ? "message.floatingbase.auto_land.done" : "message.floatingbase.auto_land.cancelled"));
+        wasAutoLanding = autoLanding;
+    }
+
+    /** Runs the action on the base the local player is driving (not just riding). */
+    private static void withDrivenBase(java.util.function.Consumer<FbEntity> action) {
+        FbEntity base = FbClientState.getRiddenBase();
+        if (base != null && base.getControllingPassenger() == Minecraft.getInstance().player)
+            action.accept(base);
     }
 
     private static void withRiddenBase(java.util.function.Consumer<FbEntity> action) {

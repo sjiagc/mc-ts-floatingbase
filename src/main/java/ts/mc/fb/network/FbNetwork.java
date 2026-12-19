@@ -25,6 +25,30 @@ public final class FbNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
         registrar.playToServer(OpenPanel.TYPE, OpenPanel.STREAM_CODEC, FbNetwork::handleOpenPanel);
+        registrar.playToServer(GetOff.TYPE, GetOff.STREAM_CODEC, FbNetwork::handleGetOff);
+    }
+
+    private static void handleGetOff(GetOff payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FbEntity base
+                && base.isSafeToDismount()) {
+            player.stopRiding();
+        }
+    }
+
+    /**
+     * A driver's short tap of Sneak at the water surface: get off (holding Sneak there dives instead, so the client
+     * holds the Sneak press back and sends this when it turns out to be a tap). Only honoured where getting off is
+     * allowed.
+     */
+    public record GetOff() implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<GetOff> TYPE =
+                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "get_off"));
+        public static final StreamCodec<ByteBuf, GetOff> STREAM_CODEC = StreamCodec.unit(new GetOff());
+
+        @Override
+        public CustomPacketPayload.Type<GetOff> type() {
+            return TYPE;
+        }
     }
 
     private static void handleOpenPanel(OpenPanel payload, IPayloadContext context) {

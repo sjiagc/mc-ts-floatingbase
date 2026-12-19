@@ -7,9 +7,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import ts.mc.fb.FloatingBase;
 import ts.mc.fb.entity.FbEntity;
+import ts.mc.fb.network.FbNetwork;
 
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
 public final class FbClientEvents {
@@ -17,14 +19,48 @@ public final class FbClientEvents {
     private FbClientEvents() {
     }
 
-    /** Blocks sneaking off the base while it is in the air or under water. */
+    // How long the driver must hold Sneak at the water surface to dive; a shorter tap gets them off.
+    private static final int DIVE_HOLD_TICKS = 10;
+
+    // True while the driver's current Sneak press is being used to sink, until Sneak is let go.
+    private static boolean sneakSinking;
+    // Ticks the driver has held Sneak at the water surface without diving yet.
+    private static int surfaceHoldTicks;
+
+    /**
+     * Sneak on a base.
+     * - On the ground, Sneak gets the player off as usual.
+     * - At the water surface, passengers get off as usual. The driver taps Sneak to get off, or holds it for half a
+     *   second to dive.
+     * - In the air, under water or in lava, Sneak never gets anyone off; for the driver, holding it sinks the base.
+     * A Sneak press used for sinking doesn't get the driver off when the base lands; they let go and press it again.
+     */
     @SubscribeEvent
     static void onMovementInputUpdate(MovementInputUpdateEvent event) {
-        if (!(event.getEntity().getRootVehicle() instanceof FbEntity base) || base.isSafeToDismount())
+        if (!(event.getEntity().getRootVehicle() instanceof FbEntity base)) {
+            sneakSinking = false;
+            surfaceHoldTicks = 0;
             return;
+        }
         ClientInput input = event.getInput();
         Input keys = input.keyPresses;
-        if (keys.shift())
+        boolean driver = base.getControllingPassenger() == event.getEntity();
+        boolean safe = base.isSafeToDismount();
+        boolean atSurface = driver && safe && !base.isResting();
+        if (!keys.shift()) {
+            // A short tap at the surface: get off. Sent as a request, since the Sneak press itself was held back.
+            if (surfaceHoldTicks > 0 && !sneakSinking)
+                ClientPacketDistributor.sendToServer(new FbNetwork.GetOff());
+            sneakSinking = false;
+            surfaceHoldTicks = 0;
+        } else if (driver && !safe) {
+            sneakSinking = true;
+        } else if (atSurface && !sneakSinking && ++surfaceHoldTicks >= DIVE_HOLD_TICKS) {
+            sneakSinking = true;
+        }
+        if (driver)
+            base.setSinking(sneakSinking);
+        if (keys.shift() && (sneakSinking || !safe || atSurface))
             input.keyPresses = new Input(keys.forward(), keys.backward(), keys.left(), keys.right(), keys.jump(), false, keys.sprint());
     }
 
