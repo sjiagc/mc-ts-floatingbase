@@ -15,7 +15,7 @@
     }
   },
   "display": {
-    "background": "floatingbase:background/advancement",
+    "background": "ts:background/advancement",
     "description": {
       "translate": "advancements.floatingbase.fb.descr"
     },

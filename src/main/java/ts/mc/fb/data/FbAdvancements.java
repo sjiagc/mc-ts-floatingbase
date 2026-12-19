@@ -32,7 +32,7 @@ public class FbAdvancements extends AdvancementSubProvider {
                 .rootDisplay(FbItems.FB.get(),
                         Component.translatable("advancements.floatingbase.fb.title"),
                         Component.translatable("advancements.floatingbase.fb.descr"),
-                        id("background/advancement"),
+                        Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, "background/advancement"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.LAPIS_BLOCK))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(recipe("fb")))

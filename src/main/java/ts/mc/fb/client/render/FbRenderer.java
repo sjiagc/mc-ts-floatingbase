@@ -16,7 +16,7 @@ import ts.mc.fb.client.FbClientState;
 import ts.mc.fb.entity.FbEntity;
 
 public class FbRenderer extends EntityRenderer<FbEntity, FbRenderState> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(FloatingBase.MODID, "textures/entity/base/catbus.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, "textures/entity/fb/fb.png");
 
     private final FbModel model;
 
