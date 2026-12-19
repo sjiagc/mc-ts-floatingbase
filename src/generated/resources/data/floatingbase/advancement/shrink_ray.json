@@ -1,0 +1,38 @@
+{
+  "parent": "floatingbase:fuel",
+  "criteria": {
+    "floatingbase": {
+      "conditions": {
+        "items": [
+          {
+            "items": "floatingbase:fuel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.floatingbase.shrink_ray.descr"
+    },
+    "icon": {
+      "id": "floatingbase:shrink_ray"
+    },
+    "title": {
+      "translate": "advancements.floatingbase.shrink_ray.title"
+    }
+  },
+  "requirements": [
+    [
+      "floatingbase"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "floatingbase:shrink_ray"
+    ]
+  },
+  "sends_telemetry_event": true
+}

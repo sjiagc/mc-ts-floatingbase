@@ -8,13 +8,14 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +24,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.Animal;
@@ -31,7 +34,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -40,6 +42,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
+import ts.mc.fb.FbConfig;
+import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbItems;
 
 /**
@@ -49,7 +53,6 @@ import ts.mc.fb.setup.FbItems;
 public class FbEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final String NBT_KEY_ENTITY_TAG = "EntityTag";
     private static final String NBT_KEY_ELECTRICITY = "electricity";
     private static final String NBT_KEY_FUEL_INVENTORY = "fuelInventory";
     private static final String NBT_KEY_INVENTORIES = "inventories";
@@ -57,14 +60,9 @@ public class FbEntity extends Entity {
     private static final String NBT_KEY_INVENTORY_PATTERN = "inventory_%02d";
 
     private static final double MOMENTUM = 0.05F;
-    private static final int TURN_SPEED = 3;    // Degrees per tick
     public static final int INVENTORY_COUNT = 10;
-    private static final int FUEL_CONVERT_BATCH_COUNT = 4;
-    private static final int FUEL_ELECTRICITY_CONVERT_RATE = 500;
-    private static final int ELECTRICITY_CHARGE_WATER_LEVEL = 100;
-
-    private static final int PASSENGER_PLAYER_CAPACITY = 4;
-    private static final int PASSENGER_OTHER_CAPACITY = 4;
+    // Client-side smoothing for bases this client doesn't drive, in ticks (the old Forge mod used 10).
+    private static final int INTERPOLATION_STEPS = 10;
     // Where passengers' feet go, relative to the base, before rotating by the base's yaw.
     private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
             new Vec3(1.0, 0.45, 0.0),
@@ -130,13 +128,14 @@ public class FbEntity extends Entity {
         entityData.set(DATA_ELECTRICITY, electricity);
     }
 
-    /** Burns fuel whenever the stored electricity drops below the charge level. */
+    /** Burns fuel whenever the stored electricity drops below the recharge level. */
     private void updateElectricity() {
-        if (getElectricity() >= ELECTRICITY_CHARGE_WATER_LEVEL)
+        if (getElectricity() >= FbConfig.RECHARGE_BELOW.getAsInt())
             return;
-        int consumed = FUEL_CONVERT_BATCH_COUNT - fuelInventory.deductFuel(FUEL_CONVERT_BATCH_COUNT);
+        int batch = FbConfig.FUEL_BURN_BATCH.getAsInt();
+        int consumed = batch - fuelInventory.deductFuel(batch);
         if (consumed > 0)
-            setElectricity(getElectricity() + consumed * FUEL_ELECTRICITY_CONVERT_RATE);
+            setElectricity(getElectricity() + consumed * FbConfig.FUEL_ELECTRICITY.getAsInt());
     }
 
     /** Movement and turning cost electricity, multiplied by the number of passengers. */
@@ -176,22 +175,28 @@ public class FbEntity extends Entity {
 
         applyEffectsFromBlocks();
         List<Entity> entities = level().getEntities(this, getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
-        boolean canPickUp = !level().isClientSide();
         for (Entity entity : entities) {
             if (entity.hasPassenger(this))
                 continue;
-            if (canPickUp
-                    && entity instanceof LivingEntity
-                    && !(entity instanceof WaterAnimal)
-                    && !(entity instanceof Player)
-                    && !entity.isPassenger()
-                    && entity.getBbWidth() < getBbWidth()
-                    && canAddPassenger(entity)) {
+            if (!level().isClientSide() && canPickUp(entity))
                 entity.startRiding(this);
-            } else {
+            else
                 push(entity);
-            }
         }
+    }
+
+    /**
+     * Whether a mob that bumps into the base climbs aboard by itself. Players never do, nor do water mobs, mobs too
+     * wide for the base, or mobs vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
+     */
+    boolean canPickUp(Entity entity) {
+        return entity instanceof LivingEntity
+                && !(entity instanceof WaterAnimal)
+                && !(entity instanceof Player)
+                && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
+                && !entity.isPassenger()
+                && entity.getBbWidth() < getBbWidth()
+                && canAddPassenger(entity);
     }
 
     /** Applies momentum, and floats the base to the surface (or lets it sink on land) when nobody is driving. */
@@ -215,7 +220,8 @@ public class FbEntity extends Entity {
             return;
         float forward = driver.zza;
         float upward = rising ? 1.0F : (sinking ? -1.0F : 0.0F);
-        float turn = driver.xxa > 0 ? -TURN_SPEED : (driver.xxa < 0 ? TURN_SPEED : 0.0F);
+        float turnSpeed = (float) FbConfig.TURN_SPEED.getAsDouble();
+        float turn = driver.xxa > 0 ? -turnSpeed : (driver.xxa < 0 ? turnSpeed : 0.0F);
 
         if (getElectricity() <= 0) {
             // Out of power: no driving or turning; it can only float up in water or sink on land.
@@ -244,10 +250,19 @@ public class FbEntity extends Entity {
         return onGround() || isAboveWater();
     }
 
+    /** Floating at the surface: water (including waterlogged blocks) at the base, and open space without water above. */
     private boolean isAboveWater() {
         Vec3 pos = position();
-        return level().getBlockState(BlockPos.containing(pos)).is(Blocks.WATER)
-                && level().getBlockState(BlockPos.containing(pos.add(0, 1.5, 0))).is(Blocks.AIR);
+        BlockPos at = BlockPos.containing(pos);
+        BlockPos above = BlockPos.containing(pos.add(0, 1.5, 0));
+        return level().getFluidState(at).is(FluidTags.WATER)
+                && !level().getFluidState(above).is(FluidTags.WATER)
+                && level().getBlockState(above).getCollisionShape(level(), above).isEmpty();
+    }
+
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this, INTERPOLATION_STEPS);
     }
 
     // Keeps the server from kicking the driver for "floating a vehicle too long".
@@ -274,7 +289,8 @@ public class FbEntity extends Entity {
             return false;
         boolean isPlayer = passenger instanceof Player;
         long sameKind = getPassengers().stream().filter(p -> (p instanceof Player) == isPlayer).count();
-        return sameKind < (isPlayer ? PASSENGER_PLAYER_CAPACITY : PASSENGER_OTHER_CAPACITY);
+        int capacity = isPlayer ? FbConfig.MAX_PLAYER_PASSENGERS.getAsInt() : FbConfig.MAX_OTHER_PASSENGERS.getAsInt();
+        return sameKind < capacity;
     }
 
     @Override
@@ -371,9 +387,7 @@ public class FbEntity extends Entity {
 
     private void dropAsItem(ServerLevel level) {
         ItemStack stack = new ItemStack(FbItems.FB.get());
-        CompoundTag tag = new CompoundTag();
-        tag.put(NBT_KEY_ENTITY_TAG, saveContents());
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        stack.set(FbDataComponents.STORED_BASE.get(), CustomData.of(saveContents()));
         spawnAtLocation(level, stack);
     }
 
@@ -416,10 +430,9 @@ public class FbEntity extends Entity {
 
     /** Restores electricity and chest contents saved in an item dropped by a broken base. */
     public void initFromItemStack(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null)
-            return;
-        data.copyTag().getCompound(NBT_KEY_ENTITY_TAG).ifPresent(this::loadContents);
+        CustomData data = stack.get(FbDataComponents.STORED_BASE.get());
+        if (data != null)
+            loadContents(data.copyTag());
     }
 
     private CompoundTag saveContents() {

@@ -56,9 +56,9 @@ If you renamed the item on an anvil, the base keeps that name.
 ## Getting on and off
 
 - **Board:** right-click the base.
-- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating on the water's surface. In the air or under water, Sneak does nothing.
+- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air or under water, Sneak does nothing. A waterlogged block, such as a waterlogged slab, counts as water.
 
-A base carries up to **4 players** and **4 other mobs**. Mobs that walk into a base climb aboard by themselves, unless they're water mobs or wider than the base. The first player to board is the driver.
+A base carries up to **4 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)). Mobs that walk into a base climb aboard by themselves, unless they're water mobs, wider than the base, or mobs that also refuse to ride boats, such as the Creaking. The first player to board is the driver.
 
 While the base is in water, its passengers don't run out of air.
 
@@ -82,7 +82,7 @@ Only the driver can steer, rise and sink. To change these keys, open **Options >
 
 The base runs on electricity:
 
-- When its electricity falls below 100, it burns up to 4 Floating Base Fuel at a time from the fuel chest. Each fuel gives 500 electricity.
+- When its electricity falls below 100, it burns up to 4 Floating Base Fuel at a time from the fuel chest. Each fuel gives 500 electricity. These are the default numbers; see [Settings](#settings).
 - Moving and turning use electricity. The more passengers on board, the more it uses.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
@@ -115,3 +115,16 @@ Hitting a base with anything else, or while you're on board, does nothing. This 
 
 - Fire and lava don't hurt a base, and it never takes fall damage.
 - Players and mobs can't push a base around.
+
+## Settings
+
+The settings are in `config/floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **Floating Base** and click **Config**.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `fuelElectricity` | 500 | Electricity from one Floating Base Fuel |
+| `fuelBurnBatch` | 4 | Most fuel burned at once when recharging |
+| `rechargeBelow` | 100 | The base burns fuel when its electricity falls below this |
+| `turnSpeed` | 3.0 | Turning speed, in degrees per tick |
+| `maxPlayerPassengers` | 4 | Most players on one base (1 to 4) |
+| `maxOtherPassengers` | 4 | Most other mobs on one base (0 to 4) |

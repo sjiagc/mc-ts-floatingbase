@@ -1,0 +1,38 @@
+{
+  "parent": "floatingbase:fb",
+  "criteria": {
+    "floatingbase": {
+      "conditions": {
+        "items": [
+          {
+            "items": "floatingbase:fb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.floatingbase.fuel.descr"
+    },
+    "icon": {
+      "id": "floatingbase:fuel"
+    },
+    "title": {
+      "translate": "advancements.floatingbase.fuel.title"
+    }
+  },
+  "requirements": [
+    [
+      "floatingbase"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "floatingbase:fuel"
+    ]
+  },
+  "sends_telemetry_event": true
+}

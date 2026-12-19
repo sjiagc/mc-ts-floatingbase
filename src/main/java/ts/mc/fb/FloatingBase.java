@@ -5,9 +5,12 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import ts.mc.fb.network.FbNetwork;
 import ts.mc.fb.setup.FbCreativeTabs;
+import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbEntities;
 import ts.mc.fb.setup.FbItems;
 
@@ -17,10 +20,12 @@ public class FloatingBase {
     public static final String MODID = "floatingbase";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public FloatingBase(IEventBus modEventBus) {
+    public FloatingBase(IEventBus modEventBus, ModContainer modContainer) {
         FbItems.ITEMS.register(modEventBus);
+        FbDataComponents.DATA_COMPONENTS.register(modEventBus);
         FbEntities.ENTITIES.register(modEventBus);
         FbCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         modEventBus.addListener(FbNetwork::register);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, FbConfig.SPEC);
     }
 }

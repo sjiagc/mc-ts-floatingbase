@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fuel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "floatingbase:fuel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "floatingbase:shrink_ray"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fuel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "floatingbase:shrink_ray"
+    ]
+  }
+}

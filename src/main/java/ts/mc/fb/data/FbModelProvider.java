@@ -1,0 +1,24 @@
+package ts.mc.fb.data;
+
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.data.PackOutput;
+import ts.mc.fb.FloatingBase;
+import ts.mc.fb.setup.FbItems;
+
+/** Flat item models, each using textures/item/&lt;item id&gt;.png. */
+public class FbModelProvider extends ModelProvider {
+
+    public FbModelProvider(PackOutput output) {
+        super(output, FloatingBase.MODID);
+    }
+
+    @Override
+    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        itemModels.generateFlatItem(FbItems.FB.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(FbItems.FUEL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(FbItems.SHRINK_RAY.get(), ModelTemplates.FLAT_ITEM);
+    }
+}

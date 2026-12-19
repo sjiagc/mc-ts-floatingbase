@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "floatingbase": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:diamond_block"
+          },
+          {
+            "items": "minecraft:lapis_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "floatingbase:background/advancement",
+    "description": {
+      "translate": "advancements.floatingbase.fb.descr"
+    },
+    "icon": {
+      "id": "floatingbase:fb"
+    },
+    "title": {
+      "translate": "advancements.floatingbase.fb.title"
+    }
+  },
+  "requirements": [
+    [
+      "floatingbase"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "floatingbase:fb"
+    ]
+  },
+  "sends_telemetry_event": true
+}

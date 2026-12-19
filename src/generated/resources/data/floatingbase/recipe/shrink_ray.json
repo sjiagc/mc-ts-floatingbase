@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "floatingbase:shrink_ray",
+  "key": {
+    "L": "minecraft:lantern",
+    "R": "minecraft:redstone",
+    "f": "floatingbase:fuel",
+    "l": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    " L ",
+    "lRl",
+    " f "
+  ],
+  "result": {
+    "id": "floatingbase:shrink_ray"
+  }
+}

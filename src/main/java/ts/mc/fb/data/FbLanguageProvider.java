@@ -1,0 +1,52 @@
+package ts.mc.fb.data;
+
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+import ts.mc.fb.FloatingBase;
+import ts.mc.fb.setup.FbEntities;
+import ts.mc.fb.setup.FbItems;
+
+/** English (en_us) names and text. */
+public class FbLanguageProvider extends LanguageProvider {
+
+    public FbLanguageProvider(PackOutput output) {
+        super(output, FloatingBase.MODID, "en_us");
+    }
+
+    @Override
+    protected void addTranslations() {
+        add("itemGroup.floatingbase", "Floating Base");
+        addItem(FbItems.FB, "Floating Base");
+        addItem(FbItems.FUEL, "Floating Base Fuel");
+        addItem(FbItems.SHRINK_RAY, "Shrink Ray");
+        add(FbEntities.BASE.get(), "Floating Base");
+
+        add("advancements.floatingbase.fb.title", "Floating base");
+        add("advancements.floatingbase.fb.descr", "Make a floating base");
+        add("advancements.floatingbase.fuel.title", "Fuel for floating base");
+        add("advancements.floatingbase.fuel.descr", "Produce fuel for floating base");
+        add("advancements.floatingbase.shrink_ray.title", "Light to shrink floating base");
+        add("advancements.floatingbase.shrink_ray.descr", "Create light to break floating base to item");
+
+        add("ui.floatingbase.panel", "Floating Base Panel");
+        add("ui.floatingbase.panel.fuel_chest", "Fuel Chest");
+        add("ui.floatingbase.panel.chest", "Chest %s");
+        add("ui.floatingbase.fb_chest", "On board chest");
+
+        add("key.category.floatingbase.fb", "Floating Base");
+        add("key.floatingbase.rise", "Rise");
+        add("key.floatingbase.sink", "Sink");
+        add("key.floatingbase.immersive", "Toggle Immersive View");
+        add("key.floatingbase.panel", "Open Control Panel");
+
+        add("floatingbase.configuration.title", "Floating Base Settings");
+        add("floatingbase.configuration.section.floatingbase.synced.toml", "Floating Base Settings");
+        add("floatingbase.configuration.section.floatingbase.synced.toml.title", "Floating Base Settings");
+        add("floatingbase.configuration.fuelElectricity", "Electricity per Fuel");
+        add("floatingbase.configuration.fuelBurnBatch", "Fuel Burned at Once");
+        add("floatingbase.configuration.rechargeBelow", "Recharge Below");
+        add("floatingbase.configuration.turnSpeed", "Turn Speed");
+        add("floatingbase.configuration.maxPlayerPassengers", "Max Players");
+        add("floatingbase.configuration.maxOtherPassengers", "Max Other Mobs");
+    }
+}

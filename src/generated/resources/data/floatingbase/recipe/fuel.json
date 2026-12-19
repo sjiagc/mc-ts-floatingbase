@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "floatingbase:fuel",
+  "key": {
+    "C": "minecraft:coal",
+    "R": "minecraft:redstone",
+    "l": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    " R ",
+    "ClC",
+    "CCC"
+  ],
+  "result": {
+    "id": "floatingbase:fuel"
+  }
+}

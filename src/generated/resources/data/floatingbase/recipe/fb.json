@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "floatingbase:fb",
+  "key": {
+    "D": "minecraft:diamond_block",
+    "g": "minecraft:gold_block",
+    "i": "minecraft:iron_block"
+  },
+  "pattern": [
+    "gDg",
+    "DiD",
+    "gDg"
+  ],
+  "result": {
+    "id": "floatingbase:fb"
+  }
+}
