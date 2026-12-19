@@ -16,13 +16,13 @@ import ts.mc.fb.client.FbClientState;
 import ts.mc.fb.entity.FbEntity;
 
 public class FbRenderer extends EntityRenderer<FbEntity, FbRenderState> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(FloatingBase.MODID, "textures/entity/base/fb.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(FloatingBase.MODID, "textures/entity/base/catbus.png");
 
     private final FbModel model;
 
     public FbRenderer(EntityRendererProvider.Context context) {
         super(context);
-        shadowRadius = 0.6F;
+        shadowRadius = 2.0F;
         model = new FbModel(context.bakeLayer(FbModel.LAYER));
     }
 
@@ -43,9 +43,10 @@ public class FbRenderer extends EntityRenderer<FbEntity, FbRenderState> {
     public void submit(FbRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         if (!state.hideModel) {
             poseStack.pushPose();
-            poseStack.translate(0.0F, 1.5F, 0.0F);
-            poseStack.rotateDegrees(Axis.ZP, 180.0F);
-            poseStack.rotateDegrees(Axis.YP, state.yRot);
+            // Same upright transform as vanilla mobs: the model's front (-z) faces where the base is heading.
+            poseStack.rotateDegrees(Axis.YP, 180.0F - state.yRot);
+            poseStack.scale(-1.0F, -1.0F, 1.0F);
+            poseStack.translate(0.0F, -1.501F, 0.0F);
             submitNodeCollector.submitModel(model, state, poseStack, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }

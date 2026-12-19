@@ -35,7 +35,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -56,8 +55,8 @@ import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The floating base: a large vehicle for up to 4 players and 4 other mobs. It floats on and dives under water,
- * flies on electricity made from fuel in its fuel chest, and carries 10 extra chests.
+ * The floating base: a double-decker cat bus for up to 5 players (upper deck) and 4 other mobs (lower deck). It
+ * floats on and dives under water, flies on electricity made from fuel in its fuel chest, and carries 10 extra chests.
  */
 public class FbEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -73,18 +72,29 @@ public class FbEntity extends Entity {
     // Client-side smoothing for bases this client doesn't drive, in ticks (the old Forge mod used 10).
     private static final int INTERPOLATION_STEPS = 10;
     // Where passengers' feet go, relative to the base, before rotating by the base's yaw.
+    // x is towards the front, z to the side. These match the seats in FbModel (tools/catbus/gen_catbus.py).
+    // Players sit on the upper deck: the driver (first player aboard) in front, the others in a 2 x 2 square
+    // with their seats next to the side windows.
     private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
-            new Vec3(1.0, 0.45, 0.0),
-            new Vec3(0.0, 0.45, -1.0),
-            new Vec3(0.0, 0.45, 1.0),
-            new Vec3(-1.0, 0.45, 0.0)
+            new Vec3(1.3, 2.45, 0.0),
+            new Vec3(0.75, 2.45, -1.25),
+            new Vec3(0.75, 2.45, 1.25),
+            new Vec3(-1.375, 2.45, -1.25),
+            new Vec3(-1.375, 2.45, 1.25)
     };
+    // Mobs stand on carpets towards the lower deck's corners, a whole deck below the players. The first two face
+    // forwards, the last two backwards (see positionRider).
     private static final Vec3[] PASSENGER_OTHER_OFFSETS = {
-            new Vec3(1.5, 2.8, -1.5),
-            new Vec3(1.5, 2.8, 1.5),
-            new Vec3(-1.5, 2.8, -1.5),
-            new Vec3(-1.5, 2.8, 1.5)
+            new Vec3(1.125, 0.5625, -1.0),
+            new Vec3(1.125, 0.5625, 1.0),
+            new Vec3(-1.125, 0.5625, -1.0),
+            new Vec3(-1.125, 0.5625, 1.0)
     };
+    private static final int FORWARD_FACING_MOBS = 2;
+    // Mobs must fit the lower deck: 2 blocks of headroom, and a model short enough to stay inside the walls when
+    // facing forwards or backwards (this leaves out horses, whose models are over 2 blocks long).
+    private static final double MAX_MOB_HEIGHT = 2.0;
+    private static final double MAX_MOB_WIDTH = 1.0;
 
     private static final EntityDataAccessor<Float> DATA_ELECTRICITY =
             SynchedEntityData.defineId(FbEntity.class, EntityDataSerializers.FLOAT);
@@ -213,7 +223,7 @@ public class FbEntity extends Entity {
 
     /**
      * Whether a mob that bumps into the base climbs aboard by itself. Players never do, nor do water mobs, mobs too
-     * wide for the base, or mobs vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
+     * big for the lower deck, or mobs vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
      */
     boolean canPickUp(Entity entity) {
         return entity instanceof LivingEntity
@@ -221,7 +231,8 @@ public class FbEntity extends Entity {
                 && !(entity instanceof Player)
                 && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
                 && !entity.isPassenger()
-                && entity.getBbWidth() < getBbWidth()
+                && entity.getBbWidth() <= MAX_MOB_WIDTH
+                && entity.getBbHeight() <= MAX_MOB_HEIGHT
                 && canAddPassenger(entity);
     }
 
@@ -332,10 +343,9 @@ public class FbEntity extends Entity {
         return sameKind < capacity;
     }
 
-    @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+    /** The passenger's seat number among passengers of its kind (players or other mobs), in boarding order. */
+    private int seatIndex(Entity passenger) {
         boolean isPlayer = passenger instanceof Player;
-        Vec3[] offsets = isPlayer ? PASSENGER_PLAYER_OFFSETS : PASSENGER_OTHER_OFFSETS;
         int index = 0;
         for (Entity other : getPassengers()) {
             if (other == passenger)
@@ -343,6 +353,13 @@ public class FbEntity extends Entity {
             if ((other instanceof Player) == isPlayer)
                 ++index;
         }
+        return index;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+        Vec3[] offsets = passenger instanceof Player ? PASSENGER_PLAYER_OFFSETS : PASSENGER_OTHER_OFFSETS;
+        int index = seatIndex(passenger);
         Vec3 feet = index < offsets.length ? offsets[index] : new Vec3(0.0, 5.0, 0.0);
         // The game subtracts the passenger's own attachment point, so add it back to place the passenger's feet at `feet`.
         double y = feet.y + passenger.getVehicleAttachmentPoint(this).y;
@@ -354,19 +371,23 @@ public class FbEntity extends Entity {
         super.positionRider(passenger, moveFunction);
         if (isInWater())
             passenger.setAirSupply(passenger.getMaxAirSupply());
+        if (!(passenger instanceof Player)) {
+            // Mobs keep facing along the bus: the front pair forwards, the back pair backwards.
+            float facing = getYRot() + (seatIndex(passenger) < FORWARD_FACING_MOBS ? 0.0F : 180.0F);
+            passenger.setYRot(facing);
+            passenger.setYHeadRot(facing);
+            passenger.setYBodyRot(facing);
+            return;
+        }
         passenger.setYRot(passenger.getYRot() + deltaRotation);
         passenger.setYHeadRot(passenger.getYHeadRot() + deltaRotation);
         clampRotation(passenger);
-        if (passenger instanceof Animal animal && getPassengers().size() > 1) {
-            int turn = animal.getId() % 2 == 0 ? 90 : 270;
-            animal.setYBodyRot(animal.yBodyRot + turn);
-            animal.setYHeadRot(animal.getYHeadRot() + turn);
-        }
     }
 
     @Override
     public void onPassengerTurned(Entity passenger) {
-        clampRotation(passenger);
+        if (passenger instanceof Player)
+            clampRotation(passenger);
     }
 
     /** Keeps passengers facing roughly the way the base faces, like a boat does. */

@@ -27,7 +27,7 @@ public final class FbConfig {
 
     public static final ModConfigSpec.IntValue MAX_PLAYER_PASSENGERS = BUILDER
             .comment("Maximum number of players on one base.")
-            .defineInRange("maxPlayerPassengers", 4, 1, 4);
+            .defineInRange("maxPlayerPassengers", 5, 1, 5);
 
     public static final ModConfigSpec.IntValue MAX_OTHER_PASSENGERS = BUILDER
             .comment("Maximum number of non-player mobs on one base.")

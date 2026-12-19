@@ -1,6 +1,6 @@
 # Floating Base: player guide
 
-Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge). It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 4 players and 4 mobs, and has a fuel chest plus 10 on-board chests.
+Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest plus 10 on-board chests.
 
 ## Items
 
@@ -60,7 +60,12 @@ If you renamed the item on an anvil, the base keeps that name.
 
 When you get off, you're put just outside the base, on the first safe spot it finds: ground level first, starting at your right side, then your left, the corners, behind and ahead. Spots with lava, fire or a drop, or without room to stand, are skipped. On open water you're put in the water beside the base. If there's no room anywhere, you stay where you are.
 
-A base carries up to **4 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)). Mobs that walk into a base climb aboard by themselves, unless they're water mobs, wider than the base, or mobs that also refuse to ride boats, such as the Creaking. The first player to board is the driver.
+A base carries up to **5 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)).
+
+- **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, with their seats next to the side windows.
+- **Mobs** stand on four carpets towards the corners of the lower deck, a whole deck below the players. The front two face forwards and the back two face backwards. Mobs that walk into a base climb aboard by themselves, unless they're water mobs, too big for the lower deck (taller than 2 blocks or wider than 1 block, which leaves out horses), or mobs that also refuse to ride boats, such as the Creaking.
+
+The base is 4½ blocks long, 4½ wide and 5 tall; only its short tail sticks out at the back.
 
 While the base is in water, its passengers don't run out of air.
 
@@ -132,6 +137,6 @@ The settings are in `config/floatingbase-synced.toml`. To use different settings
 | `fuelBurnBatch` | 4 | Most fuel burned at once when recharging |
 | `rechargeBelow` | 100 | The base burns fuel when its electricity falls below this |
 | `turnSpeed` | 3.0 | Turning speed, in degrees per tick |
-| `maxPlayerPassengers` | 4 | Most players on one base (1 to 4) |
+| `maxPlayerPassengers` | 5 | Most players on one base (1 to 5) |
 | `maxOtherPassengers` | 4 | Most other mobs on one base (0 to 4) |
 | `gaugeFull` | 2000 | Electricity shown as a full gauge on the control panel |
