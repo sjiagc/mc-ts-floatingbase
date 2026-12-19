@@ -31,9 +31,11 @@ import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -350,10 +352,66 @@ public class FbEntity extends Entity {
         passenger.setYHeadRot(passenger.getYRot());
     }
 
+    /**
+     * Where a passenger is put when getting off: the first safe spot just outside the base. It looks at the base's
+     * bottom level all around first, then one block lower, then higher up to the base's top. At each level it tries
+     * the passenger's right and left sides first, then the corners, behind and ahead (vanilla's order). A safe spot has room for the
+     * passenger, a floor to stand on, and nothing dangerous such as lava or fire. If the base floats on open water,
+     * the passenger is put in the water beside it instead. If nothing fits, the passenger goes on top of the base,
+     * or stays where it is when even that is blocked.
+     */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         AABB box = getBoundingBox();
-        return new Vec3(box.maxX + 1, box.minY + 1, passenger.getZ());
+        // Far enough from the centre that the passenger's box is just clear of the base's box.
+        double distance = (getBbWidth() + passenger.getBbWidth()) / 2.0 + 0.05;
+        int bottom = Mth.floor(box.minY);
+        int top = Mth.floor(box.maxY);
+        int[][] offsets = DismountHelper.offsetsForDirection(passenger.getDirection());
+
+        // Ground level in every direction first, then one block lower, then climbing up to the base's top.
+        List<Integer> heights = new java.util.ArrayList<>(List.of(bottom, bottom - 1));
+        for (int y = bottom + 1; y <= top; ++y)
+            heights.add(y);
+        for (int y : heights) {
+            for (int[] offset : offsets) {
+                double x = getX() + offset[0] * distance;
+                double z = getZ() + offset[1] * distance;
+                Vec3 spot = findDismountSpot(passenger, BlockPos.containing(x, y, z), x, z);
+                if (spot != null)
+                    return spot;
+            }
+        }
+
+        // Floating on open water with no floor anywhere nearby: swim off beside the base.
+        for (int[] offset : offsets) {
+            Vec3 spot = new Vec3(getX() + offset[0] * distance, box.minY, getZ() + offset[1] * distance);
+            if (level().getFluidState(BlockPos.containing(spot)).is(FluidTags.WATER) && fitsAt(passenger, spot))
+                return spot;
+        }
+
+        // Nowhere beside the base: on top of it if there's room, otherwise stay put rather than end up inside blocks.
+        Vec3 onTop = super.getDismountLocationForPassenger(passenger);
+        return fitsAt(passenger, onTop) ? onTop : passenger.position();
+    }
+
+    private @Nullable Vec3 findDismountSpot(LivingEntity passenger, BlockPos pos, double x, double z) {
+        Vec3 floor = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), pos, true);
+        if (floor == null)
+            return null;
+        Vec3 spot = new Vec3(x, floor.y, z);
+        return fitsAt(passenger, spot) ? spot : null;
+    }
+
+    /** True if the passenger fits at {@code spot} in one of its dismount poses; sets that pose. */
+    private boolean fitsAt(LivingEntity passenger, Vec3 spot) {
+        for (Pose pose : passenger.getDismountPoses()) {
+            if (DismountHelper.canDismountTo(level(), spot, passenger, pose)) {
+                passenger.setPose(pose);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

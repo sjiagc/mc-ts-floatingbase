@@ -58,6 +58,8 @@ If you renamed the item on an anvil, the base keeps that name.
 - **Board:** right-click the base.
 - **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air or under water, Sneak does nothing. A waterlogged block, such as a waterlogged slab, counts as water.
 
+When you get off, you're put just outside the base, on the first safe spot it finds: ground level first, starting at your right side, then your left, the corners, behind and ahead. Spots with lava, fire or a drop, or without room to stand, are skipped. On open water you're put in the water beside the base. If there's no room anywhere, you stay where you are.
+
 A base carries up to **4 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)). Mobs that walk into a base climb aboard by themselves, unless they're water mobs, wider than the base, or mobs that also refuse to ride boats, such as the Creaking. The first player to board is the driver.
 
 While the base is in water, its passengers don't run out of air.
