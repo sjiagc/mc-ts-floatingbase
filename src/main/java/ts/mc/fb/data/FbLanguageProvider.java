@@ -24,6 +24,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("message.floatingbase.ticket.got_off", "%s got off the floating base");
         add("message.floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
         add("message.floatingbase.ticket.cannot_board", "%s can't ride a floating base");
+        add("message.floatingbase.ticket.point_at_mob", "Point at a mob on the floating base to let it off");
         add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
         add("item.floatingbase.fb.stored_cargo", "Cargo: %s of %s slots used");

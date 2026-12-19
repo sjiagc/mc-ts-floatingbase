@@ -28,6 +28,11 @@ public final class FbCommonEvents {
      */
     @SubscribeEvent
     static void onMount(EntityMountEvent event) {
+        // Nobody may climb onto a mob riding the lower deck (for example a horse); they'd stick up through the upper deck.
+        if (event.isMounting() && event.getEntityBeingMounted().getVehicle() instanceof FbEntity) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getLevel().isClientSide() || !event.isDismounting())
             return;
         if (!(event.getEntityBeingMounted() instanceof FbEntity base) || !(event.getEntityMounting() instanceof Player player))

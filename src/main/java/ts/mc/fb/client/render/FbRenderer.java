@@ -22,7 +22,7 @@ public class FbRenderer extends EntityRenderer<FbEntity, FbRenderState> {
 
     public FbRenderer(EntityRendererProvider.Context context) {
         super(context);
-        shadowRadius = 2.0F;
+        shadowRadius = 2.5F;
         model = new FbModel(context.bakeLayer(FbModel.LAYER));
     }
 

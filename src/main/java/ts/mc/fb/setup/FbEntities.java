@@ -17,7 +17,7 @@ public final class FbEntities {
             FbEntity::new,
             MobCategory.MISC,
             builder -> builder
-                    .sized(4.5F, 5.0F)
+                    .sized(5.5F, 5.0F)
                     .fireImmune()
                     .clientTrackingRange(5)
                     .updateInterval(3));

@@ -3,12 +3,16 @@ package ts.mc.fb.item;
 import java.util.Comparator;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -33,12 +37,45 @@ public class FbTicketItem extends Item {
     static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getItemStack().getItem() instanceof FbTicketItem))
             return;
+        Player player = event.getEntity();
+        if (event.getTarget() instanceof FbEntity base) {
+            // Mobs on the lower deck stand inside the base's hitbox, so the click lands on the base. Find the mob the
+            // player is actually pointing at, looking through the base.
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            if (!event.getLevel().isClientSide()) {
+                LivingEntity mob = mobInSight(player, base);
+                if (mob != null)
+                    useOn(player, mob, event.getItemStack());
+                else
+                    player.sendOverlayMessage(Component.translatable("message.floatingbase.ticket.point_at_mob"));
+            }
+            return;
+        }
         if (!(event.getTarget() instanceof LivingEntity mob) || mob instanceof Player)
             return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (!event.getLevel().isClientSide())
-            useOn(event.getEntity(), mob, event.getItemStack());
+            useOn(player, mob, event.getItemStack());
+    }
+
+    /** The mob riding {@code base} nearest along the player's line of sight, within reach plus the base's size. */
+    private static @Nullable LivingEntity mobInSight(Player player, FbEntity base) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange() + base.getBbWidth()));
+        LivingEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Entity passenger : base.getPassengers()) {
+            if (!(passenger instanceof LivingEntity mob) || mob instanceof Player)
+                continue;
+            Optional<Vec3> hit = mob.getBoundingBox().inflate(0.1).clip(eye, end);
+            if (hit.isPresent() && hit.get().distanceToSqr(eye) < nearestDistance) {
+                nearest = mob;
+                nearestDistance = hit.get().distanceToSqr(eye);
+            }
+        }
+        return nearest;
     }
 
     private static void useOn(Player player, LivingEntity mob, ItemStack ticket) {

@@ -33,6 +33,7 @@
   "message.floatingbase.ticket.cannot_board": "%s can't ride a floating base",
   "message.floatingbase.ticket.got_off": "%s got off the floating base",
   "message.floatingbase.ticket.no_base": "No floating base with a free seat for %s within 16 blocks",
+  "message.floatingbase.ticket.point_at_mob": "Point at a mob on the floating base to let it off",
   "ui.floatingbase.panel": "Floating Base Panel",
   "ui.floatingbase.panel.chest": "Chest %s",
   "ui.floatingbase.panel.electricity": "Electricity",

@@ -76,25 +76,25 @@ public class FbEntity extends Entity {
     // Players sit on the upper deck: the driver (first player aboard) in front, the others in a 2 x 2 square
     // with their seats next to the side windows.
     private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
-            new Vec3(1.3, 2.45, 0.0),
-            new Vec3(0.75, 2.45, -1.25),
-            new Vec3(0.75, 2.45, 1.25),
-            new Vec3(-1.375, 2.45, -1.25),
-            new Vec3(-1.375, 2.45, 1.25)
+            new Vec3(1.8125, 2.575, 0.0),
+            new Vec3(1.0, 2.575, -1.25),
+            new Vec3(1.0, 2.575, 1.25),
+            new Vec3(-1.875, 2.575, -1.25),
+            new Vec3(-1.875, 2.575, 1.25)
     };
-    // Mobs stand on carpets towards the lower deck's corners, a whole deck below the players. The first two face
-    // forwards, the last two backwards (see positionRider).
+    // Mobs stand on carpets on the lower deck, a whole deck below the players: two side by side at the front facing
+    // forwards, two at the back facing backwards (see positionRider). Spaced so four horses fit.
     private static final Vec3[] PASSENGER_OTHER_OFFSETS = {
-            new Vec3(1.125, 0.5625, -1.0),
-            new Vec3(1.125, 0.5625, 1.0),
-            new Vec3(-1.125, 0.5625, -1.0),
-            new Vec3(-1.125, 0.5625, 1.0)
+            new Vec3(1.125, 0.5625, -0.875),
+            new Vec3(1.125, 0.5625, 0.875),
+            new Vec3(-1.125, 0.5625, -0.875),
+            new Vec3(-1.125, 0.5625, 0.875)
     };
     private static final int FORWARD_FACING_MOBS = 2;
-    // Mobs must fit the lower deck: 2 blocks of headroom, and a model short enough to stay inside the walls when
-    // facing forwards or backwards (this leaves out horses, whose models are over 2 blocks long).
+    // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
+    // 5-block-long deck takes a horse's full length at the front and at the back).
     private static final double MAX_MOB_HEIGHT = 2.0;
-    private static final double MAX_MOB_WIDTH = 1.0;
+    private static final double MAX_MOB_WIDTH = 1.4;
 
     private static final EntityDataAccessor<Float> DATA_ELECTRICITY =
             SynchedEntityData.defineId(FbEntity.class, EntityDataSerializers.FLOAT);
@@ -231,9 +231,12 @@ public class FbEntity extends Entity {
                 && entity.getBbHeight() <= MAX_MOB_HEIGHT;
     }
 
-    /** Whether this mob can board this base right now: an allowed kind, not riding anything, and a free mob seat. */
+    /**
+     * Whether this mob can board this base right now: an allowed kind, not riding anything, not carrying a rider
+     * (who would stick up through the upper deck), and a free mob seat.
+     */
     public boolean canBoard(Entity entity) {
-        return isAllowedPassengerMob(entity) && !entity.isPassenger() && canAddPassenger(entity);
+        return isAllowedPassengerMob(entity) && !entity.isPassenger() && !entity.isVehicle() && canAddPassenger(entity);
     }
 
     /** Applies momentum, and floats the base to the surface (or lets it sink on land) when nobody is driving. */

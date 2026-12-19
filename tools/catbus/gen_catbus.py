@@ -13,7 +13,7 @@ import random
 import struct
 import zlib
 
-TEX_W, TEX_H = 512, 512
+TEX_W, TEX_H = 512, 1024
 
 # ---- Colours ----------------------------------------------------------------------------------------------------
 YELLOW = (240, 176, 56)
@@ -33,69 +33,98 @@ CARPET = (176, 42, 46)
 CARPET_DARK = (140, 30, 34)
 
 # ---- Parts: (name, x0, y0, z0, x1, y1, z1, style) -------------------------------------------------------------
-# Footprint is x, z in [-36, 36] (4.5 blocks). The body is x [-30, 30], z [-32, 34]; the face sits in front of it.
+# The hitbox is a 5.5 x 5.5 square (z in [-44, 44]). The body is x [-30, 30], z [-40, 42]; the face sits in front of
+# it, reaching the hitbox's front edge with the nose. The short tail and the last pair of paws stick out 2 px past the
+# back edge. Paws and ears stick out to x = +-36/37. The lower deck is 5 blocks long inside (z [-40, 40]) so four
+# horse-sized mobs fit.
+FRONT, BACK = -40, 42
 PARTS = [
     # Chassis, floors and roof
-    ("chassis", -26, 20, -30, 26, 23, 30, "dark"),
-    ("floor_lower", -30, 16, -32, 30, 20, 34, "floor"),
-    ("floor_upper", -30, -20, -32, 30, -16, 34, "floor"),
-    ("roof", -30, -52, -32, 30, -48, 34, "roof"),
-    # Paws at the four corners
-    ("paw_fl", -36, 16, -36, -26, 24, -26, "paw"),
-    ("paw_fr", 26, 16, -36, 36, 24, -26, "paw"),
-    ("paw_bl", -36, 16, 26, -26, 24, 36, "paw"),
-    ("paw_br", 26, 16, 26, 36, 24, 36, "paw"),
+    ("chassis", -26, 20, -38, 26, 23, 38, "dark"),
+    ("floor_lower", -30, 16, FRONT, 30, 20, BACK, "floor"),
+    ("floor_upper", -30, -26, FRONT, 30, -22, BACK, "floor"),
+    ("roof", -30, -52, FRONT, 30, -48, BACK, "roof"),
     # Lower deck sides: sill, top beam and slim pillars, open windows between
-    ("lsill_l", -30, 4, -32, -28, 16, 34, "side"),
-    ("lsill_r", 28, 4, -32, 30, 16, 34, "side"),
-    ("lbeam_l", -30, -16, -32, -28, -12, 34, "side"),
-    ("lbeam_r", 28, -16, -32, 30, -12, 34, "side"),
-    ("lpil_lf", -30, -12, -32, -28, 4, -30, "yellow"),
-    ("lpil_lm", -30, -12, -1, -28, 4, 1, "yellow"),
-    ("lpil_lb", -30, -12, 32, -28, 4, 34, "yellow"),
-    ("lpil_rf", 28, -12, -32, 30, 4, -30, "yellow"),
-    ("lpil_rm", 28, -12, -1, 30, 4, 1, "yellow"),
-    ("lpil_rb", 28, -12, 32, 30, 4, 34, "yellow"),
-    ("lback", -28, -16, 32, 28, 16, 34, "back"),
+    ("lsill_l", -30, 4, FRONT, -28, 16, BACK, "side"),
+    ("lsill_r", 28, 4, FRONT, 30, 16, BACK, "side"),
+    ("lbeam_l", -30, -22, FRONT, -28, -18, BACK, "side"),
+    ("lbeam_r", 28, -22, FRONT, 30, -18, BACK, "side"),
+    ("lback", -28, -22, 40, 28, 16, BACK, "back"),
     # Upper deck: thin rails and posts all round so players can see out
-    ("usill_l", -30, -24, -32, -28, -20, 34, "side"),
-    ("usill_r", 28, -24, -32, 30, -20, 34, "side"),
-    ("ubeam_l", -30, -48, -32, -28, -46, 34, "side"),
-    ("ubeam_r", 28, -48, -32, 30, -46, 34, "side"),
-    ("upil_lf", -30, -46, -34, -28, -24, -32, "yellow"),
-    ("upil_lm", -30, -46, -1, -28, -24, 1, "yellow"),
-    ("upil_lb", -30, -46, 32, -28, -24, 34, "yellow"),
-    ("upil_rf", 28, -46, -34, 30, -24, -32, "yellow"),
-    ("upil_rm", 28, -46, -1, 30, -24, 1, "yellow"),
-    ("upil_rb", 28, -46, 32, 30, -24, 34, "yellow"),
-    ("uback_sill", -28, -24, 32, 28, -20, 34, "back"),
-    ("uback_beam", -28, -48, 32, 28, -46, 34, "side"),
-    ("ufront_sill", -28, -22, -34, 28, -20, -32, "yellow"),
-    ("ufront_beam", -30, -48, -34, 30, -46, -32, "forehead"),
+    ("usill_l", -30, -30, FRONT, -28, -26, BACK, "side"),
+    ("usill_r", 28, -30, FRONT, 30, -26, BACK, "side"),
+    ("ubeam_l", -30, -48, FRONT, -28, -46, BACK, "side"),
+    ("ubeam_r", 28, -48, FRONT, 30, -46, BACK, "side"),
+    ("uback_sill", -28, -30, 40, 28, -26, BACK, "back"),
+    ("uback_beam", -28, -48, 40, 28, -46, BACK, "side"),
+    ("ufront_sill", -28, -28, FRONT - 2, 28, -26, FRONT, "yellow"),
+    ("ufront_beam", -30, -48, FRONT - 2, 30, -46, FRONT, "forehead"),
     # Face on the lower deck front: eyes, nose and grin; two small ears standing on top of it
-    ("face_lower", -30, -16, -34, 30, 16, -32, "face_lower"),
-    ("eye_l", -21, -13, -36, -11, -3, -34, "eye"),
-    ("eye_r", 11, -13, -36, 21, -3, -34, "eye"),
-    ("nose", -2, -2, -36, 2, 1, -34, "pink"),
-    ("ear_l", -24, -22, -36, -16, -16, -32, "ear"),
-    ("ear_r", 16, -22, -36, 24, -16, -32, "ear"),
+    ("face_lower", -30, -22, FRONT - 2, 30, 16, FRONT, "face_lower"),
+    ("eye_l", -21, -18, FRONT - 4, -11, -8, FRONT - 2, "eye"),
+    ("eye_r", 11, -18, FRONT - 4, 21, -8, FRONT - 2, "eye"),
+    ("nose", -2, -5, FRONT - 4, 2, -2, FRONT - 2, "pink"),
     # Short tail sticking out of the back
-    ("tail", -3, -12, 34, 3, -6, 40, "tail"),
-    # Upper deck: driver's seat with steering wheel, then a 2 x 2 square of seats
-    ("seat_d", -5, -26, -25, 5, -20, -17, "seat"),
-    ("back_d", -5, -34, -17, 5, -26, -15, "seat"),
-    ("wheel", -4, -32, -29, 4, -30, -27, "black"),
-    ("column", -1, -30, -30, 1, -20, -28, "black"),
+    ("tail", -3, -12, BACK, 3, -6, BACK + 4, "tail"),
+    # Upper deck: driver's seat with steering wheel
+    ("seat_d", -5, -28, -33, 5, -26, -25, "seat"),
+    ("back_d", -5, -36, -25, 5, -28, -23, "seat"),
+    ("wheel", -4, -34, -37, 4, -32, -35, "black"),
+    ("column", -1, -32, -38, 1, -26, -36, "black"),
 ]
-# Passenger seats sit next to the side windows (centres 20 px = 1.25 blocks from the middle).
-# The front pair sits just behind the driver, the back pair near the rear wall.
-for name, cx, cz in (("a_l", -20, -12), ("a_r", 20, -12), ("b_l", -20, 22), ("b_r", 20, 22)):
-    PARTS.append(("seat_" + name, cx - 4, -26, cz - 4, cx + 4, -20, cz + 4, "seat"))
-    PARTS.append(("back_" + name, cx - 4, -34, cz + 4, cx + 4, -26, cz + 6, "seat"))
-# Lower deck: a carpet under each mob spot towards the corners (centres 16 px to the side, 18 px forward or back),
-# longer than wide because the mobs face forwards or backwards. 1 px on the floor.
-for name, cx, cz in (("fl", -16, -18), ("fr", 16, -18), ("bl", -16, 18), ("br", 16, 18)):
-    PARTS.append(("carpet_" + name, cx - 7, 15, cz - 10, cx + 7, 16, cz + 10, "carpet"))
+# Ears: triangles leaning outwards, built from 1 px rows. Left-ear corners (x, y): the tip up and out at the paws'
+# outer edge, the bottom point on the face's outer edge above the eye, and the inner corner at the upper deck's
+# front sill. The right ear mirrors it.
+EAR_TRIANGLE = ((-36.0, -35.0), (-30.0, -16.0), (-21.0, -27.0))
+
+
+def triangle_row(tri, yc):
+    """x range covered by the triangle on the horizontal line y = yc, or None."""
+    xs = []
+    for (xa, ya), (xb, yb) in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+        if (ya <= yc <= yb) or (yb <= yc <= ya):
+            if ya == yb:
+                xs += [xa, xb]
+            else:
+                xs.append(xa + (yc - ya) * (xb - xa) / (yb - ya))
+    return (min(xs), max(xs)) if xs else None
+
+
+ear_top = int(min(y for _, y in EAR_TRIANGLE))
+ear_bottom = int(max(y for _, y in EAR_TRIANGLE))
+for y in range(ear_top, ear_bottom):
+    row = triangle_row(EAR_TRIANGLE, y + 0.5)
+    if row is None:
+        continue
+    x0, x1 = int(round(row[0])), int(round(row[1]))
+    if x1 - x0 < 1:
+        continue
+    edge_row = y < ear_top + 2 or y >= ear_bottom - 2
+    style = "ear_edge" if edge_row else "ear_row"
+    PARTS.append(("ear_l_%d" % (y - ear_top), x0, y, FRONT - 4, x1, y + 1, FRONT, style))
+    PARTS.append(("ear_r_%d" % (y - ear_top), -x1, y, FRONT - 4, -x0, y + 1, FRONT, style))
+
+# Window posts on both decks and both sides: front corner, two in the middle, back corner
+# (the upper front posts stand in line with the windscreen, the lower ones just behind the face panel)
+for side, x0 in (("l", -30), ("r", 28)):
+    for i, (z0, z1) in enumerate(((FRONT, FRONT + 2), (-14, -12), (12, 14), (40, BACK))):
+        uz0, uz1 = (FRONT - 2, FRONT) if i == 0 else (z0, z1)
+        PARTS.append(("lpil_%s%d" % (side, i), x0, -18, z0, x0 + 2, 4, z1, "yellow"))
+        PARTS.append(("upil_%s%d" % (side, i), x0, -46, uz0, x0 + 2, -30, uz1, "yellow"))
+# Six paws along each side (cat-bus legs), evenly spaced: the first lines up with the nose, the last with the tail tip
+for side, x0 in (("l", -36), ("r", 26)):
+    for i, cz in enumerate((-39, -23, -7, 9, 25, 41)):
+        PARTS.append(("paw_%s%d" % (side, i), x0, 16, cz - 5, x0 + 10, 24, cz + 5, "paw"))
+# Seats are thin cushions 2 px above the upper floor (top at y = -28), with backrests.
+# Passenger seats next to the side windows: the front pair just behind the driver, the back pair near the rear wall.
+# Centres are 20 px (1.25 blocks) to the side; must match PASSENGER_PLAYER_OFFSETS in FbEntity.
+for name, cx, cz in (("a_l", -20, -16), ("a_r", 20, -16), ("b_l", -20, 30), ("b_r", 20, 30)):
+    PARTS.append(("seat_" + name, cx - 4, -28, cz - 4, cx + 4, -26, cz + 4, "seat"))
+    PARTS.append(("back_" + name, cx - 4, -36, cz + 4, cx + 4, -28, cz + 6, "seat"))
+# Lower deck: a carpet under each mob spot. Centres are 14 px (0.875 blocks) to the side and 18 px (1.1 blocks)
+# forward or back, long enough for a horse; must match PASSENGER_OTHER_OFFSETS in FbEntity. 1 px on the floor.
+for name, cx, cz in (("fl", -14, -18), ("fr", 14, -18), ("bl", -14, 18), ("br", 14, 18)):
+    PARTS.append(("carpet_" + name, cx - 7, 15, cz - 14, cx + 7, 16, cz + 14, "carpet"))
 
 
 # ---- Texture painting -----------------------------------------------------------------------------------------
@@ -140,6 +169,13 @@ def paint_face_lower(x0, y0, w, h):
     fill(x0, y0, w, h, YELLOW)
     stripes(x0, y0, w, max(3, h // 9), BROWN, BROWN_DARK, 4, 1)
     cx = w / 2
+    # Brown fur between the eyes: a trapezoid from the forehead band, narrowing down to just above the nose
+    fur_bottom = int(h * 0.41)
+    for y in range(fur_bottom):
+        half = 9.0 - 4.0 * y / max(1, fur_bottom - 1)
+        for x in range(w):
+            if abs(x + 0.5 - cx) <= half:
+                put(x0 + x, y0 + y, noisy(BROWN_DARK if x % 3 == 0 else BROWN, 5))
     ellipse(x0, y0, w, h, cx, h * 0.74, w * 0.36, h * 0.27, CREAM)
     # Grin: a wide white crescent with a dark outline and tooth lines, in the lower part of the face
     top = h * 0.56
@@ -223,6 +259,15 @@ def style_painters(style):
         return paint_paw, (lambda x, y, w, h: fill(x, y, w, h, YELLOW))
     if style == "ear":
         return paint_ear, (lambda x, y, w, h: fill(x, y, w, h, YELLOW))
+    if style == "ear_edge":
+        return (lambda x, y, w, h: fill(x, y, w, h, YELLOW)), (lambda x, y, w, h: fill(x, y, w, h, YELLOW))
+    if style == "ear_row":
+        def ear_row(x, y, w, h):
+            # One row of an ear's front: a yellow border 2 px wide at each end, pink inside
+            fill(x, y, w, h, YELLOW)
+            if w > 4:
+                fill(x + 2, y, w - 4, h, PINK)
+        return ear_row, (lambda x, y, w, h: fill(x, y, w, h, YELLOW))
     raise ValueError(style)
 
 
@@ -244,10 +289,29 @@ for b in order:
     row_h = max(row_h, b["uh"])
     assert cy + b["uh"] <= TEX_H, "texture too small"
 
+def paw_band(x0, y0, w, h, band_in_columns):
+    """One brown band around a paw's leg: 2 px wide, halfway between the paw's front and back. On a side face the
+    front-to-back direction runs along the columns, on the top and bottom faces along the rows."""
+    fill(x0, y0, w, h, YELLOW)
+    if band_in_columns:
+        fill(x0 + w // 2 - 1, y0, 2, h, BROWN)
+    else:
+        fill(x0, y0 + h // 2 - 1, w, 2, BROWN)
+
+
 for b in boxes:
     u, v = b["uv"]
     w, h, d = b["size"]
     front, other = style_painters(b["style"])
+    if b["style"] == "paw":
+        # The band runs up both sides and over the top (front-to-back is d), not across the front or back.
+        paw_band(u + d, v, w, d, False)          # top
+        paw_band(u + d + w, v, w, d, False)      # bottom
+        paw_band(u, v + d, d, h, True)           # side
+        front(u + d, v + d, w, h)                # front (-z), with the pads
+        paw_band(u + d + w, v + d, d, h, True)   # side
+        fill(u + 2 * d + w, v + d, w, h, YELLOW)  # back (+z)
+        continue
     other(u + d, v, w, d)              # top / bottom
     other(u + d + w, v, w, d)
     other(u, v + d, d, h)              # side
@@ -294,8 +358,8 @@ import net.minecraft.resources.Identifier;
 import ts.mc.fb.FloatingBase;
 
 /**
- * The floating base as a double-decker cat bus: mobs ride on the lower deck, players on the upper deck (driver in
- * front). Footprint 4.5 x 4.5 blocks, 5 blocks tall; the short tail sticks out at the back.
+ * The floating base as a double-decker cat bus with six paws on each side: mobs ride on the lower deck, players
+ * on the upper deck (driver in front). 4.5 blocks wide (paws and ears 4.6), 5.5 long plus a short tail, 5 tall.
  *
  * GENERATED by tools/catbus/gen_catbus.py together with assets/ts/textures/entity/fb/fb.png. Edit the script and re-run
  * it instead of editing this file.
