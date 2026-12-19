@@ -1,0 +1,254 @@
+# Floating Base: design
+
+This document describes how the Floating Base mod is built: what each part does, why it works that way, and what to keep in sync when changing it. For how to play, see the [user manual](user-manual.md).
+
+## Overview
+
+Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
+
+- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest plus 10 chests.
+- **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and chest contents.
+- **FB Fuel** (`ts:fb_fuel`) is burned for electricity.
+- **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
+- **FB Ticket** (`ts:fb_ticket`) loads a mob onto a base or lets it off, one ticket per use.
+
+The mod is a port of an older Forge 1.16.3 mod (`mc-floating-base-bak`) to NeoForge for Minecraft 26.3, with the model redesigned as a cat bus.
+
+## Versions and build
+
+| | |
+|---|---|
+| Minecraft | 26.3 |
+| NeoForge | 26.3.0.100 (pinned in `gradle.properties`) |
+| Java | 25 |
+| Build plugin | ModDevGradle (`net.neoforged.moddev`), Gradle 9.2.1 |
+
+Useful Gradle tasks:
+
+| Task | What it does |
+|---|---|
+| `./gradlew build` | Builds `build/libs/floatingbase-<version>.jar` |
+| `./gradlew runClient` | Starts the game with the mod |
+| `./gradlew runServer` | Starts a dedicated server (game directory `run/`) |
+| `./gradlew runGameTestServer` | Starts a headless server that runs game tests, then exits |
+| `./gradlew runData` | Regenerates `src/generated/resources` (see [Data generation](#data-generation)) |
+
+## IDs and namespaces
+
+The mod ID is `floatingbase`. The items and the entity use a second namespace, `ts`, set in `FloatingBase.ITEM_NAMESPACE`. Everything else stays in `floatingbase`.
+
+| Namespace | IDs |
+|---|---|
+| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
+| `floatingbase` | Recipes, advancements, menu `panel`, creative tab `fb`, data component `stored_base`, payload `open_panel`, key category `fb`, model layer, config file, translations |
+
+Two details follow from this split:
+
+- **Recipe IDs are set explicitly.** A generated recipe is named after its result item by default, which would put the recipes in `ts`. `FbRecipeProvider` saves each one as `floatingbase:<name>` so the advancements that unlock them keep working.
+- **Old IDs still load.** Earlier versions used `floatingbase:fb`, `floatingbase:fuel`, `floatingbase:shrink_ray` and the entity `floatingbase:floatingbase`. `FbItems` and `FbEntities` register registry aliases from those to the new IDs, so existing worlds keep their bases and items.
+
+## Code layout
+
+Everything is under `src/main/java/ts/mc/fb`.
+
+| Package / class | Responsibility |
+|---|---|
+| `FloatingBase` | Mod entry point: registers items, data components, entities, creative tab, menu, payloads and the config |
+| `FloatingBaseClient` | Client entry point: config screen, menu screen, renderer and model layer |
+| `FbConfig` | Synced settings (see [Configuration](#configuration)) |
+| `FbCommonEvents` | Capabilities, dismount rule, passenger safety (damage, visibility, targeting) |
+| `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs` |
+| `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
+| `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
+| `entity/FbItemHandler` | All 11 chests as one item handler for hoppers and pipes |
+| `item/FbItem` | Places a base; tooltip for a shrunk base |
+| `item/FbTicketItem` | Loads and unloads mobs |
+| `menu/FbPanelMenu` | Control panel menu: one switchable chest grid plus synced status |
+| `network/FbNetwork` | The `open_panel` payload |
+| `client/` | Key bindings, input hooks, immersive view, panel screen, renderer and model |
+| `data/` | Data generators: recipes, advancements, item models, translations |
+
+## The base entity
+
+`FbEntity` extends `Entity` directly, not a vanilla vehicle class, because its movement and seating don't fit any of them.
+
+### Size and model coordinates
+
+The entity is registered as `sized(5.5, 5.0)`: a 5.5 × 5.5 block square from above, 5 blocks tall. Minecraft entity hitboxes are always square from above and never rotate, so the hitbox covers the bus's 5.5-block length and is wider than its 4.5-block body. The short tail and the last pair of paws stick out ⅛ block at the back.
+
+The model uses vanilla entity-model conventions: 16 units per block, ground at y = 24, y growing downwards, and the front facing −z. Passenger offsets in `FbEntity` use a different frame: x is forward and z is sideways, in blocks. The two must agree (see [Keeping things in sync](#keeping-things-in-sync)).
+
+### Movement and authority
+
+Movement follows vanilla's client-authoritative vehicle model:
+
+- **Driver present:** the driving player's client simulates movement (`isLocalInstanceAuthoritative()`), and the server accepts the resulting position packets. `drive()` reads the driver's forward and strafe input (`zza`, `xxa`) plus the rise and sink flags set by the key bindings, and turns them into motion and turning.
+- **No driver:** the server simulates. `updateMotion()` floats the base up to the water surface, or lets it settle onto the ground.
+- **Momentum:** each tick the previous motion is multiplied by 0.05, so the base stops quickly when input stops.
+- **No electricity:** no driving or turning. In water the base can still rise, on land it can still sink.
+- **Interpolation:** on other clients (passengers, other players), movement is smoothed with `LinearInterpolationHandler` over 10 steps. Plain entities default to no interpolation, which made the base jump.
+- **Flying vehicle:** `isFlyingVehicle()` returns true, so the server doesn't kick the driver for "floating a vehicle too long".
+- **Step height:** `maxUpStep()` is 0.9999, just under a block.
+
+### Electricity
+
+Electricity is synced entity data (`DATA_ELECTRICITY`), so clients can show it without extra packets.
+
+- **Recharging:** each server tick, if electricity is below `rechargeBelow`, the base burns up to `fuelBurnBatch` FB Fuel from the fuel chest, adding `fuelElectricity` per item.
+- **Spending:** each server tick, the base is charged for how far it moved and turned since the previous tick: (blocks moved + degrees turned ÷ 5) × number of passengers. Measuring position changes on the server works whether the client or the server moved the base.
+- **Teleports are free:** `teleportSetPosition` and `teleportTo` reset the starting point, so the next tick measures from the new position. A dimension change creates a fresh entity, which starts without a starting point.
+
+### Passengers and seats
+
+Passengers are split into two kinds: players, and everything else ("mobs"). Each kind has its own seat list, and a passenger's seat is its index among passengers of its kind, in boarding order (`seatIndex`).
+
+| Kind | Seats | Placement (forward, height, side) |
+|---|---|---|
+| Players | 5, upper deck | Driver (1.8125, 2.575, 0); two at (1.0, 2.575, ±1.25); two at (−1.875, 2.575, ±1.25) |
+| Mobs | 4, lower deck | Front pair (1.125, 0.5625, ±0.875) facing forwards; back pair (−1.125, 0.5625, ±0.875) facing backwards |
+
+Notes on the seating rules:
+
+- **The driver** is the first passenger, if it's a player (`getControllingPassenger`).
+- **Attachment points:** `getPassengerAttachmentPoint` adds back the passenger's own vehicle attachment point, so the offsets above are where the passenger's feet go.
+- **Facing:** players keep their own facing, clamped to ±105° from the base's like a boat. Mobs are set to face along the bus every tick in `positionRider`.
+- **Capacity:** limited by `maxPlayerPassengers` and `maxOtherPassengers`, and by the seat lists. The model has exactly 5 + 4 seats.
+- **Which mobs fit:** `isAllowedPassengerMob` refuses players, water mobs, mobs in the vanilla `cannot_be_pushed_onto_boats` tag, and mobs taller than 2 blocks or wider than 1.4. The width limit lets horses in: two fit side by side, and the 5-block lower deck takes a horse's full length at the front and at the back.
+- **Riders:** `canBoard` also refuses mobs that are riding something or carrying a rider. `FbCommonEvents` stops anyone mounting a mob that is on a base, since the rider would stick up through the upper floor.
+- **No auto-boarding:** mobs board only with an FB Ticket. Bumping into a base just pushes them.
+
+### Passenger safety
+
+Handled in `FbCommonEvents` and `FbEntity.positionRider`:
+
+- **No damage:** `LivingIncomingDamageEvent` is cancelled for any passenger, except damage tagged `bypasses_invulnerability` (the void, `/kill`), so a passenger can still be rescued or removed.
+- **No fire:** flames on passengers are cleared every tick, so they don't keep burning after getting off.
+- **Air:** while the base is in water, passengers' air is refilled every tick. `canBeRiddenUnderFluidType` returns true, so vanilla doesn't throw riders off underwater.
+- **Hidden from mobs:** `LivingVisibilityEvent` sets a passenger's visibility to 0 for any looking `Mob`, and `LivingChangeTargetEvent` stops mobs picking a passenger as a target. Every 10 ticks the base clears the target of any mob within 48 blocks that was already chasing one of its passengers, and calms neutral mobs.
+
+### Dismounting
+
+- **When players can get off:** only while the base is on the ground or at the water surface (`isSafeToDismount`). "At the surface" means water, including waterlogged blocks, at the base's position, with open space and no water 1.5 blocks above.
+- **Where the rule is enforced:** on the client, `FbClientEvents` clears the sneak input so the client doesn't predict a dismount. On the server, `FbCommonEvents` cancels a sneaking player's dismount request. Other dismounts still go through: the base being removed, the player dying, teleporting or leaving.
+- **Where passengers land:** `getDismountLocationForPassenger` searches for a safe spot just outside the base with vanilla's `DismountHelper.findSafeDismountLocation`, which requires a floor, room, and nothing dangerous such as lava or fire.
+  1. Ground level all round first, then one block lower, then higher up to the base's top.
+  2. At each level, the passenger's right, left, the corners, behind and ahead.
+  3. If the base floats on open water: in the water beside it.
+  4. Last resort: on top of the base if there's room, otherwise stay in place.
+
+### Damage and breaking
+
+The base can only be damaged by a player who is not on board and holds an FB Shrink Ray in the main hand. One hit removes it and, if `entity_drops` is on, drops a Floating Base item. Fall damage and pushing don't affect it, and it is fire immune.
+
+### Saving, and carrying a base as an item
+
+`addAdditionalSaveData` writes `electricity`, `fuelInventory` and `inventories` (with `size` and `inventory_00` to `inventory_09`), each chest through `ContainerHelper`.
+
+When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count, and used slots out of 540.
+
+## Items
+
+- **Floating Base** (`FbItem`) stacks to 1, because each item can carry a base's contents. Right-clicking a block or water surface places a base facing the player's direction, if it fits. Placement mirrors vanilla's `BoatItem`.
+- **FB Fuel** and **FB Shrink Ray** are plain items. Their behaviour lives in the fuel chest and in `FbEntity.hurtServer`.
+- **FB Ticket** (`FbTicketItem`) stacks to 64 and is handled in `PlayerInteractEvent.EntityInteract`. That event fires before the target's own interaction, so the ticket works on villagers without opening their trade screen.
+  - **On a mob that isn't aboard:** it boards the nearest base within 16 blocks that `canBoard` it. One ticket is used.
+  - **On a mob that's aboard:** it gets off. One ticket is used.
+  - **On the base itself:** a mob on the lower deck is inside the base's hitbox, so the game's crosshair always picks the base, never the mob. `mobInSight` traces the player's view ray through the base to the nearest mob passenger it hits. If none is hit, the player sees a message and doesn't board.
+  - **Creative mode:** tickets aren't used up (`ItemStack.consume`). Failures keep the ticket.
+
+## Storage, control panel and automation
+
+- **Chests:** each chest is an `FbInventory` holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel.
+- **Control panel menu:** `FbPanelMenu`, menu type `floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
+  - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected; on the client it just holds what the server sends.
+  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). Button 0 is the fuel chest, 1 to 10 the chests. No custom packet is needed, and slot contents resync automatically.
+  - **Synced status:** the selected chest and the fuel count are data slots. These are sent as shorts, which is enough for 54 × 64 fuel. Electricity comes from the entity, which the client finds by ID from the menu's opening data.
+- **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, Fuel Chest button), and the tab row. The gauge's full mark is `gaugeFull`.
+  - **Mouse buttons:** 26.3 uses SDL input, where the left mouse button is 1, not 0. Use `InputConstants.MOUSE_BUTTON_LEFT`.
+- **Hoppers and pipes:** `FbItemHandler` combines all 11 chests for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`.
+  - **Slot order:** chests 1 to 10 first, the fuel chest last, so extraction empties cargo before fuel.
+  - **Inserting:** sends FB Fuel to the fuel chest first. The fuel chest rejects anything else.
+
+## Client
+
+- **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
+- **Key bindings:** `FbKeyBindings` registers Rise (Space), Sink (C), Immersive view (Ctrl+I) and Control panel (Ctrl+P) under the "Floating Base" category. Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload.
+- **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
+
+## Networking
+
+There is one custom payload: `floatingbase:open_panel`, from client to server, with no data. Ctrl+P sends it, and the server opens the panel if the player is riding a base. Everything else uses vanilla mechanisms:
+
+- entity data for electricity;
+- menu data slots and button clicks for the panel;
+- vehicle movement packets for driving.
+
+The payload protocol version is `"1"`. Bump it if the payload changes.
+
+## Configuration
+
+`FbConfig` is a `SYNCED` config: `config/floatingbase-synced.toml`, overridable per world in the world's `syncedconfig` folder. The server sends its values to clients when they join, which matters because clients use some of them, such as the turn speed and the gauge's full mark. It is editable in game from the Mods screen.
+
+| Key | Default | Range |
+|---|---|---|
+| `fuelElectricity` | 500 | 1 to 1,000,000 |
+| `fuelBurnBatch` | 4 | 1 to 64 |
+| `rechargeBelow` | 100 | 0 to 1,000,000 |
+| `turnSpeed` | 3.0 | 0 to 45 (degrees per tick) |
+| `maxPlayerPassengers` | 5 | 1 to 5 |
+| `maxOtherPassengers` | 4 | 0 to 4 |
+| `gaugeFull` | 2000 | 1 to 1,000,000 |
+
+Seat limits can't go above the model's 5 + 4 seats.
+
+## Data generation
+
+Recipes, advancements, item models and translations are generated, not hand-written. `FbDataGenerators` hooks them in:
+
+- **Recipes and advancements** are data-pack registry entries in 26.3. They're added in `GatherDataRegistryEntriesEvent` through `FbRecipeProvider` and `FbAdvancements`. Each recipe also gets a recipe-book unlock advancement with the same condition as its story advancement.
+- **Item models and translations** are regular providers, `FbModelProvider` and `FbLanguageProvider`, in `GatherDataEvent.Client`. The model provider is created for the `ts` namespace.
+
+After changing any of them, run `./gradlew runData` and commit the changes under `src/generated/resources`. Don't edit the generated JSON by hand; `runData` overwrites it.
+
+## Art pipeline
+
+Textures and the base model are produced by two Python scripts in `tools/catbus`. They need only the standard library, since they write their own PNGs.
+
+- **`gen_catbus.py`** defines every part of the bus as a box in `PARTS`. It lays out and paints the texture (`assets/ts/textures/entity/fb/fb.png`, 512 × 1024) and writes `client/render/FbModel.java`.
+  - **To change the model:** edit the script and run `python tools/catbus/gen_catbus.py` from the project root. Don't edit `FbModel.java` by hand.
+  - **Ears:** triangles defined by the three corners in `EAR_TRIANGLE`, built from 1-pixel rows.
+  - **Paws:** six per side, with the end paws lined up with the nose and the tail tip.
+  - **Seats and carpets:** drawn where the passenger offsets put the passengers.
+- **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
+
+The other item icons, and the advancement background, are plain PNGs carried over from the old mod.
+
+### Keeping things in sync
+
+| If you change | Also change |
+|---|---|
+| Seat or carpet positions in `gen_catbus.py` | `PASSENGER_PLAYER_OFFSETS` / `PASSENGER_OTHER_OFFSETS` in `FbEntity` (model px ÷ 16; model −z is forward x) |
+| The bus's footprint | `sized(...)` in `FbEntities`, and the shadow radius in `FbRenderer` |
+| The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` in `FbEntity` |
+| Number of seats | The seat lists, and the ranges of `maxPlayerPassengers` / `maxOtherPassengers` |
+| Number of chests | `FbEntity.INVENTORY_COUNT`, the panel's tabs, and `FbItemHandler` |
+| Any generated data | Run `./gradlew runData` |
+
+## Testing
+
+There are no permanent automated tests yet. Changes so far were checked in three ways:
+
+- **Headless checks:** a temporary class listens for `ServerStartedEvent` on the game test server (`./gradlew runGameTestServer`). It sets up a scenario and logs results, then the class is deleted. Entities only exist in chunks whose entities are loaded, so force the chunk and wait about 40 ticks first. The game test server shuts down a few ticks after starting, so longer scenarios have to call `tick()` themselves. NeoForge fake players can't ride anything; use mobs as riders.
+- **Screenshots:** a temporary client class plus a temporary `shot` run in `build.gradle` with `--quickPlaySingleplayer "<world>"`. It sets up a scene in a copy of a world and saves screenshots with `Screenshot.grab`.
+- **Real clicks:** call `mc.gameMode.interact(...)` on `mc.hitResult`. Simulated key presses are ignored when the window isn't focused.
+
+Turning the headless checks into permanent game tests would be a good next step.
+
+## Known limitations
+
+- **Hitbox:** square and not rotating, ½ block wider than the bus at the sides. The tail and the last paws stick out ⅛ block at the back.
+- **Ears:** their inner corners cross the bottom corners of the upper deck's windscreen by a pixel or two.
+- **Mobs that pick targets unusually,** such as wardens and piglins, haven't been checked against the passenger-hiding rules in game.
+- **Multiplayer:** checked with one client on a dedicated server; not with several players at once.
+- **Lava:** the base doesn't float on lava; it sinks unless driven.
+- **Copyright:** the cat bus look is inspired by a Studio Ghibli character. That's fine for personal use, but matters if the mod is ever published.

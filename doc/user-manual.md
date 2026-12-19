@@ -1,4 +1,4 @@
-# Floating Base: player guide
+# Floating Base: user manual
 
 Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest plus 10 on-board chests.
 
