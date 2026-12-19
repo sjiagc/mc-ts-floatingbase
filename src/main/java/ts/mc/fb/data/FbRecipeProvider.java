@@ -58,6 +58,17 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('f', FbItems.FUEL.get())
                 .unlockedBy("has_fuel", has(FbItems.FUEL.get()))
                 .save(output, id("shrink_ray"));
+
+        shaped(RecipeCategory.TRANSPORTATION, FbItems.TICKET.get())
+                .group("floatingbase:fb_ticket")
+                .pattern("pep")
+                .pattern("pdp")
+                .pattern("pep")
+                .define('p', Items.PAPER)
+                .define('e', Items.EMERALD)
+                .define('d', Items.DIAMOND)
+                .unlockedBy("has_fb", has(FbItems.FB.get()))
+                .save(output, id("fb_ticket"));
     }
 
     // Recipe IDs stay in the mod's namespace (floatingbase:fb, ...) even though the items are ts:, so the

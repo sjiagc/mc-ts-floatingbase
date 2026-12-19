@@ -17,8 +17,13 @@ public class FbLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         add("itemGroup.floatingbase", "Floating Base");
         addItem(FbItems.FB, "Floating Base");
-        addItem(FbItems.FUEL, "Floating Base Fuel");
-        addItem(FbItems.SHRINK_RAY, "Shrink Ray");
+        addItem(FbItems.FUEL, "FB Fuel");
+        addItem(FbItems.SHRINK_RAY, "FB Shrink Ray");
+        addItem(FbItems.TICKET, "FB Ticket");
+        add("message.floatingbase.ticket.boarded", "%s boarded the floating base");
+        add("message.floatingbase.ticket.got_off", "%s got off the floating base");
+        add("message.floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
+        add("message.floatingbase.ticket.cannot_board", "%s can't ride a floating base");
         add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
         add("item.floatingbase.fb.stored_cargo", "Cargo: %s of %s slots used");

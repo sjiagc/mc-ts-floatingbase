@@ -7,10 +7,11 @@ Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decke
 | Item | What it does |
 |---|---|
 | **Floating Base** | Places a floating base. Doesn't stack. |
-| **Floating Base Fuel** | Burned by the base to make electricity. Stacks to 64. |
-| **Shrink Ray** | The only tool that turns a placed base back into an item. |
+| **FB Fuel** | Burned by the base to make electricity. Stacks to 64. |
+| **FB Shrink Ray** | The only tool that turns a placed base back into an item. |
+| **FB Ticket** | Loads a mob onto a floating base, or lets it off. Each load or unload uses up one ticket. Stacks to 64. |
 
-All three items are in the **Floating Base** creative tab.
+All four items are in the **Floating Base** creative tab.
 
 ## Crafting
 
@@ -22,7 +23,7 @@ D I D      D = Block of Diamond
 G D G      I = Block of Iron
 ```
 
-**Floating Base Fuel**
+**FB Fuel**
 
 ```
   R        R = Redstone Dust
@@ -30,13 +31,21 @@ C L C      L = Lapis Lazuli
 C C C      C = Coal
 ```
 
-**Shrink Ray**
+**FB Shrink Ray**
 
 ```
   N        N = Lantern
 L R L      L = Lapis Lazuli
   F        R = Redstone Dust
-           F = Floating Base Fuel
+           F = FB Fuel
+```
+
+**FB Ticket**
+
+```
+P E P      P = Paper
+P D P      E = Emerald
+P E P      D = Diamond
 ```
 
 You can always craft these items. Their recipes appear in the recipe book as you earn the mod's advancements:
@@ -44,12 +53,14 @@ You can always craft these items. Their recipes appear in the recipe book as you
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
 | Floating base | Have a Block of Diamond and a Block of Lapis Lazuli in your inventory | Floating Base |
-| Fuel for floating base | Have a Floating Base item | Floating Base Fuel |
-| Light to shrink floating base | Have Floating Base Fuel | Shrink Ray |
+| Fuel for floating base | Have a Floating Base item | FB Fuel |
+| Light to shrink floating base | Have FB Fuel | FB Shrink Ray |
+
+The FB Ticket recipe appears in the recipe book once you have a Floating Base item.
 
 ## Placing a base
 
-Hold a Floating Base and right-click a block or a water surface. The base appears where you clicked and faces the way you're looking. It is 6 blocks wide and 4 blocks tall. If there isn't enough room, nothing happens. Placing a base uses up the item, unless you're in Creative mode.
+Hold a Floating Base and right-click a block or a water surface. The base appears where you clicked and faces the way you're looking. It is 4½ blocks long, 4½ blocks wide and 5 blocks tall. If there isn't enough room, nothing happens. Placing a base uses up the item, unless you're in Creative mode.
 
 If you renamed the item on an anvil, the base keeps that name.
 
@@ -63,7 +74,14 @@ When you get off, you're put just outside the base, on the first safe spot it fi
 A base carries up to **5 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)).
 
 - **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, with their seats next to the side windows.
-- **Mobs** stand on four carpets towards the corners of the lower deck, a whole deck below the players. The front two face forwards and the back two face backwards. Mobs that walk into a base climb aboard by themselves, unless they're water mobs, too big for the lower deck (taller than 2 blocks or wider than 1 block, which leaves out horses), or mobs that also refuse to ride boats, such as the Creaking.
+- **Mobs** stand on four carpets towards the corners of the lower deck, a whole deck below the players. The front two face forwards and the back two face backwards.
+
+**Loading mobs with an FB Ticket.** Mobs only board with a ticket; bumping into a base doesn't load them.
+
+- **Load:** hold an FB Ticket and right-click a mob. It boards the nearest floating base within 16 blocks that has a free mob seat. This uses up one ticket (not in Creative mode); if the mob can't board, you keep the ticket.
+- **Unload:** right-click a mob that's on a base with a ticket. It gets off at a safe spot beside the base, the same way players do. This also uses up one ticket (not in Creative mode).
+- Tickets work on any mob that fits, including villagers (they don't open their trading screen).
+- Mobs that can't ride: water mobs, mobs too big for the lower deck (taller than 2 blocks or wider than 1 block, which leaves out horses), and mobs that also refuse to ride boats, such as the Creaking. A message above your hotbar tells you when a mob can't board or no base is in range.
 
 The base is 4½ blocks long, 4½ wide and 5 tall; only its short tail sticks out at the back.
 
@@ -89,16 +107,16 @@ Only the driver can steer, rise and sink. To change these keys, open **Options >
 
 The base runs on electricity:
 
-- When its electricity falls below 100, it burns up to 4 Floating Base Fuel at a time from the fuel chest. Each fuel gives 500 electricity. These are the default numbers; see [Settings](#settings).
+- When its electricity falls below 100, it burns up to 4 FB Fuel at a time from the fuel chest. Each fuel gives 500 electricity. These are the default numbers; see [Settings](#settings).
 - Moving and turning use electricity. The more passengers on board, the more it uses. Being teleported, for example with `/tp`, is free.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
-To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put Floating Base Fuel in. You can store any item in the fuel chest, but only Floating Base Fuel gets burned.
+To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put FB Fuel in. You can store any item in the fuel chest, but only FB Fuel gets burned.
 
 The control panel shows how much power is left:
 
 - **Electricity gauge:** fills from the bottom and turns from green to yellow to red as power drops. The number under it is the exact amount; hover over the gauge to see it out of the gauge's full mark (2,000 by default).
-- **Fuel:** the total Floating Base Fuel in the fuel chest.
+- **Fuel:** the total FB Fuel in the fuel chest.
 
 With no driver, the base floats up to the water's surface, or settles onto the ground.
 
@@ -113,12 +131,12 @@ The panel works like a large chest, including shift-clicking items between the c
 
 **Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's chests:
 
-- **Putting items in:** Floating Base Fuel goes into the fuel chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10; the fuel chest never takes anything but fuel.
+- **Putting items in:** FB Fuel goes into the fuel chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10; the fuel chest never takes anything but fuel.
 - **Taking items out:** items come out of chests 1 to 10 first and the fuel chest last, so unloading cargo doesn't drain your fuel.
 
 ## Picking a base back up
 
-Stand off the base, hold a **Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel and how many chest slots are in use. Place it again and everything is still there.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel and how many chest slots are in use. Place it again and everything is still there.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 
@@ -133,7 +151,7 @@ The settings are in `config/floatingbase-synced.toml`. To use different settings
 
 | Setting | Default | What it does |
 |---|---|---|
-| `fuelElectricity` | 500 | Electricity from one Floating Base Fuel |
+| `fuelElectricity` | 500 | Electricity from one FB Fuel |
 | `fuelBurnBatch` | 4 | Most fuel burned at once when recharging |
 | `rechargeBelow` | 100 | The base burns fuel when its electricity falls below this |
 | `turnSpeed` | 3.0 | Turning speed, in degrees per tick |

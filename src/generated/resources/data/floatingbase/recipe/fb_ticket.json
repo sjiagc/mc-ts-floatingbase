@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "floatingbase:fb_ticket",
+  "key": {
+    "d": "minecraft:diamond",
+    "e": "minecraft:emerald",
+    "p": "minecraft:paper"
+  },
+  "pattern": [
+    "pep",
+    "pdp",
+    "pep"
+  ],
+  "result": {
+    "id": "ts:fb_ticket"
+  }
+}

@@ -211,29 +211,29 @@ public class FbEntity extends Entity {
 
         applyEffectsFromBlocks();
         List<Entity> entities = level().getEntities(this, getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
+        // Mobs only board with an FB Ticket (see FbTicketItem); bumping into the base just pushes them.
         for (Entity entity : entities) {
-            if (entity.hasPassenger(this))
-                continue;
-            if (!level().isClientSide() && canPickUp(entity))
-                entity.startRiding(this);
-            else
+            if (!entity.hasPassenger(this))
                 push(entity);
         }
     }
 
     /**
-     * Whether a mob that bumps into the base climbs aboard by itself. Players never do, nor do water mobs, mobs too
-     * big for the lower deck, or mobs vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
+     * Whether a kind of mob may ride on the lower deck: not players, water mobs, mobs too big for the deck, or mobs
+     * vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
      */
-    boolean canPickUp(Entity entity) {
+    public static boolean isAllowedPassengerMob(Entity entity) {
         return entity instanceof LivingEntity
                 && !(entity instanceof WaterAnimal)
                 && !(entity instanceof Player)
                 && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
-                && !entity.isPassenger()
                 && entity.getBbWidth() <= MAX_MOB_WIDTH
-                && entity.getBbHeight() <= MAX_MOB_HEIGHT
-                && canAddPassenger(entity);
+                && entity.getBbHeight() <= MAX_MOB_HEIGHT;
+    }
+
+    /** Whether this mob can board this base right now: an allowed kind, not riding anything, and a free mob seat. */
+    public boolean canBoard(Entity entity) {
+        return isAllowedPassengerMob(entity) && !entity.isPassenger() && canAddPassenger(entity);
     }
 
     /** Applies momentum, and floats the base to the surface (or lets it sink on land) when nobody is driving. */
