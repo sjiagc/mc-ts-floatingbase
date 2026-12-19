@@ -128,7 +128,7 @@ Handled in `FbCommonEvents` and `FbEntity.positionRider`:
 
 ### Dismounting
 
-- **When players can get off:** only while the base is on the ground or at the water surface (`isSafeToDismount`). "At the surface" means water, including waterlogged blocks, at the base's position, with open space and no water 1.5 blocks above.
+- **When players can get off:** only while the base is on the ground or at the water surface, and is neither in lava nor under water (`isSafeToDismount`). "At the surface" means water, including waterlogged blocks, at the base's position, with open space and no water 1.5 blocks above. "Under water" means water 1.5 blocks above the base's bottom; it blocks getting off even when the base rests on a lake or sea floor, and lava blocks it on a lava pool's floor, because a passenger put out there would no longer be protected.
 - **Where the rule is enforced:** on the client, `FbClientEvents` clears the sneak input so the client doesn't predict a dismount. On the server, `FbCommonEvents` cancels a sneaking player's dismount request. Other dismounts still go through: the base being removed, the player dying, teleporting or leaving.
 - **Where passengers land:** `getDismountLocationForPassenger` searches for a safe spot just outside the base with vanilla's `DismountHelper.findSafeDismountLocation`, which requires a floor, room, and nothing dangerous such as lava or fire.
   1. Ground level all round first, then one block lower, then higher up to the base's top.

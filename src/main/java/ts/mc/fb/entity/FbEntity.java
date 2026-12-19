@@ -306,8 +306,20 @@ public class FbEntity extends Entity {
         this.sinking = sinking;
     }
 
+    /**
+     * Whether a player may get off by sneaking: the base rests on the ground or floats at the water surface, and it is
+     * neither in lava nor under water. On the bottom of a lake or a lava pool a passenger would otherwise be put out
+     * into the water or lava, where they're no longer protected.
+     */
     public boolean isSafeToDismount() {
+        if (isInLava() || isWaterAbove())
+            return false;
         return onGround() || isAboveWater();
+    }
+
+    /** Water 1.5 blocks above the base's bottom: it is resting under water rather than at the surface. */
+    private boolean isWaterAbove() {
+        return level().getFluidState(BlockPos.containing(position().add(0, 1.5, 0))).is(FluidTags.WATER);
     }
 
     /** Floating at the surface: water (including waterlogged blocks) at the base, and open space without water above. */

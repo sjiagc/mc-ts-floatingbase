@@ -67,7 +67,7 @@ If you renamed the item on an anvil, the base keeps that name.
 ## Getting on and off
 
 - **Board:** right-click the base.
-- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air or under water, Sneak does nothing. A waterlogged block, such as a waterlogged slab, counts as water.
+- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air, under water (even resting on the bottom of a lake or the sea) or in lava, Sneak does nothing. Shallow water is fine. A waterlogged block, such as a waterlogged slab, counts as water.
 
 When you get off, you're put just outside the base, on the first safe spot it finds: ground level first, starting at your right side, then your left, the corners, behind and ahead. Spots with lava, fire or a drop, or without room to stand, are skipped. On open water you're put in the water beside the base. If there's no room anywhere, you stay where you are.
 
