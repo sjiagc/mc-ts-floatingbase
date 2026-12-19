@@ -1,11 +1,17 @@
 package ts.mc.fb;
 
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import ts.mc.fb.entity.FbEntity;
 import ts.mc.fb.setup.FbEntities;
 
@@ -20,6 +26,34 @@ public final class FbCommonEvents {
     }
 
     private FbCommonEvents() {
+    }
+
+    private static boolean isPassengerOfBase(Entity entity) {
+        return entity != null && entity.getVehicle() instanceof FbEntity;
+    }
+
+    /**
+     * Passengers of a base, players and mobs alike, can't be hurt at all. Only damage that ignores invulnerability
+     * still applies (falling into the void, /kill), so a passenger can always be rescued or removed.
+     */
+    @SubscribeEvent
+    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (isPassengerOfBase(event.getEntity()) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            event.setCanceled(true);
+    }
+
+    /** Mobs can't see passengers when looking for something to attack. */
+    @SubscribeEvent
+    static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+        if (event.getLookingEntity() instanceof Mob && isPassengerOfBase(event.getEntity()))
+            event.modifyVisibility(0.0);
+    }
+
+    /** Mobs can't pick a passenger as their target (see also FbEntity, which makes chasing mobs give up). */
+    @SubscribeEvent
+    static void onChangeTarget(LivingChangeTargetEvent event) {
+        if (isPassengerOfBase(event.getNewAboutToBeSetTarget()))
+            event.setCanceled(true);
     }
 
     /**

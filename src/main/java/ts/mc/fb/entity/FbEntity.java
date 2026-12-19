@@ -31,6 +31,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
@@ -91,6 +93,8 @@ public class FbEntity extends Entity {
             new Vec3(-1.125, 0.5625, 0.875)
     };
     private static final int FORWARD_FACING_MOBS = 2;
+    private static final int CHASER_CHECK_INTERVAL = 10;
+    private static final double CHASER_CHECK_RADIUS = 48.0;
     // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
     // 5-block-long deck takes a horse's full length at the front and at the back).
     private static final double MAX_MOB_HEIGHT = 2.0;
@@ -207,6 +211,8 @@ public class FbEntity extends Entity {
         if (level() instanceof ServerLevel) {
             updateElectricity();
             chargeElectricityForMovement();
+            if (tickCount % CHASER_CHECK_INTERVAL == 0)
+                makeChasersGiveUp();
         }
 
         applyEffectsFromBlocks();
@@ -237,6 +243,20 @@ public class FbEntity extends Entity {
      */
     public boolean canBoard(Entity entity) {
         return isAllowedPassengerMob(entity) && !entity.isPassenger() && !entity.isVehicle() && canAddPassenger(entity);
+    }
+
+    /** Mobs that were already chasing a passenger before it boarded lose interest (passengers are hidden from mobs). */
+    private void makeChasersGiveUp() {
+        if (getPassengers().isEmpty())
+            return;
+        for (Mob mob : level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(CHASER_CHECK_RADIUS))) {
+            LivingEntity target = mob.getTarget();
+            if (target != null && target.getVehicle() == this) {
+                mob.setTarget(null);
+                if (mob instanceof NeutralMob neutral)
+                    neutral.stopBeingAngry();
+            }
+        }
     }
 
     /** Applies momentum, and floats the base to the surface (or lets it sink on land) when nobody is driving. */
@@ -372,8 +392,11 @@ public class FbEntity extends Entity {
     @Override
     protected void positionRider(Entity passenger, MoveFunction moveFunction) {
         super.positionRider(passenger, moveFunction);
+        // Passengers don't drown in water or keep burning in lava (fire damage is blocked in FbCommonEvents).
         if (isInWater())
             passenger.setAirSupply(passenger.getMaxAirSupply());
+        if (passenger.isOnFire())
+            passenger.clearFire();
         if (!(passenger instanceof Player)) {
             // Mobs keep facing along the bus: the front pair forwards, the back pair backwards.
             float facing = getYRot() + (seatIndex(passenger) < FORWARD_FACING_MOBS ? 0.0F : 180.0F);

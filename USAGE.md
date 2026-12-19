@@ -85,7 +85,13 @@ A base carries up to **5 players** and **4 other mobs**; server owners can lower
 
 The base is 5½ blocks long, 4½ wide and 5 tall, with six paws along each side, from its nose to the tip of its short tail; only the tail and the last pair of paws stick out a little at the back.
 
-While the base is in water, its passengers don't run out of air.
+Passengers, players and mobs alike, are safe while they ride:
+
+- **Nothing can hurt them:** no attacks, arrows, explosions, fire, lava, falls or hunger. Only falling into the void and `/kill` still work.
+- **Mobs can't see them:** monsters and other mobs don't target passengers, and a mob already chasing someone gives up once they board.
+- **They don't run out of air** while the base is under water.
+
+So you can drive through lava too (the base doesn't float on lava; it sinks unless you drive).
 
 ## Controls
 
