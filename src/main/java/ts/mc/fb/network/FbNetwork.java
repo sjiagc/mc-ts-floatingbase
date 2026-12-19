@@ -1,7 +1,6 @@
 package ts.mc.fb.network;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -11,9 +10,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import ts.mc.fb.FloatingBase;
 import ts.mc.fb.entity.FbEntity;
+import ts.mc.fb.menu.FbPanelMenu;
 
 /**
- * Client-to-server messages sent from the control panel. Handlers run on the server's main thread.
+ * Client-to-server messages. Handlers run on the server's main thread. Switching chests inside the panel uses
+ * vanilla's menu button click instead (see FbPanelMenu#clickMenuButton).
  */
 public final class FbNetwork {
     private static final String PROTOCOL_VERSION = "1";
@@ -23,43 +24,23 @@ public final class FbNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
-        registrar.playToServer(OpenFuelInventory.TYPE, OpenFuelInventory.STREAM_CODEC, FbNetwork::handleOpenFuelInventory);
-        registrar.playToServer(OpenInventory.TYPE, OpenInventory.STREAM_CODEC, FbNetwork::handleOpenInventory);
+        registrar.playToServer(OpenPanel.TYPE, OpenPanel.STREAM_CODEC, FbNetwork::handleOpenPanel);
     }
 
-    private static void handleOpenFuelInventory(OpenFuelInventory payload, IPayloadContext context) {
+    private static void handleOpenPanel(OpenPanel payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FbEntity base) {
-            base.openFuelInventory(player);
+            base.openPanel(player, FbPanelMenu.FUEL_CHEST);
         }
     }
 
-    private static void handleOpenInventory(OpenInventory payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FbEntity base) {
-            base.openInventory(player, payload.index());
-        }
-    }
-
-    /** Asks the server to open the fuel chest of the base the player is riding. */
-    public record OpenFuelInventory() implements CustomPacketPayload {
-        public static final CustomPacketPayload.Type<OpenFuelInventory> TYPE =
-                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "open_fuel_inventory"));
-        public static final StreamCodec<ByteBuf, OpenFuelInventory> STREAM_CODEC = StreamCodec.unit(new OpenFuelInventory());
+    /** Ctrl+P: asks the server to open the control panel of the base the player is riding, on the fuel chest. */
+    public record OpenPanel() implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<OpenPanel> TYPE =
+                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "open_panel"));
+        public static final StreamCodec<ByteBuf, OpenPanel> STREAM_CODEC = StreamCodec.unit(new OpenPanel());
 
         @Override
-        public CustomPacketPayload.Type<OpenFuelInventory> type() {
-            return TYPE;
-        }
-    }
-
-    /** Asks the server to open chest {@code index} of the base the player is riding. */
-    public record OpenInventory(int index) implements CustomPacketPayload {
-        public static final CustomPacketPayload.Type<OpenInventory> TYPE =
-                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "open_inventory"));
-        public static final StreamCodec<ByteBuf, OpenInventory> STREAM_CODEC =
-                ByteBufCodecs.VAR_INT.map(OpenInventory::new, OpenInventory::index);
-
-        @Override
-        public CustomPacketPayload.Type<OpenInventory> type() {
+        public CustomPacketPayload.Type<OpenPanel> type() {
             return TYPE;
         }
     }

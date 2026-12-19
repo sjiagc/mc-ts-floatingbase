@@ -8,6 +8,7 @@
   "entity.floatingbase.floatingbase": "Floating Base",
   "floatingbase.configuration.fuelBurnBatch": "Fuel Burned at Once",
   "floatingbase.configuration.fuelElectricity": "Electricity per Fuel",
+  "floatingbase.configuration.gaugeFull": "Gauge Full At",
   "floatingbase.configuration.maxOtherPassengers": "Max Other Mobs",
   "floatingbase.configuration.maxPlayerPassengers": "Max Players",
   "floatingbase.configuration.rechargeBelow": "Recharge Below",
@@ -24,8 +25,10 @@
   "key.floatingbase.panel": "Open Control Panel",
   "key.floatingbase.rise": "Rise",
   "key.floatingbase.sink": "Sink",
-  "ui.floatingbase.fb_chest": "On board chest",
   "ui.floatingbase.panel": "Floating Base Panel",
   "ui.floatingbase.panel.chest": "Chest %s",
+  "ui.floatingbase.panel.electricity": "Electricity",
+  "ui.floatingbase.panel.electricity_tooltip": "Electricity: %s / %s",
+  "ui.floatingbase.panel.fuel": "Fuel",
   "ui.floatingbase.panel.fuel_chest": "Fuel Chest"
 }

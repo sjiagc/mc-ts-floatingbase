@@ -33,6 +33,10 @@ public final class FbConfig {
             .comment("Maximum number of non-player mobs on one base.")
             .defineInRange("maxOtherPassengers", 4, 0, 4);
 
+    public static final ModConfigSpec.IntValue GAUGE_FULL = BUILDER
+            .comment("Electricity shown as a full gauge on the control panel. More than this still shows as full.")
+            .defineInRange("gaugeFull", 2000, 1, 1_000_000);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private FbConfig() {

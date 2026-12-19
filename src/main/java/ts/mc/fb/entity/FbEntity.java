@@ -9,6 +9,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,6 +21,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -43,6 +46,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 import ts.mc.fb.FbConfig;
+import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbItems;
 
@@ -101,16 +105,22 @@ public class FbEntity extends Entity {
 
     // ---- Inventories -------------------------------------------------------------------------------------------
 
-    public void openFuelInventory(ServerPlayer player) {
-        player.openMenu(fuelInventory);
+    /** Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST} or 1 to {@link #INVENTORY_COUNT}. */
+    public void openPanel(ServerPlayer player, int chest) {
+        player.openMenu(new SimpleMenuProvider(
+                        (containerId, playerInventory, p) -> new FbPanelMenu(containerId, playerInventory, this, chest),
+                        Component.translatable("ui.floatingbase.panel")),
+                buf -> buf.writeVarInt(getId()));
     }
 
-    public void openInventory(ServerPlayer player, int index) {
-        if (index < 0 || index >= INVENTORY_COUNT) {
-            LOGGER.error("Open inventory failed: index {} out of range", index);
-            return;
-        }
-        player.openMenu(inventories[index]);
+    /** The fuel chest for {@link FbPanelMenu#FUEL_CHEST}, otherwise on-board chest 1 to {@link #INVENTORY_COUNT}. */
+    public SimpleContainer getChest(int chest) {
+        return chest == FbPanelMenu.FUEL_CHEST ? fuelInventory.getContainer() : inventories[chest - 1].getContainer();
+    }
+
+    /** Total Floating Base Fuel items in the fuel chest. */
+    public int countFuel() {
+        return fuelInventory.countFuel();
     }
 
     // ---- Electricity -------------------------------------------------------------------------------------------
@@ -356,9 +366,9 @@ public class FbEntity extends Entity {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (player.isSecondaryUseActive()) {
-            // Sneak + use opens the fuel chest.
+            // Sneak + use opens the control panel on the fuel chest.
             if (player instanceof ServerPlayer serverPlayer)
-                openFuelInventory(serverPlayer);
+                openPanel(serverPlayer, FbPanelMenu.FUEL_CHEST);
             return InteractionResult.SUCCESS;
         }
         if (!level().isClientSide())

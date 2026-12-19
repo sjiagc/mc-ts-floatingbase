@@ -86,24 +86,23 @@ The base runs on electricity:
 - Moving and turning use electricity. The more passengers on board, the more it uses.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
-To fuel a base, **sneak and right-click** it to open the fuel chest, then put Floating Base Fuel in. You can store any item in the fuel chest, but only Floating Base Fuel gets burned.
+To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put Floating Base Fuel in. You can store any item in the fuel chest, but only Floating Base Fuel gets burned.
 
-There's no electricity gauge yet. If the base stops responding, add more fuel.
+The control panel shows how much power is left:
+
+- **Electricity gauge:** fills from the bottom and turns from green to yellow to red as power drops. The number under it is the exact amount; hover over the gauge to see it out of the gauge's full mark (2,000 by default).
+- **Fuel:** the total Floating Base Fuel in the fuel chest.
 
 With no driver, the base floats up to the water's surface, or settles onto the ground.
 
 ## Storage
 
-Each base has 11 large chests, each with 54 slots:
+Each base has 11 chests with 54 slots each: the fuel chest and on-board chests 1 to 10. All of them are in the control panel (Ctrl + P on board, or sneak and right-click from outside):
 
-- **Fuel chest:** sneak and right-click the base, or use the control panel.
-- **Chests 1 to 3:** open the control panel (Ctrl + P while on board) and click a button.
+- **Chests 1 to 10:** click the numbered tabs above the chest grid to switch between them.
+- **Fuel chest:** click the **Fuel Chest** button under the fuel count. The panel opens on it.
 
-The base also holds chests 4 to 10. The control panel can't open them yet, so for now you can only use chests 1 to 3.
-
-A chest closes if you move more than 12 blocks away from the base, or if the base is removed.
-
-The control panel closes when you get off the base.
+The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
 ## Picking a base back up
 
@@ -128,3 +127,4 @@ The settings are in `config/floatingbase-synced.toml`. To use different settings
 | `turnSpeed` | 3.0 | Turning speed, in degrees per tick |
 | `maxPlayerPassengers` | 4 | Most players on one base (1 to 4) |
 | `maxOtherPassengers` | 4 | Most other mobs on one base (0 to 4) |
+| `gaugeFull` | 2000 | Electricity shown as a full gauge on the control panel |

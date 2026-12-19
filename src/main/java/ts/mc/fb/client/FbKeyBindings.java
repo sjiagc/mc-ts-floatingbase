@@ -12,10 +12,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import ts.mc.fb.FloatingBase;
-import ts.mc.fb.client.gui.FbPanelScreen;
+import ts.mc.fb.network.FbNetwork;
 import ts.mc.fb.entity.FbEntity;
 
 /**
@@ -44,7 +45,7 @@ public final class FbKeyBindings {
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_P, CATEGORY),
                     isDown -> {
                         if (isDown && FbClientState.isPlayerRidingFb())
-                            Minecraft.getInstance().gui.setScreen(new FbPanelScreen());
+                            ClientPacketDistributor.sendToServer(new FbNetwork.OpenPanel());
                     }));
 
     private FbKeyBindings() {

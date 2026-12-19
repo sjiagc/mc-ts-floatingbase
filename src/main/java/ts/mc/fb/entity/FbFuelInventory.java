@@ -13,6 +13,15 @@ public class FbFuelInventory extends FbInventory {
         super(owner);
     }
 
+    int countFuel() {
+        int count = 0;
+        for (ItemStack stack : getContainer().getItems()) {
+            if (stack.is(FbItems.FUEL.get()))
+                count += stack.getCount();
+        }
+        return count;
+    }
+
     /**
      * Removes up to {@code amount} fuel items.
      *

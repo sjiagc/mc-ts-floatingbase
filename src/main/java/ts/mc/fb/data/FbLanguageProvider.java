@@ -31,7 +31,9 @@ public class FbLanguageProvider extends LanguageProvider {
         add("ui.floatingbase.panel", "Floating Base Panel");
         add("ui.floatingbase.panel.fuel_chest", "Fuel Chest");
         add("ui.floatingbase.panel.chest", "Chest %s");
-        add("ui.floatingbase.fb_chest", "On board chest");
+        add("ui.floatingbase.panel.electricity", "Electricity");
+        add("ui.floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
+        add("ui.floatingbase.panel.fuel", "Fuel");
 
         add("key.category.floatingbase.fb", "Floating Base");
         add("key.floatingbase.rise", "Rise");
@@ -48,5 +50,6 @@ public class FbLanguageProvider extends LanguageProvider {
         add("floatingbase.configuration.turnSpeed", "Turn Speed");
         add("floatingbase.configuration.maxPlayerPassengers", "Max Players");
         add("floatingbase.configuration.maxOtherPassengers", "Max Other Mobs");
+        add("floatingbase.configuration.gaugeFull", "Gauge Full At");
     }
 }
