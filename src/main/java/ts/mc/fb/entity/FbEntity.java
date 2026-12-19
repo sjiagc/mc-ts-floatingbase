@@ -1,6 +1,7 @@
 package ts.mc.fb.entity;
 
 import java.util.List;
+import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -32,6 +33,8 @@ import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -95,6 +98,7 @@ public class FbEntity extends Entity {
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
     private float lastChargedYRot;
+    private @Nullable FbItemHandler itemHandler;
 
     public FbEntity(EntityType<? extends FbEntity> type, Level level) {
         super(type, level);
@@ -125,6 +129,13 @@ public class FbEntity extends Entity {
         return fuelInventory.countFuel();
     }
 
+    /** All chests as one handler, for hoppers and pipe mods (see {@link FbItemHandler}). */
+    public FbItemHandler getItemHandler() {
+        if (itemHandler == null)
+            itemHandler = new FbItemHandler(this);
+        return itemHandler;
+    }
+
     // ---- Electricity -------------------------------------------------------------------------------------------
 
     @Override
@@ -150,7 +161,10 @@ public class FbEntity extends Entity {
             setElectricity(getElectricity() + consumed * FbConfig.FUEL_ELECTRICITY.getAsInt());
     }
 
-    /** Movement and turning cost electricity, multiplied by the number of passengers. */
+    /**
+     * Movement and turning cost electricity, multiplied by the number of passengers. Teleports are free: they
+     * reset the starting point (see {@link #teleportSetPosition} and {@link #teleportTo(double, double, double)}).
+     */
     private void chargeElectricityForMovement() {
         Vec3 position = position();
         float yRot = getYRot();
@@ -275,6 +289,19 @@ public class FbEntity extends Entity {
     @Override
     protected InterpolationHandler createInterpolationHandler() {
         return LinearInterpolationHandler.create(this, INTERPOLATION_STEPS);
+    }
+
+    // Same-dimension teleports (commands, portals within a dimension) don't cost electricity.
+    @Override
+    public void teleportSetPosition(PositionMoveRotation currentValues, PositionMoveRotation destination, Set<Relative> relatives) {
+        super.teleportSetPosition(currentValues, destination, relatives);
+        lastChargedPosition = null;
+    }
+
+    @Override
+    public void teleportTo(double x, double y, double z) {
+        super.teleportTo(x, y, z);
+        lastChargedPosition = null;
     }
 
     // Keeps the server from kicking the driver for "floating a vehicle too long".

@@ -19,6 +19,9 @@ public class FbLanguageProvider extends LanguageProvider {
         addItem(FbItems.FB, "Floating Base");
         addItem(FbItems.FUEL, "Floating Base Fuel");
         addItem(FbItems.SHRINK_RAY, "Shrink Ray");
+        add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
+        add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
+        add("item.floatingbase.fb.stored_cargo", "Cargo: %s of %s slots used");
         add(FbEntities.BASE.get(), "Floating Base");
 
         add("advancements.floatingbase.fb.title", "Floating base");

@@ -85,7 +85,7 @@ Only the driver can steer, rise and sink. To change these keys, open **Options >
 The base runs on electricity:
 
 - When its electricity falls below 100, it burns up to 4 Floating Base Fuel at a time from the fuel chest. Each fuel gives 500 electricity. These are the default numbers; see [Settings](#settings).
-- Moving and turning use electricity. The more passengers on board, the more it uses.
+- Moving and turning use electricity. The more passengers on board, the more it uses. Being teleported, for example with `/tp`, is free.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
 To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put Floating Base Fuel in. You can store any item in the fuel chest, but only Floating Base Fuel gets burned.
@@ -106,9 +106,14 @@ Each base has 11 chests with 54 slots each: the fuel chest and on-board chests 1
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
+**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's chests:
+
+- **Putting items in:** Floating Base Fuel goes into the fuel chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10; the fuel chest never takes anything but fuel.
+- **Taking items out:** items come out of chests 1 to 10 first and the fuel chest last, so unloading cargo doesn't drain your fuel.
+
 ## Picking a base back up
 
-Stand off the base, hold a **Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests. Place it again and everything is still there.
+Stand off the base, hold a **Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel and how many chest slots are in use. Place it again and everything is still there.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 
