@@ -5,7 +5,7 @@
   "key": {
     "L": "minecraft:lantern",
     "R": "minecraft:redstone",
-    "f": "floatingbase:fuel",
+    "f": "ts:fb_fuel",
     "l": "minecraft:lapis_lazuli"
   },
   "pattern": [
@@ -14,6 +14,6 @@
     " f "
   ],
   "result": {
-    "id": "floatingbase:shrink_ray"
+    "id": "ts:fb_shrink_ray"
   }
 }

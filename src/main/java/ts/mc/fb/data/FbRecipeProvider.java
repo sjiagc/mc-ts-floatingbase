@@ -2,9 +2,12 @@ package ts.mc.fb.data;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import ts.mc.fb.FloatingBase;
@@ -31,7 +34,7 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('i', Items.IRON_BLOCK)
                 .define('g', Items.GOLD_BLOCK)
                 .unlockedBy("has_diamond_and_lapis_blocks", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.LAPIS_BLOCK))
-                .save(output);
+                .save(output, id("fb"));
 
         shaped(RecipeCategory.MISC, FbItems.FUEL.get())
                 .group("floatingbase:fuel")
@@ -42,7 +45,7 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('l', Items.LAPIS_LAZULI)
                 .define('C', Items.COAL)
                 .unlockedBy("has_fb", has(FbItems.FB.get()))
-                .save(output);
+                .save(output, id("fuel"));
 
         shaped(RecipeCategory.TOOLS, FbItems.SHRINK_RAY.get())
                 .group("floatingbase:shrink_ray")
@@ -54,6 +57,12 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('l', Items.LAPIS_LAZULI)
                 .define('f', FbItems.FUEL.get())
                 .unlockedBy("has_fuel", has(FbItems.FUEL.get()))
-                .save(output);
+                .save(output, id("shrink_ray"));
+    }
+
+    // Recipe IDs stay in the mod's namespace (floatingbase:fb, ...) even though the items are ts:, so the
+    // advancements that unlock them keep working. Without an explicit ID a recipe is named after its result.
+    private static ResourceKey<Recipe<?>> id(String path) {
+        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(FloatingBase.MODID, path));
     }
 }

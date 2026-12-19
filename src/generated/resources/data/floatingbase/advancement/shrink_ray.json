@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "floatingbase:fuel"
+            "items": "ts:fb_fuel"
           }
         ]
       },
@@ -17,7 +17,7 @@
       "translate": "advancements.floatingbase.shrink_ray.descr"
     },
     "icon": {
-      "id": "floatingbase:shrink_ray"
+      "id": "ts:fb_shrink_ray"
     },
     "title": {
       "translate": "advancements.floatingbase.shrink_ray.title"

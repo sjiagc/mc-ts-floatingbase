@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "floatingbase:item/fuel"
+    "model": "ts:item/fb_shrink_ray"
   }
 }

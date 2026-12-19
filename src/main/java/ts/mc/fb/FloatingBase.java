@@ -19,6 +19,8 @@ import ts.mc.fb.setup.FbMenus;
 @Mod(FloatingBase.MODID)
 public class FloatingBase {
     public static final String MODID = "floatingbase";
+    /** Namespace of the mod's items and the base entity (ts:fb, ts:fb_fuel, ts:fb_shrink_ray). Everything else uses {@link #MODID}. */
+    public static final String ITEM_NAMESPACE = "ts";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public FloatingBase(IEventBus modEventBus, ModContainer modContainer) {

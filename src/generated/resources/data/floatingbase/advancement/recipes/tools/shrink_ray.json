@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "floatingbase:fuel"
+            "items": "ts:fb_fuel"
           }
         ]
       },

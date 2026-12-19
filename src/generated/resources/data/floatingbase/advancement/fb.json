@@ -20,7 +20,7 @@
       "translate": "advancements.floatingbase.fb.descr"
     },
     "icon": {
-      "id": "floatingbase:fb"
+      "id": "ts:fb"
     },
     "title": {
       "translate": "advancements.floatingbase.fb.title"

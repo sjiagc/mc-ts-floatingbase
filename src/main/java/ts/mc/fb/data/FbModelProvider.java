@@ -8,11 +8,11 @@ import net.minecraft.data.PackOutput;
 import ts.mc.fb.FloatingBase;
 import ts.mc.fb.setup.FbItems;
 
-/** Flat item models, each using textures/item/&lt;item id&gt;.png. */
+/** Flat item models for the ts: items, each using assets/ts/textures/item/&lt;item name&gt;.png. */
 public class FbModelProvider extends ModelProvider {
 
     public FbModelProvider(PackOutput output) {
-        super(output, FloatingBase.MODID);
+        super(output, FloatingBase.ITEM_NAMESPACE);
     }
 
     @Override

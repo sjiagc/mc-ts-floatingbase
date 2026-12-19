@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "floatingbase:item/fuel"
+    "layer0": "ts:item/fb_fuel"
   }
 }
