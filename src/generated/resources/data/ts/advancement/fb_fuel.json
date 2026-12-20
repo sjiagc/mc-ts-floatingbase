@@ -1,5 +1,5 @@
 {
-  "parent": "floatingbase:fb",
+  "parent": "ts:fb",
   "criteria": {
     "floatingbase": {
       "conditions": {
@@ -14,13 +14,13 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.floatingbase.fuel.descr"
+      "translate": "advancements.ts.fb_fuel.descr"
     },
     "icon": {
       "id": "ts:fb_fuel"
     },
     "title": {
-      "translate": "advancements.floatingbase.fuel.title"
+      "translate": "advancements.ts.fb_fuel.title"
     }
   },
   "requirements": [

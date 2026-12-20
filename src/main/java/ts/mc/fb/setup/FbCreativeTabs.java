@@ -13,7 +13,7 @@ public final class FbCreativeTabs {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FloatingBase.MODID);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FB_TAB = CREATIVE_MODE_TABS.register("fb", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.floatingbase"))
+            .title(Component.translatable("itemGroup.ts_floatingbase"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> FbItems.FB.get().getDefaultInstance())
             .displayItems((parameters, output) -> {

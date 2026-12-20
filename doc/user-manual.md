@@ -182,7 +182,7 @@ Hitting a base with anything else, or while you're on board, does nothing. This 
 
 ## Settings
 
-The settings are in `config/floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **Floating Base** and click **Config**.
+The settings are in `config/ts_floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **Floating Base** and click **Config**.
 
 | Setting | Default | What it does |
 |---|---|---|

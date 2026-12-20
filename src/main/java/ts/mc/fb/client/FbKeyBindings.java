@@ -31,30 +31,30 @@ public final class FbKeyBindings {
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "fb"));
 
     private static final List<KeyAction> KEY_ACTIONS = List.of(
-            new KeyAction(new KeyMapping("key.floatingbase.rise", KeyConflictContext.IN_GAME,
+            new KeyAction(new KeyMapping("key.ts_floatingbase.rise", KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_SPACE, CATEGORY),
                     isDown -> withRiddenBase(base -> base.setRising(isDown))),
-            new KeyAction(new KeyMapping("key.floatingbase.immersive", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
+            new KeyAction(new KeyMapping("key.ts_floatingbase.immersive", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_I, CATEGORY),
                     isDown -> {
                         if (isDown && FbClientState.isPlayerRidingFb())
                             FbClientState.setImmersive(!FbClientState.isImmersive());
                     }),
-            new KeyAction(new KeyMapping("key.floatingbase.panel", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
+            new KeyAction(new KeyMapping("key.ts_floatingbase.panel", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_P, CATEGORY),
                     isDown -> {
                         if (isDown && FbClientState.isPlayerRidingFb())
                             ClientPacketDistributor.sendToServer(new FbNetwork.OpenPanel());
                     }),
             // With Ctrl held, NeoForge gives the L press only to this binding, so it doesn't also open Advancements (L).
-            new KeyAction(new KeyMapping("key.floatingbase.auto_landing", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
+            new KeyAction(new KeyMapping("key.ts_floatingbase.auto_landing", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
                     InputConstants.Type.KEYBOARD, InputConstants.KEY_L, CATEGORY),
                     isDown -> withDrivenBase(base -> {
                         if (isDown) {
                             base.setAutoLanding(!base.isAutoLanding());
                             wasAutoLanding = base.isAutoLanding();
                             Minecraft.getInstance().player.sendOverlayMessage(Component.translatable(
-                                    base.isAutoLanding() ? "message.floatingbase.auto_land.start" : "message.floatingbase.auto_land.cancelled"));
+                                    base.isAutoLanding() ? "message.ts_floatingbase.auto_land.start" : "message.ts_floatingbase.auto_land.cancelled"));
                         }
                     })));
 
@@ -63,7 +63,7 @@ public final class FbKeyBindings {
      * attack, so it doesn't also hit or break what you're looking at. Clicks are counted rather than polled, so a
      * click shorter than a tick still counts.
      */
-    private static final KeyMapping THROW_TNT = new KeyMapping("key.floatingbase.throw_tnt", KeyConflictContext.IN_GAME,
+    private static final KeyMapping THROW_TNT = new KeyMapping("key.ts_floatingbase.throw_tnt", KeyConflictContext.IN_GAME,
             KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_LEFT, CATEGORY);
 
     // The driven base's auto-landing state last tick, to report when it finishes by itself.
@@ -93,7 +93,7 @@ public final class FbKeyBindings {
         boolean autoLanding = base != null && base.isAutoLanding();
         if (wasAutoLanding && !autoLanding && base != null)
             mc.player.sendOverlayMessage(Component.translatable(base.didAutoLandingTouchDown()
-                    ? "message.floatingbase.auto_land.done" : "message.floatingbase.auto_land.cancelled"));
+                    ? "message.ts_floatingbase.auto_land.done" : "message.ts_floatingbase.auto_land.cancelled"));
         wasAutoLanding = autoLanding;
     }
 

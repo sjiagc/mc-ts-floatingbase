@@ -48,7 +48,7 @@ public class FbTicketItem extends Item {
                 if (mob != null)
                     useOn(player, mob, event.getItemStack());
                 else
-                    player.sendOverlayMessage(Component.translatable("message.floatingbase.ticket.point_at_mob"));
+                    player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.ticket.point_at_mob"));
             }
             return;
         }
@@ -84,12 +84,12 @@ public class FbTicketItem extends Item {
             mob.stopRiding();
             if (mob.getVehicle() == null) {
                 ticket.consume(1, player);
-                player.sendOverlayMessage(Component.translatable("message.floatingbase.ticket.got_off", name));
+                player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.ticket.got_off", name));
             }
             return;
         }
         if (!FbEntity.isAllowedPassengerMob(mob) || mob.isPassenger()) {
-            player.sendOverlayMessage(Component.translatable("message.floatingbase.ticket.cannot_board", name));
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.ticket.cannot_board", name));
             return;
         }
         Optional<FbEntity> base = mob.level()
@@ -98,13 +98,13 @@ public class FbTicketItem extends Item {
                 .stream()
                 .min(Comparator.comparingDouble(b -> b.distanceToSqr(mob)));
         if (base.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.floatingbase.ticket.no_base", name));
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.ticket.no_base", name));
             return;
         }
         boolean boarded = mob.startRiding(base.get(), true, true);
         if (boarded)
             ticket.consume(1, player);
         player.sendOverlayMessage(Component.translatable(
-                boarded ? "message.floatingbase.ticket.boarded" : "message.floatingbase.ticket.cannot_board", name));
+                boarded ? "message.ts_floatingbase.ticket.boarded" : "message.ts_floatingbase.ticket.cannot_board", name));
     }
 }

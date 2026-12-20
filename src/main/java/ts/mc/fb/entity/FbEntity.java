@@ -172,7 +172,7 @@ public class FbEntity extends Entity {
     public void openPanel(ServerPlayer player, int chest) {
         player.openMenu(new SimpleMenuProvider(
                         (containerId, playerInventory, p) -> new FbPanelMenu(containerId, playerInventory, this, chest),
-                        Component.translatable("ui.floatingbase.panel")),
+                        Component.translatable("ui.ts_floatingbase.panel")),
                 buf -> buf.writeVarInt(getId()));
     }
 
@@ -214,7 +214,7 @@ public class FbEntity extends Entity {
             return;
         double height = heightAboveSurface(MIN_TNT_DROP_HEIGHT + 1.0);
         if (height < MIN_TNT_DROP_HEIGHT) {
-            player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.too_low",
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.too_low",
                     String.format(java.util.Locale.ROOT, "%.1f", height), String.format(java.util.Locale.ROOT, "%.1f", MIN_TNT_DROP_HEIGHT)));
             return;
         }
@@ -225,12 +225,12 @@ public class FbEntity extends Entity {
                 slot = i;
         }
         if (slot < 0) {
-            player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.no_tnt"));
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.no_tnt"));
             return;
         }
         float cost = TNT_THROW_ELECTRICITY;
         if (getElectricity() < cost) {
-            player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.no_power",
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.no_power",
                     Math.round(cost), (int) getElectricity()));
             return;
         }

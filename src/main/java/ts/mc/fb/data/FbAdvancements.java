@@ -31,8 +31,8 @@ public class FbAdvancements extends AdvancementSubProvider {
         AdvancementHolder fb = Advancement.Builder.advancement()
                 .parent(TsAdvancements.root())
                 .display(FbItems.FB.get(),
-                        Component.translatable("advancements.floatingbase.fb.title"),
-                        Component.translatable("advancements.floatingbase.fb.descr"),
+                        Component.translatable("advancements.ts.fb.title"),
+                        Component.translatable("advancements.ts.fb.descr"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.IRON_BLOCK, Items.GOLD_BLOCK))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb")))
@@ -41,36 +41,37 @@ public class FbAdvancements extends AdvancementSubProvider {
         AdvancementHolder fuel = Advancement.Builder.advancement()
                 .parent(fb)
                 .display(FbItems.FUEL.get(),
-                        Component.translatable("advancements.floatingbase.fuel.title"),
-                        Component.translatable("advancements.floatingbase.fuel.descr"),
+                        Component.translatable("advancements.ts.fb_fuel.title"),
+                        Component.translatable("advancements.ts.fb_fuel.descr"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(FbItems.FB.get()))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb_fuel")))
-                .save(output, id("fuel").toString());
+                .save(output, id("fb_fuel").toString());
 
         Advancement.Builder.advancement()
                 .parent(fuel)
                 .display(FbItems.SHRINK_RAY.get(),
-                        Component.translatable("advancements.floatingbase.shrink_ray.title"),
-                        Component.translatable("advancements.floatingbase.shrink_ray.descr"),
+                        Component.translatable("advancements.ts.fb_shrink_ray.title"),
+                        Component.translatable("advancements.ts.fb_shrink_ray.descr"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(FbItems.FUEL.get()))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb_shrink_ray")))
-                .save(output, id("shrink_ray").toString());
+                .save(output, id("fb_shrink_ray").toString());
 
         // Like Fuel, a child of Floating base earned by getting a Floating Base item; it unlocks the FB Ticket recipe.
         Advancement.Builder.advancement()
                 .parent(fb)
                 .display(FbItems.TICKET.get(),
-                        Component.translatable("advancements.floatingbase.ticket.title"),
-                        Component.translatable("advancements.floatingbase.ticket.descr"),
+                        Component.translatable("advancements.ts.fb_ticket.title"),
+                        Component.translatable("advancements.ts.fb_ticket.descr"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(FbItems.FB.get()))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb_ticket")))
-                .save(output, id("ticket").toString());
+                .save(output, id("fb_ticket").toString());
     }
 
+    /** Advancement IDs are in the ts namespace (ts:fb, ts:fb_fuel, ts:fb_shrink_ray, ts:fb_ticket, named after their items), like ts-common's root. */
     private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(FloatingBase.MODID, path);
+        return Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, path);
     }
 }

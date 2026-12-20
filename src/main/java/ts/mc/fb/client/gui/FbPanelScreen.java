@@ -64,11 +64,11 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
     @Override
     protected void init() {
         super.init();
-        fuelChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.floatingbase.panel.fuel_chest"),
+        fuelChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.fuel_chest"),
                         button -> selectChest(FbPanelMenu.FUEL_CHEST))
                 .bounds(leftPos + 4, topPos + 178, COLUMN_WIDTH - 8, 20)
                 .build());
-        tntChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.floatingbase.panel.tnt_chest"),
+        tntChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.tnt_chest"),
                         button -> selectChest(FbPanelMenu.TNT_CHEST))
                 .bounds(leftPos + 4, topPos + 200, COLUMN_WIDTH - 8, 20)
                 .build());
@@ -202,9 +202,9 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int selected = FbPanelMenu.playerChestNumber(menu.getSelectedChest());
         Component gridName = switch (menu.getSelectedChest()) {
-            case FbPanelMenu.FUEL_CHEST -> Component.translatable("ui.floatingbase.panel.fuel_chest");
-            case FbPanelMenu.TNT_CHEST -> Component.translatable("ui.floatingbase.panel.tnt_chest");
-            default -> Component.translatable("ui.floatingbase.panel.chest", selected);
+            case FbPanelMenu.FUEL_CHEST -> Component.translatable("ui.ts_floatingbase.panel.fuel_chest");
+            case FbPanelMenu.TNT_CHEST -> Component.translatable("ui.ts_floatingbase.panel.tnt_chest");
+            default -> Component.translatable("ui.ts_floatingbase.panel.chest", selected);
         };
         graphics.text(font, gridName, titleLabelX, titleLabelY, LABEL_COLOR, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
@@ -217,12 +217,12 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
             graphics.text(font, label, center - font.width(label) / 2, textY, tab == selected ? LABEL_COLOR : 0xFF2A2A2A, false);
         }
 
-        graphics.text(font, Component.translatable("ui.floatingbase.panel.electricity"), 6, CHEST_TOP + 6, LABEL_COLOR, false);
+        graphics.text(font, Component.translatable("ui.ts_floatingbase.panel.electricity"), 6, CHEST_TOP + 6, LABEL_COLOR, false);
         int columnCenter = COLUMN_WIDTH / 2;
         String value = electricityText();
         graphics.text(font, value, columnCenter - font.width(value) / 2, GAUGE_Y + GAUGE_HEIGHT + 4, LABEL_COLOR, false);
 
-        graphics.text(font, Component.translatable("ui.floatingbase.panel.fuel"), 6, 142, LABEL_COLOR, false);
+        graphics.text(font, Component.translatable("ui.ts_floatingbase.panel.fuel"), 6, 142, LABEL_COLOR, false);
         graphics.item(fuelIcon, 8, 153);
         graphics.text(font, "\u00d7 " + menu.getFuelCount(), 28, 157, LABEL_COLOR, false);
     }
@@ -235,7 +235,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         if (mouseX >= gx && mouseX < gx + GAUGE_WIDTH && mouseY >= gy && mouseY < gy + GAUGE_HEIGHT) {
             String full = String.format(Locale.ROOT, "%,d", FbConfig.GAUGE_FULL.getAsInt());
             graphics.setTooltipForNextFrame(font,
-                    Component.translatable("ui.floatingbase.panel.electricity_tooltip", electricityText(), full), mouseX, mouseY);
+                    Component.translatable("ui.ts_floatingbase.panel.electricity_tooltip", electricityText(), full), mouseX, mouseY);
         }
     }
 }

@@ -18,7 +18,7 @@ The mod is a port of an older Forge 1.16.3 mod (`mc-floating-base-bak`) to NeoFo
 
 | | |
 |---|---|
-| Mod version | 1.0.0-26.3 (`mod_version` in `gradle.properties`; the jar is `floatingbase-1.0.0-26.3.jar`) |
+| Mod version | 1.0.0-26.3 (`mod_version` in `gradle.properties`; the jar is `ts_floatingbase-1.0.0-26.3.jar`) |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.100 (pinned in `gradle.properties`) |
 | Java | 25 |
@@ -31,7 +31,7 @@ Useful Gradle tasks:
 
 | Task | What it does |
 |---|---|
-| `./gradlew build` | Builds `build/libs/floatingbase-<version>.jar` |
+| `./gradlew build` | Builds `build/libs/ts_floatingbase-<version>.jar` |
 | `./gradlew runClient` | Starts the game with the mod |
 | `./gradlew runServer` | Starts a dedicated server (game directory `run/`) |
 | `./gradlew runGameTestServer` | Starts a headless server that runs game tests, then exits |
@@ -39,16 +39,16 @@ Useful Gradle tasks:
 
 ## IDs and namespaces
 
-The mod ID is `floatingbase`. The items and the entity use a second namespace, `ts`, set in `FloatingBase.ITEM_NAMESPACE`. Everything else stays in `floatingbase`.
+The mod ID is `ts_floatingbase`. The items, the entity, the recipes and the advancements use a second namespace, `ts`, set in `FloatingBase.ITEM_NAMESPACE`. Everything else stays in `ts_floatingbase`.
 
 | Namespace | IDs |
 |---|---|
-| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; recipes `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
-| `floatingbase` | Advancements, menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
+| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; recipes `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; advancements `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
+| `ts_floatingbase` | Menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
 
-- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray` and `ts:fb_ticket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`); the story advancements stay in `floatingbase`. They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
+- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray` and `ts:fb_ticket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`), and so are the story advancements (`ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, named after their items like the recipes, with translation keys `advancements.ts.<name>.*`). They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
 
 ## Code layout
 
@@ -148,7 +148,7 @@ The base can only be damaged by a player who is not on board and holds an FB Shr
 
 ### Throwing TNT
 
-Ctrl + left click from any player on board sends the `drop_tnt` payload, and the server calls `FbEntity.dropTnt`. (The payload and the method still say "drop", from before the TNT was thrown; the key binding is `key.floatingbase.throw_tnt`.)
+Ctrl + left click from any player on board sends the `drop_tnt` payload, and the server calls `FbEntity.dropTnt`. (The payload and the method still say "drop", from before the TNT was thrown; the key binding is `key.ts_floatingbase.throw_tnt`.)
 
 - **Height check:** `heightAboveSurface` walks down from the block at the base's bottom, under its middle, to the first block with a collision shape or a fluid, and measures from the base's bottom to that shape's top or the fluid's surface. Nothing within the needed depth counts as high enough.
 - **The needed height:** `MIN_TNT_DROP_HEIGHT`, 2 × `TNT_EXPLOSION_RADIUS`: vanilla TNT's explosion radius (the `radius` of `ServerExplosion`, also called its power) of 4, so 8 blocks.
@@ -167,7 +167,7 @@ Ctrl + left click from any player on board sends the `drop_tnt` payload, and the
 
 `addAdditionalSaveData` writes `electricity`, `fuelInventory` and `tntInventory`, each chest through `ContainerHelper`. Players' chests 1 to 9 are saved on the players, not on the base (see [Storage](#storage-control-panel-and-automation)).
 
-When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count and TNT count.
+When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `ts_floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count and TNT count.
 
 ## Items
 
@@ -182,8 +182,8 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 ## Storage, control panel and automation
 
 - **The base's chests:** the fuel chest and the TNT chest are `FbInventory`s, each holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel. `FbEntity.getChest` returns only these two.
-- **Players' chests 1 to 9:** `FbPlayerChests`, nine (`INVENTORY_COUNT`) 54-slot `SimpleContainer`s saved on the player as the `floatingbase:player_chests` data attachment (`FbAttachments`). It's `ValueIOSerializable`, writing `chest_00` to `chest_08` through `ContainerHelper`, and `copyOnDeath`, so it survives death like an ender chest. It exists only on the server; the panel shows it through the menu.
-- **Control panel menu:** `FbPanelMenu`, menu type `floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
+- **Players' chests 1 to 9:** `FbPlayerChests`, nine (`INVENTORY_COUNT`) 54-slot `SimpleContainer`s saved on the player as the `ts_floatingbase:player_chests` data attachment (`FbAttachments`). It's `ValueIOSerializable`, writing `chest_00` to `chest_08` through `ContainerHelper`, and `copyOnDeath`, so it survives death like an ender chest. It exists only on the server; the panel shows it through the menu.
+- **Control panel menu:** `FbPanelMenu`, menu type `ts_floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
   - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected: the base's fuel or TNT chest, or the menu's player's `FbPlayerChests`. On the client it just holds what the server sends. Its `stillValid` always checks the base's fuel chest, so a player's own chest also closes when they move away from the base.
   - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). The button ID is the chest ID: 0 the fuel chest (`FUEL_CHEST`), 1 the TNT chest (`TNT_CHEST`), and 2 to 10 the player's chests 1 to 9 (`playerChest(n)` and `playerChestNumber(id)` convert). The base's own chests come first so their IDs don't move if the number of player chests changes. No custom packet is needed, and slot contents resync automatically.
   - **Synced status:** the selected chest and the fuel count are data slots. These are sent as shorts, which is enough for 54 × 64 fuel. Electricity comes from the entity, which the client finds by ID from the menu's opening data.
@@ -196,7 +196,7 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 
 - **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
 - **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P) and Throw TNT (Ctrl + left click) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `drop_tnt` payload.
-- **Auto-land:** Ctrl+L toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+L doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". With Ctrl held, NeoForge's `KeyMappingLookup` gives the L press only to Ctrl-modified bindings, so vanilla's Advancements key (plain L) doesn't also fire. (The binding was Ctrl+S, renamed from `key.floatingbase.auto_land` to `auto_landing` so saved options don't keep the old key. Ctrl+S needed the backward input ignored while held, because NeoForge also reported S as held.) Only the driver's client simulates movement, so this needs no network message.
+- **Auto-land:** Ctrl+L toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+L doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". With Ctrl held, NeoForge's `KeyMappingLookup` gives the L press only to Ctrl-modified bindings, so vanilla's Advancements key (plain L) doesn't also fire. (The binding was Ctrl+S, renamed from `key.ts_floatingbase.auto_land` to `auto_landing` so saved options don't keep the old key. Ctrl+S needed the backward input ignored while held, because NeoForge also reported S as held.) Only the driver's client simulates movement, so this needs no network message.
 - **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
 
 ### TS tabs (ts-common)
@@ -209,9 +209,9 @@ The advancements are a branch of ts-common's TS tab in the Advancements screen t
 
 There are three custom payloads, all from client to server with no data:
 
-- `floatingbase:open_panel`: Ctrl+P sends it, and the server opens the panel if the player is riding a base.
-- `floatingbase:get_off`: a driver's short tap of Sneak at the water surface. The server makes the player get off if `isSafeToDismount()`.
-- `floatingbase:drop_tnt`: Ctrl + left click sends it, and the server throws TNT from the base the player is riding (see [Throwing TNT](#throwing-tnt)).
+- `ts_floatingbase:open_panel`: Ctrl+P sends it, and the server opens the panel if the player is riding a base.
+- `ts_floatingbase:get_off`: a driver's short tap of Sneak at the water surface. The server makes the player get off if `isSafeToDismount()`.
+- `ts_floatingbase:drop_tnt`: Ctrl + left click sends it, and the server throws TNT from the base the player is riding (see [Throwing TNT](#throwing-tnt)).
 
 Everything else uses vanilla mechanisms:
 
@@ -223,7 +223,7 @@ The payload protocol version is `"1"`. Bump it if a payload changes.
 
 ## Configuration
 
-`FbConfig` is a `SYNCED` config: `config/floatingbase-synced.toml`, overridable per world in the world's `syncedconfig` folder. The server sends its values to clients when they join, which matters because clients use some of them, such as the turn speed and the gauge's full mark. It is editable in game from the Mods screen.
+`FbConfig` is a `SYNCED` config: `config/ts_floatingbase-synced.toml`, overridable per world in the world's `syncedconfig` folder. The server sends its values to clients when they join, which matters because clients use some of them, such as the turn speed and the gauge's full mark. It is editable in game from the Mods screen.
 
 | Key | Default | Range |
 |---|---|---|

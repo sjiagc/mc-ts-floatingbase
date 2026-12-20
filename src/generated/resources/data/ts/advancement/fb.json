@@ -20,13 +20,13 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.floatingbase.fb.descr"
+      "translate": "advancements.ts.fb.descr"
     },
     "icon": {
       "id": "ts:fb"
     },
     "title": {
-      "translate": "advancements.floatingbase.fb.title"
+      "translate": "advancements.ts.fb.title"
     }
   },
   "requirements": [

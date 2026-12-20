@@ -65,10 +65,10 @@ public class FbItem extends Item {
                 tnt += item.getIntOr("count", 1);
         }
 
-        builder.accept(Component.translatable("item.floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
+        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
                 .withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("item.floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("item.floatingbase.fb.stored_tnt", tnt).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_tnt", tnt).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

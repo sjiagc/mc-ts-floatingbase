@@ -19,10 +19,10 @@ import ts.mc.fb.setup.FbMenus;
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(FloatingBase.MODID)
 public class FloatingBase {
-    public static final String MODID = "floatingbase";
+    public static final String MODID = "ts_floatingbase";
     /**
-     * Namespace of the mod's items and the base entity (ts:fb, ts:fb_fuel, ts:fb_shrink_ray), and of all its
-     * textures (assets/ts/textures). Everything else uses {@link #MODID}.
+     * Namespace of the mod's items and the base entity (ts:fb, ts:fb_fuel, ts:fb_shrink_ray), its recipes and
+     * advancements, and all its textures (assets/ts/textures). Everything else uses {@link #MODID}.
      */
     public static final String ITEM_NAMESPACE = "ts";
     public static final Logger LOGGER = LogUtils.getLogger();

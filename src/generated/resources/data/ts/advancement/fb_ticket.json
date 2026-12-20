@@ -1,11 +1,11 @@
 {
-  "parent": "floatingbase:fuel",
+  "parent": "ts:fb",
   "criteria": {
     "floatingbase": {
       "conditions": {
         "items": [
           {
-            "items": "ts:fb_fuel"
+            "items": "ts:fb"
           }
         ]
       },
@@ -14,13 +14,13 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.floatingbase.shrink_ray.descr"
+      "translate": "advancements.ts.fb_ticket.descr"
     },
     "icon": {
-      "id": "ts:fb_shrink_ray"
+      "id": "ts:fb_ticket"
     },
     "title": {
-      "translate": "advancements.floatingbase.shrink_ray.title"
+      "translate": "advancements.ts.fb_ticket.title"
     }
   },
   "requirements": [
@@ -31,7 +31,7 @@
   "rewards": {
     "experience": 10,
     "recipes": [
-      "ts:fb_shrink_ray"
+      "ts:fb_ticket"
     ]
   },
   "sends_telemetry_event": true

@@ -15,60 +15,60 @@ public class FbLanguageProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
-        add("itemGroup.floatingbase", "Floating Base");
+        add("itemGroup.ts_floatingbase", "Floating Base");
         addItem(FbItems.FB, "Floating Base");
         addItem(FbItems.FUEL, "FB Fuel");
         addItem(FbItems.SHRINK_RAY, "FB Shrink Ray");
         addItem(FbItems.TICKET, "FB Ticket");
-        add("message.floatingbase.ticket.boarded", "%s boarded the floating base");
-        add("message.floatingbase.ticket.got_off", "%s got off the floating base");
-        add("message.floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
-        add("message.floatingbase.ticket.cannot_board", "%s can't ride a floating base");
-        add("message.floatingbase.ticket.point_at_mob", "Point at a mob on the floating base to let it off");
-        add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
-        add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
-        add("item.floatingbase.fb.stored_tnt", "TNT: %s");
+        add("message.ts_floatingbase.ticket.boarded", "%s boarded the floating base");
+        add("message.ts_floatingbase.ticket.got_off", "%s got off the floating base");
+        add("message.ts_floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
+        add("message.ts_floatingbase.ticket.cannot_board", "%s can't ride a floating base");
+        add("message.ts_floatingbase.ticket.point_at_mob", "Point at a mob on the floating base to let it off");
+        add("item.ts_floatingbase.fb.stored_electricity", "Electricity: %s");
+        add("item.ts_floatingbase.fb.stored_fuel", "Fuel: %s");
+        add("item.ts_floatingbase.fb.stored_tnt", "TNT: %s");
         add(FbEntities.BASE.get(), "Floating Base");
 
-        add("advancements.floatingbase.fb.title", "Floating base");
-        add("advancements.floatingbase.fb.descr", "Make a floating base");
-        add("advancements.floatingbase.fuel.title", "Fuel for floating base");
-        add("advancements.floatingbase.fuel.descr", "Produce fuel for floating base");
-        add("advancements.floatingbase.shrink_ray.title", "Light to shrink floating base");
-        add("advancements.floatingbase.shrink_ray.descr", "Create light to break floating base to item");
-        add("advancements.floatingbase.ticket.title", "Tickets for floating base");
-        add("advancements.floatingbase.ticket.descr", "Make tickets to take mobs on board floating base");
+        add("advancements.ts.fb.title", "Floating base");
+        add("advancements.ts.fb.descr", "Make a floating base");
+        add("advancements.ts.fb_fuel.title", "Fuel for floating base");
+        add("advancements.ts.fb_fuel.descr", "Produce fuel for floating base");
+        add("advancements.ts.fb_shrink_ray.title", "Light to shrink floating base");
+        add("advancements.ts.fb_shrink_ray.descr", "Create light to break floating base to item");
+        add("advancements.ts.fb_ticket.title", "Tickets for floating base");
+        add("advancements.ts.fb_ticket.descr", "Make tickets to take mobs on board floating base");
 
-        add("ui.floatingbase.panel", "Floating Base Panel");
-        add("ui.floatingbase.panel.fuel_chest", "Fuel Chest");
-        add("ui.floatingbase.panel.tnt_chest", "TNT Chest");
-        add("ui.floatingbase.panel.chest", "Chest %s");
-        add("ui.floatingbase.panel.electricity", "Electricity");
-        add("ui.floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
-        add("ui.floatingbase.panel.fuel", "Fuel");
+        add("ui.ts_floatingbase.panel", "Floating Base Panel");
+        add("ui.ts_floatingbase.panel.fuel_chest", "Fuel Chest");
+        add("ui.ts_floatingbase.panel.tnt_chest", "TNT Chest");
+        add("ui.ts_floatingbase.panel.chest", "Chest %s");
+        add("ui.ts_floatingbase.panel.electricity", "Electricity");
+        add("ui.ts_floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
+        add("ui.ts_floatingbase.panel.fuel", "Fuel");
 
-        add("key.category.floatingbase.fb", "Floating Base");
-        add("key.floatingbase.rise", "Rise");
-        add("key.floatingbase.immersive", "Toggle Immersive View");
-        add("key.floatingbase.panel", "Open Control Panel");
-        add("key.floatingbase.auto_landing", "Auto Land");
-        add("key.floatingbase.throw_tnt", "Throw TNT");
-        add("message.floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
-        add("message.floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");
-        add("message.floatingbase.drop_tnt.no_power", "Not enough electricity to throw TNT: %s needed, %s left");
-        add("message.floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
-        add("message.floatingbase.auto_land.cancelled", "Auto-landing cancelled");
-        add("message.floatingbase.auto_land.done", "Landed");
+        add("key.category.ts_floatingbase.fb", "Floating Base");
+        add("key.ts_floatingbase.rise", "Rise");
+        add("key.ts_floatingbase.immersive", "Toggle Immersive View");
+        add("key.ts_floatingbase.panel", "Open Control Panel");
+        add("key.ts_floatingbase.auto_landing", "Auto Land");
+        add("key.ts_floatingbase.throw_tnt", "Throw TNT");
+        add("message.ts_floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
+        add("message.ts_floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");
+        add("message.ts_floatingbase.drop_tnt.no_power", "Not enough electricity to throw TNT: %s needed, %s left");
+        add("message.ts_floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
+        add("message.ts_floatingbase.auto_land.cancelled", "Auto-landing cancelled");
+        add("message.ts_floatingbase.auto_land.done", "Landed");
 
-        add("floatingbase.configuration.title", "Floating Base Settings");
-        add("floatingbase.configuration.section.floatingbase.synced.toml", "Floating Base Settings");
-        add("floatingbase.configuration.section.floatingbase.synced.toml.title", "Floating Base Settings");
-        add("floatingbase.configuration.fuelElectricity", "Electricity per Fuel");
-        add("floatingbase.configuration.fuelBurnBatch", "Fuel Burned at Once");
-        add("floatingbase.configuration.rechargeBelow", "Recharge Below");
-        add("floatingbase.configuration.turnSpeed", "Turn Speed");
-        add("floatingbase.configuration.maxPlayerPassengers", "Max Players");
-        add("floatingbase.configuration.maxOtherPassengers", "Max Other Mobs");
-        add("floatingbase.configuration.gaugeFull", "Gauge Full At");
+        add("ts_floatingbase.configuration.title", "Floating Base Settings");
+        add("ts_floatingbase.configuration.section.ts_floatingbase.synced.toml", "Floating Base Settings");
+        add("ts_floatingbase.configuration.section.ts_floatingbase.synced.toml.title", "Floating Base Settings");
+        add("ts_floatingbase.configuration.fuelElectricity", "Electricity per Fuel");
+        add("ts_floatingbase.configuration.fuelBurnBatch", "Fuel Burned at Once");
+        add("ts_floatingbase.configuration.rechargeBelow", "Recharge Below");
+        add("ts_floatingbase.configuration.turnSpeed", "Turn Speed");
+        add("ts_floatingbase.configuration.maxPlayerPassengers", "Max Players");
+        add("ts_floatingbase.configuration.maxOtherPassengers", "Max Other Mobs");
+        add("ts_floatingbase.configuration.gaugeFull", "Gauge Full At");
     }
 }
