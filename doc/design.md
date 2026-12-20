@@ -6,7 +6,7 @@ This document describes how the Floating Base mod is built: what each part does,
 
 Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
 
-- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest plus 10 chests.
+- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest, a TNT chest and 10 chests. Players on board can throw lit TNT from high up.
 - **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and chest contents.
 - **FB Fuel** (`ts:fb_fuel`) is burned for electricity.
 - **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
@@ -40,7 +40,7 @@ The mod ID is `floatingbase`. The items and the entity use a second namespace, `
 | Namespace | IDs |
 |---|---|
 | `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
-| `floatingbase` | Recipes, advancements, menu `panel`, creative tab `fb`, data component `stored_base`, payload `open_panel`, key category `fb`, model layer, config file, translations |
+| `floatingbase` | Recipes, advancements, menu `panel`, creative tab `fb`, data component `stored_base`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
 
@@ -59,11 +59,11 @@ Everything is under `src/main/java/ts/mc/fb`.
 | `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs` |
 | `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
 | `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
-| `entity/FbItemHandler` | All 11 chests as one item handler for hoppers and pipes |
+| `entity/FbItemHandler` | All 12 chests as one item handler for hoppers and pipes |
 | `item/FbItem` | Places a base; tooltip for a shrunk base |
 | `item/FbTicketItem` | Loads and unloads mobs |
 | `menu/FbPanelMenu` | Control panel menu: one switchable chest grid plus synced status |
-| `network/FbNetwork` | The `open_panel` payload |
+| `network/FbNetwork` | The `open_panel`, `get_off` and `drop_tnt` payloads |
 | `client/` | Key bindings, input hooks, immersive view, panel screen, renderer and model |
 | `data/` | Data generators: recipes, advancements, item models, translations |
 
@@ -140,11 +140,25 @@ Handled in `FbCommonEvents` and `FbEntity.positionRider`:
 
 The base can only be damaged by a player who is not on board and holds an FB Shrink Ray in the main hand. One hit removes it and, if `entity_drops` is on, drops a Floating Base item. Fall damage and pushing don't affect it, and it is fire immune.
 
+### Throwing TNT
+
+Ctrl + left click from any player on board sends the `drop_tnt` payload, and the server calls `FbEntity.dropTnt`. (The payload and the method still say "drop", from before the TNT was thrown; the key binding is `key.floatingbase.throw_tnt`.)
+
+- **Height check:** `heightAboveSurface` walks down from the block at the base's bottom, under its middle, to the first block with a collision shape or a fluid, and measures from the base's bottom to that shape's top or the fluid's surface. Nothing within the needed depth counts as high enough.
+- **The needed height:** `MIN_TNT_DROP_HEIGHT`, 2 × `TNT_EXPLOSION_RADIUS`: vanilla TNT's explosion radius (the `radius` of `ServerExplosion`, also called its power) of 4, so 8 blocks.
+  - **Safety:** the blast breaks blocks up to about 6.9 blocks away and pushes or hurts entities within 2 × radius, 8 blocks of its centre, so from 8 blocks up the base's bottom is at the edge of that. The base can't be damaged by explosions anyway, and passenger safety cancels the passengers' damage. In testing, a blast 7 blocks below moved the base by only 0.006 blocks.
+  - **Fall time:** `PrimedTnt` falls with gravity 0.04 and drag 0.98 per tick. Over its 80-tick fuse that's about 81 blocks, so TNT dropped from rest up to about 80 blocks above the surface lands before exploding; thrown TNT aimed downwards lands sooner. In testing from 12 blocks up, TNT thrown level landed 75 blocks away after 20 ticks, 60° down 13 blocks away after 4 ticks, and 30° up 109 blocks away after 42 ticks.
+- **Throwing:** takes one TNT from the TNT chest and spawns a vanilla `PrimedTnt` (fuse 80), owned by the player, moving along the player's look vector at `TNT_THROW_SPEED` (4.5 blocks per tick, three times a snowball's speed). That replaces vanilla's spawn hop. It plays the TNT priming sound and the `prime_fuse` game event, like lighting TNT by hand.
+  - **Launch point:** the TNT's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
+  - **Through the base:** `canBeCollidedWith` returns false for `PrimedTnt`, so the TNT can start inside the face and fly out in any direction, even back across the base. Movement collision asks it through `Entity.canCollideWith`. This applies to any lit TNT, not only thrown TNT.
+- **Messages:** too low, or no TNT, gives the player an action-bar message instead.
+- **Key:** Ctrl + left mouse button, a mouse binding with the Control modifier. NeoForge's `KeyMappingLookup` hands a key press to the bindings whose modifier is held and only falls back to unmodified ones (such as vanilla's attack) when there are none, so with Ctrl held the click doesn't attack or break blocks. The handler uses `consumeClick()` rather than polling `isDown()` each tick, so a click shorter than a tick isn't missed.
+
 ### Saving, and carrying a base as an item
 
-`addAdditionalSaveData` writes `electricity`, `fuelInventory` and `inventories` (with `size` and `inventory_00` to `inventory_09`), each chest through `ContainerHelper`.
+`addAdditionalSaveData` writes `electricity`, `fuelInventory`, `tntInventory` and `inventories` (with `size` and `inventory_00` to `inventory_09`), each chest through `ContainerHelper`.
 
-When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count, and used slots out of 540.
+When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count, TNT count, and used slots of chests 1 to 10 out of 540.
 
 ## Items
 
@@ -161,27 +175,28 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 - **Chests:** each chest is an `FbInventory` holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel.
 - **Control panel menu:** `FbPanelMenu`, menu type `floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
   - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected; on the client it just holds what the server sends.
-  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). Button 0 is the fuel chest, 1 to 10 the chests. No custom packet is needed, and slot contents resync automatically.
+  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). Button 0 is the fuel chest, 1 to 10 the chests, and 11 (`TNT_CHEST`) the TNT chest. No custom packet is needed, and slot contents resync automatically.
   - **Synced status:** the selected chest and the fuel count are data slots. These are sent as shorts, which is enough for 54 × 64 fuel. Electricity comes from the entity, which the client finds by ID from the menu's opening data.
-- **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, Fuel Chest button), and the tab row. The gauge's full mark is `gaugeFull`.
+- **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, and the Fuel Chest and TNT Chest buttons), and the tab row. The gauge's full mark is `gaugeFull`.
   - **Mouse buttons:** 26.3 uses SDL input, where the left mouse button is 1, not 0. Use `InputConstants.MOUSE_BUTTON_LEFT`.
-- **Hoppers and pipes:** `FbItemHandler` combines all 11 chests for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`.
-  - **Slot order:** chests 1 to 10 first, the fuel chest last, so extraction empties cargo before fuel.
-  - **Inserting:** sends FB Fuel to the fuel chest first. The fuel chest rejects anything else.
+- **Hoppers and pipes:** `FbItemHandler` combines all 12 chests for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`.
+  - **Slot order:** chests 1 to 10 first, then the TNT chest, the fuel chest last, so extraction empties cargo before TNT and fuel.
+  - **Inserting:** sends FB Fuel to the fuel chest first and TNT to the TNT chest first. Those two chests reject anything else.
 
 ## Client
 
 - **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
-- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+S), Immersive view (Ctrl+I) and Control panel (Ctrl+P) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload.
+- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+S), Immersive view (Ctrl+I), Control panel (Ctrl+P) and Throw TNT (Ctrl + left click) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `drop_tnt` payload.
 - **Auto-land:** Ctrl+S toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+S doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". NeoForge still reports plain S as held while Ctrl+S is pressed, so the base ignores backward input while the Ctrl+S binding is down (`setIgnoreBackward`). Only the driver's client simulates movement, so this needs no network message.
 - **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
 
 ## Networking
 
-There are two custom payloads, both from client to server with no data:
+There are three custom payloads, all from client to server with no data:
 
 - `floatingbase:open_panel`: Ctrl+P sends it, and the server opens the panel if the player is riding a base.
 - `floatingbase:get_off`: a driver's short tap of Sneak at the water surface. The server makes the player get off if `isSafeToDismount()`.
+- `floatingbase:drop_tnt`: Ctrl + left click sends it, and the server throws TNT from the base the player is riding (see [Throwing TNT](#throwing-tnt)).
 
 Everything else uses vanilla mechanisms:
 
@@ -235,6 +250,7 @@ The FB Fuel and FB Shrink Ray icons, and the advancement background, are plain P
 | If you change | Also change |
 |---|---|
 | Seat or carpet positions in `gen_catbus.py` | `PASSENGER_PLAYER_OFFSETS` / `PASSENGER_OTHER_OFFSETS` in `FbEntity` (model px ÷ 16; model −z is forward x) |
+| The face or grin in `gen_catbus.py` | `MOUTH_OFFSET` in `FbEntity`, where thrown TNT starts |
 | The bus's footprint | `sized(...)` in `FbEntities`, and the shadow radius in `FbRenderer` |
 | The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` in `FbEntity` |
 | Number of seats | The seat lists, and the ranges of `maxPlayerPassengers` / `maxOtherPassengers` |

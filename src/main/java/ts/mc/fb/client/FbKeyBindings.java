@@ -22,8 +22,8 @@ import ts.mc.fb.entity.FbEntity;
 
 /**
  * Floating base controls, listed under "Floating Base" in Options > Controls > Key Binds:
- * Space rises, Ctrl+S starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel.
- * Sinking is on the vanilla Sneak key (see FbClientEvents).
+ * Space rises, Ctrl+S starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel,
+ * Ctrl + left click throws TNT. Sinking is on the vanilla Sneak key (see FbClientEvents).
  */
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
 public final class FbKeyBindings {
@@ -58,6 +58,14 @@ public final class FbKeyBindings {
                         }
                     })));
 
+    /**
+     * Ctrl + left click throws TNT. With Ctrl held, NeoForge gives the click only to this binding, not to vanilla's
+     * attack, so it doesn't also hit or break what you're looking at. Clicks are counted rather than polled, so a
+     * click shorter than a tick still counts.
+     */
+    private static final KeyMapping THROW_TNT = new KeyMapping("key.floatingbase.throw_tnt", KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_LEFT, CATEGORY);
+
     // The driven base's auto-landing state last tick, to report when it finishes by itself.
     private static boolean wasAutoLanding;
 
@@ -68,6 +76,7 @@ public final class FbKeyBindings {
     static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         KEY_ACTIONS.forEach(action -> event.register(action.keyMapping));
+        event.register(THROW_TNT);
     }
 
     @SubscribeEvent
@@ -76,6 +85,10 @@ public final class FbKeyBindings {
         if (mc.player == null || mc.level == null || mc.gui.screen() != null)
             return;
         KEY_ACTIONS.forEach(KeyAction::update);
+        while (THROW_TNT.consumeClick()) {
+            if (FbClientState.isPlayerRidingFb())
+                ClientPacketDistributor.sendToServer(new FbNetwork.DropTnt());
+        }
         FbEntity base = FbClientState.getRiddenBase();
         boolean autoLanding = base != null && base.isAutoLanding();
         if (wasAutoLanding && !autoLanding && base != null)

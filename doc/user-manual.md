@@ -1,6 +1,6 @@
 # Floating Base: user manual
 
-Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest plus 10 on-board chests.
+Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest, a TNT chest and 10 on-board chests. From high enough up, it can throw lit TNT.
 
 ## Items
 
@@ -104,10 +104,11 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Ctrl + S | Auto-land: start or stop |
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
+| Ctrl + left click | Throw one lit TNT where you're looking (see [Throwing TNT](#throwing-tnt)) |
 | Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
 | Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
-Only the driver can steer, rise, sink and auto-land.
+Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel and throw TNT.
 
 **Sneak sinks or gets you off.** For the driver:
 
@@ -140,23 +141,37 @@ The control panel shows how much power is left:
 
 With no driver, the base floats up to the water's surface, or settles onto the ground.
 
+## Throwing TNT
+
+Any player on board can **Ctrl + left click** to throw one lit TNT from the **TNT chest**. Each click throws one out of the cat's mouth, very fast (90 blocks a second), the way you're looking. Lit TNT passes through the base, so it flies out whichever way you aim. It explodes like TNT you light yourself, 4 seconds after it's thrown.
+
+- **Aim with the mouse:** look down to bomb close by, or ahead to throw far. From 12 blocks up, TNT thrown straight ahead lands about 75 blocks away; aimed 60° down, about 13 blocks away; aimed 30° up, about 110 blocks away.
+
+- **Load it first:** open the control panel, click **TNT Chest** (under **Fuel Chest**) and put TNT in.
+- **Fly high enough:** the base only throws TNT when its bottom is at least **8 blocks** above the surface below: the ground, a block or water. That's twice TNT's explosion radius of 4. The blast can't hurt the base or anyone riding it. Lower down, a message above your hotbar says how high you are and how high you need to be.
+- **It lands before it explodes:** lit TNT falls about 81 blocks in its 4 seconds even when dropped from rest, so from up to about 80 blocks high it hits the ground first. Thrown downwards, it lands sooner. From much higher up, it explodes in mid-air.
+- **Out of TNT:** a message says the TNT chest is empty.
+- In Controls this key is **Throw TNT**. While you hold Ctrl, a left click only throws TNT: it doesn't also hit or break whatever you're looking at.
+- TNT you throw counts as yours, as if you had lit it. If the `tnt_explodes` game rule is off, it doesn't explode.
+
 ## Storage
 
-Each base has 11 chests with 54 slots each: the fuel chest and on-board chests 1 to 10. All of them are in the control panel (Ctrl + P on board, or sneak and right-click from outside):
+Each base has 12 chests with 54 slots each: the fuel chest, the TNT chest and on-board chests 1 to 10. All of them are in the control panel (Ctrl + P on board, or sneak and right-click from outside):
 
 - **Chests 1 to 10:** click the numbered tabs above the chest grid to switch between them.
 - **Fuel chest:** click the **Fuel Chest** button under the fuel count. The panel opens on it.
+- **TNT chest:** click the **TNT Chest** button under the Fuel Chest button. TNT is thrown from here; you can store other items in it, but only TNT gets thrown.
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
 **Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's chests:
 
-- **Putting items in:** FB Fuel goes into the fuel chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10; the fuel chest never takes anything but fuel.
-- **Taking items out:** items come out of chests 1 to 10 first and the fuel chest last, so unloading cargo doesn't drain your fuel.
+- **Putting items in:** FB Fuel goes into the fuel chest first and TNT into the TNT chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10. The fuel chest never takes anything but fuel, and the TNT chest anything but TNT.
+- **Taking items out:** items come out of chests 1 to 10 first, then the TNT chest, and the fuel chest last, so unloading cargo doesn't drain your TNT or fuel.
 
 ## Picking a base back up
 
-Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel and how many chest slots are in use. Place it again and everything is still there.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel, TNT and how many slots of chests 1 to 10 are in use. Place it again and everything is still there.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 

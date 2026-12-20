@@ -19,6 +19,7 @@
   "item.floatingbase.fb.stored_cargo": "Cargo: %s of %s slots used",
   "item.floatingbase.fb.stored_electricity": "Electricity: %s",
   "item.floatingbase.fb.stored_fuel": "Fuel: %s",
+  "item.floatingbase.fb.stored_tnt": "TNT: %s",
   "item.ts.fb": "Floating Base",
   "item.ts.fb_fuel": "FB Fuel",
   "item.ts.fb_shrink_ray": "FB Shrink Ray",
@@ -29,9 +30,12 @@
   "key.floatingbase.immersive": "Toggle Immersive View",
   "key.floatingbase.panel": "Open Control Panel",
   "key.floatingbase.rise": "Rise",
+  "key.floatingbase.throw_tnt": "Throw TNT",
   "message.floatingbase.auto_land.cancelled": "Auto-landing cancelled",
   "message.floatingbase.auto_land.done": "Landed",
   "message.floatingbase.auto_land.start": "Auto-landing: descending until the base touches ground or water",
+  "message.floatingbase.drop_tnt.no_tnt": "No TNT in the TNT chest",
+  "message.floatingbase.drop_tnt.too_low": "Too low to throw TNT: %s blocks above the surface, %s needed",
   "message.floatingbase.ticket.boarded": "%s boarded the floating base",
   "message.floatingbase.ticket.cannot_board": "%s can't ride a floating base",
   "message.floatingbase.ticket.got_off": "%s got off the floating base",
@@ -42,5 +46,6 @@
   "ui.floatingbase.panel.electricity": "Electricity",
   "ui.floatingbase.panel.electricity_tooltip": "Electricity: %s / %s",
   "ui.floatingbase.panel.fuel": "Fuel",
-  "ui.floatingbase.panel.fuel_chest": "Fuel Chest"
+  "ui.floatingbase.panel.fuel_chest": "Fuel Chest",
+  "ui.floatingbase.panel.tnt_chest": "TNT Chest"
 }

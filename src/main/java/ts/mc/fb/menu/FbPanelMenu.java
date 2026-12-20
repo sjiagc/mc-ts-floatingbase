@@ -16,13 +16,15 @@ import ts.mc.fb.entity.FbEntity;
 import ts.mc.fb.setup.FbMenus;
 
 /**
- * The control panel menu: one 54-slot chest grid that shows either the fuel chest or one of the 10 on-board chests,
+ * The control panel menu: one 54-slot chest grid that shows the fuel chest, the TNT chest or one of the 10 on-board chests,
  * plus the player's inventory. The client switches chests with menu button clicks (see {@link #clickMenuButton}).
  * The fuel count and the selected chest are synced to the client as data slots; electricity comes from the entity.
  */
 public class FbPanelMenu extends AbstractContainerMenu {
     /** Selected-chest value for the fuel chest. Values 1 to {@link FbEntity#INVENTORY_COUNT} are the on-board chests. */
     public static final int FUEL_CHEST = 0;
+    /** Selected-chest value for the TNT chest, which Ctrl + left click throws TNT from (see {@link FbEntity#dropTnt}). */
+    public static final int TNT_CHEST = FbEntity.INVENTORY_COUNT + 1;
     public static final int CHEST_SLOT_COUNT = 54;
     // Where the chest grid and inventory sit in the screen (GUI pixels from the panel's top-left corner).
     public static final int GRID_LEFT = 72;
@@ -87,7 +89,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return base;
     }
 
-    /** {@link #FUEL_CHEST}, or 1 to 10 for an on-board chest. */
+    /** {@link #FUEL_CHEST}, {@link #TNT_CHEST}, or 1 to 10 for an on-board chest. */
     public int getSelectedChest() {
         return selected.get();
     }
@@ -96,10 +98,10 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return fuelCount.get();
     }
 
-    /** Button id = the chest to show: 0 is the fuel chest, 1 to 10 the on-board chests. */
+    /** Button id = the chest to show: 0 is the fuel chest, 1 to 10 the on-board chests, 11 the TNT chest. */
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        if (buttonId < FUEL_CHEST || buttonId > FbEntity.INVENTORY_COUNT)
+        if (buttonId < FUEL_CHEST || buttonId > TNT_CHEST)
             return false;
         grid.select(buttonId);
         return true;
@@ -153,7 +155,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
         }
 
         void select(int chest) {
-            selected = Math.clamp(chest, FUEL_CHEST, FbEntity.INVENTORY_COUNT);
+            selected = Math.clamp(chest, FUEL_CHEST, TNT_CHEST);
         }
 
         private Container target() {

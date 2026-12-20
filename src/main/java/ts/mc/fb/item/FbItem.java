@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -58,6 +59,12 @@ public class FbItem extends Item {
             if (type == FbItems.FUEL.get())
                 fuel += item.getIntOr("count", 1);
         }
+        int tnt = 0;
+        for (CompoundTag item : tag.getCompoundOrEmpty("tntInventory").getListOrEmpty("Items").compoundStream().toList()) {
+            Item type = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(item.getStringOr("id", "")));
+            if (type == Items.TNT)
+                tnt += item.getIntOr("count", 1);
+        }
         CompoundTag chests = tag.getCompoundOrEmpty("inventories");
         int usedSlots = 0;
         for (String key : chests.keySet()) {
@@ -69,6 +76,7 @@ public class FbItem extends Item {
         builder.accept(Component.translatable("item.floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
                 .withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("item.floatingbase.fb.stored_tnt", tnt).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.floatingbase.fb.stored_cargo", usedSlots, totalSlots).withStyle(ChatFormatting.GRAY));
     }
 

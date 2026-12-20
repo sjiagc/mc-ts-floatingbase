@@ -26,6 +26,7 @@ public final class FbNetwork {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
         registrar.playToServer(OpenPanel.TYPE, OpenPanel.STREAM_CODEC, FbNetwork::handleOpenPanel);
         registrar.playToServer(GetOff.TYPE, GetOff.STREAM_CODEC, FbNetwork::handleGetOff);
+        registrar.playToServer(DropTnt.TYPE, DropTnt.STREAM_CODEC, FbNetwork::handleDropTnt);
     }
 
     private static void handleGetOff(GetOff payload, IPayloadContext context) {
@@ -47,6 +48,24 @@ public final class FbNetwork {
 
         @Override
         public CustomPacketPayload.Type<GetOff> type() {
+            return TYPE;
+        }
+    }
+
+    private static void handleDropTnt(DropTnt payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FbEntity base) {
+            base.dropTnt(player);
+        }
+    }
+
+    /** Ctrl + left click: asks the server to drop one lit TNT from the base the player is riding. */
+    public record DropTnt() implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<DropTnt> TYPE =
+                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "drop_tnt"));
+        public static final StreamCodec<ByteBuf, DropTnt> STREAM_CODEC = StreamCodec.unit(new DropTnt());
+
+        @Override
+        public CustomPacketPayload.Type<DropTnt> type() {
             return TYPE;
         }
     }

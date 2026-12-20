@@ -21,7 +21,7 @@ import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The control panel: a status column (electricity gauge, fuel count, Fuel Chest button) next to a chest grid with
+ * The control panel: a status column (electricity gauge, fuel count, Fuel Chest and TNT Chest buttons) next to a chest grid with
  * tabs for on-board chests 1 to 10. Layout is in GUI pixels from the panel's top-left corner.
  */
 public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
@@ -51,6 +51,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
 
     private final ItemStack fuelIcon = new ItemStack(FbItems.FUEL.get());
     private Button fuelChestButton;
+    private Button tntChestButton;
 
     public FbPanelScreen(FbPanelMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, CHEST_LEFT + CHEST_WIDTH, CHEST_TOP + CHEST_HEIGHT);
@@ -67,6 +68,10 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
                         button -> selectChest(FbPanelMenu.FUEL_CHEST))
                 .bounds(leftPos + 4, topPos + 178, COLUMN_WIDTH - 8, 20)
                 .build());
+        tntChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.floatingbase.panel.tnt_chest"),
+                        button -> selectChest(FbPanelMenu.TNT_CHEST))
+                .bounds(leftPos + 4, topPos + 200, COLUMN_WIDTH - 8, 20)
+                .build());
         updateButtons();
     }
 
@@ -78,6 +83,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
 
     private void updateButtons() {
         fuelChestButton.active = menu.getSelectedChest() != FbPanelMenu.FUEL_CHEST;
+        tntChestButton.active = menu.getSelectedChest() != FbPanelMenu.TNT_CHEST;
     }
 
     private void selectChest(int chest) {
@@ -130,7 +136,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x + CHEST_LEFT, y + CHEST_TOP, 0.0F, 0.0F,
                 CHEST_WIDTH, CHEST_HEIGHT, 256, 256);
 
-        if (selected != FbPanelMenu.FUEL_CHEST)
+        if (selected >= 1 && selected <= FbEntity.INVENTORY_COUNT)
             drawTab(graphics, selected, true);
 
         drawGauge(graphics, x + GAUGE_X, y + GAUGE_Y);
@@ -195,9 +201,11 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int selected = menu.getSelectedChest();
-        Component gridName = selected == FbPanelMenu.FUEL_CHEST
-                ? Component.translatable("ui.floatingbase.panel.fuel_chest")
-                : Component.translatable("ui.floatingbase.panel.chest", selected);
+        Component gridName = switch (selected) {
+            case FbPanelMenu.FUEL_CHEST -> Component.translatable("ui.floatingbase.panel.fuel_chest");
+            case FbPanelMenu.TNT_CHEST -> Component.translatable("ui.floatingbase.panel.tnt_chest");
+            default -> Component.translatable("ui.floatingbase.panel.chest", selected);
+        };
         graphics.text(font, gridName, titleLabelX, titleLabelY, LABEL_COLOR, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
 

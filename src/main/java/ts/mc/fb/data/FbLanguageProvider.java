@@ -27,6 +27,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("message.floatingbase.ticket.point_at_mob", "Point at a mob on the floating base to let it off");
         add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
+        add("item.floatingbase.fb.stored_tnt", "TNT: %s");
         add("item.floatingbase.fb.stored_cargo", "Cargo: %s of %s slots used");
         add(FbEntities.BASE.get(), "Floating Base");
 
@@ -39,6 +40,7 @@ public class FbLanguageProvider extends LanguageProvider {
 
         add("ui.floatingbase.panel", "Floating Base Panel");
         add("ui.floatingbase.panel.fuel_chest", "Fuel Chest");
+        add("ui.floatingbase.panel.tnt_chest", "TNT Chest");
         add("ui.floatingbase.panel.chest", "Chest %s");
         add("ui.floatingbase.panel.electricity", "Electricity");
         add("ui.floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
@@ -49,6 +51,9 @@ public class FbLanguageProvider extends LanguageProvider {
         add("key.floatingbase.immersive", "Toggle Immersive View");
         add("key.floatingbase.panel", "Open Control Panel");
         add("key.floatingbase.auto_land", "Auto Land");
+        add("key.floatingbase.throw_tnt", "Throw TNT");
+        add("message.floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
+        add("message.floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");
         add("message.floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
         add("message.floatingbase.auto_land.cancelled", "Auto-landing cancelled");
         add("message.floatingbase.auto_land.done", "Landed");
