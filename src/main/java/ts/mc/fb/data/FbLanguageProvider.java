@@ -54,6 +54,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("key.floatingbase.throw_tnt", "Throw TNT");
         add("message.floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
         add("message.floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");
+        add("message.floatingbase.drop_tnt.no_power", "Not enough electricity to throw TNT: %s needed, %s left");
         add("message.floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
         add("message.floatingbase.auto_land.cancelled", "Auto-landing cancelled");
         add("message.floatingbase.auto_land.done", "Landed");

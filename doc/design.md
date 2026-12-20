@@ -18,6 +18,7 @@ The mod is a port of an older Forge 1.16.3 mod (`mc-floating-base-bak`) to NeoFo
 
 | | |
 |---|---|
+| Mod version | 1.0.0-26.3 (`mod_version` in `gradle.properties`; the jar is `floatingbase-1.0.0-26.3.jar`) |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.100 (pinned in `gradle.properties`) |
 | Java | 25 |
@@ -151,7 +152,10 @@ Ctrl + left click from any player on board sends the `drop_tnt` payload, and the
 - **Throwing:** takes one TNT from the TNT chest and spawns a vanilla `PrimedTnt` (fuse 80), owned by the player, moving along the player's look vector at `TNT_THROW_SPEED` (4.5 blocks per tick, three times a snowball's speed). That replaces vanilla's spawn hop. It plays the TNT priming sound and the `prime_fuse` game event, like lighting TNT by hand.
   - **Launch point:** the TNT's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
   - **Through the base:** `canBeCollidedWith` returns false for `PrimedTnt`, so the TNT can start inside the face and fly out in any direction, even back across the base. Movement collision asks it through `Entity.canCollideWith`. This applies to any lit TNT, not only thrown TNT.
-- **Messages:** too low, or no TNT, gives the player an action-bar message instead.
+- **Electricity:** a throw costs `TNT_THROW_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
+- **Cooldown:** `TNT_THROW_COOLDOWN`, 10 ticks per base, counted from the last successful throw in game time (`lastTntThrow`, not saved). Clicks during it are ignored without a message. `lastTntThrow` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastTntThrow` and block every throw.
+- **Order of checks:** cooldown, height, TNT, electricity. A refused throw doesn't start the cooldown.
+- **Messages:** too low, no TNT, or not enough electricity gives the player an action-bar message instead.
 - **Key:** Ctrl + left mouse button, a mouse binding with the Control modifier. NeoForge's `KeyMappingLookup` hands a key press to the bindings whose modifier is held and only falls back to unmodified ones (such as vanilla's attack) when there are none, so with Ctrl held the click doesn't attack or break blocks. The handler uses `consumeClick()` rather than polling `isDown()` each tick, so a click shorter than a tick isn't missed.
 
 ### Saving, and carrying a base as an item

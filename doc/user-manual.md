@@ -151,6 +151,8 @@ Any player on board can **Ctrl + left click** to throw one lit TNT from the **TN
 - **Fly high enough:** the base only throws TNT when its bottom is at least **8 blocks** above the surface below: the ground, a block or water. That's twice TNT's explosion radius of 4. The blast can't hurt the base or anyone riding it. Lower down, a message above your hotbar says how high you are and how high you need to be.
 - **It lands before it explodes:** lit TNT falls about 81 blocks in its 4 seconds even when dropped from rest, so from up to about 80 blocks high it hits the ground first. Thrown downwards, it lands sooner. From much higher up, it explodes in mid-air.
 - **Out of TNT:** a message says the TNT chest is empty.
+- **It costs electricity:** each throw uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
+- **Half a second between throws:** a base throws at most one TNT every half second, however fast you or other passengers click. Extra clicks are ignored.
 - In Controls this key is **Throw TNT**. While you hold Ctrl, a left click only throws TNT: it doesn't also hit or break whatever you're looking at.
 - TNT you throw counts as yours, as if you had lit it. If the `tnt_explodes` game rule is off, it doesn't explode.
 

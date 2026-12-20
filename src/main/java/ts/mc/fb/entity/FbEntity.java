@@ -126,6 +126,10 @@ public class FbEntity extends Entity {
     // (x forward, y up from the base's bottom, z sideways): the face's front at model z = -42, and the middle of
     // the grin at model y = 6.1 (see face_lower in tools/catbus/gen_catbus.py).
     private static final Vec3 MOUTH_OFFSET = new Vec3(42.0 / 16.0, (24.0 - 6.1) / 16.0, 0.0);
+    // A base throws at most one TNT every half second, however many passengers click.
+    private static final int TNT_THROW_COOLDOWN = 10;
+    // Electricity each throw costs, however many are on board.
+    private static final float TNT_THROW_ELECTRICITY = 20.0F;
     private static final double CHASER_CHECK_RADIUS = 48.0;
     // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
     // 5-block-long deck takes a horse's full length at the front and at the back).
@@ -148,6 +152,9 @@ public class FbEntity extends Entity {
     private int heldForward;
     private int heldTurn;
     private float deltaRotation;
+    // Server only: the game time of the last TNT throw, for the cooldown. Not saved. Game time starts at 0, so this
+    // start value lets the first throw through (Long.MIN_VALUE would overflow in the subtraction).
+    private long lastTntThrow = -TNT_THROW_COOLDOWN;
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
     private float lastChargedYRot;
@@ -201,10 +208,14 @@ public class FbEntity extends Entity {
 
     /**
      * Ctrl + left click from a player on board: throws one lit TNT from the TNT chest the way that player is looking, at
-     * {@link #TNT_THROW_SPEED}. Only when the base is at least {@link #MIN_TNT_DROP_HEIGHT} above the surface below;
-     * otherwise, or with no TNT, the player gets a message instead.
+     * {@link #TNT_THROW_SPEED}. Only when the base is at least {@link #MIN_TNT_DROP_HEIGHT} above the surface below and
+     * has {@link #TNT_THROW_ELECTRICITY} electricity for it; otherwise, or with no TNT, the player gets a message instead.
+     * Clicks within {@link #TNT_THROW_COOLDOWN} ticks of the last throw are ignored.
      */
     public void dropTnt(ServerPlayer player) {
+        long now = level().getGameTime();
+        if (now - lastTntThrow < TNT_THROW_COOLDOWN)
+            return;
         double height = heightAboveSurface(MIN_TNT_DROP_HEIGHT + 1.0);
         if (height < MIN_TNT_DROP_HEIGHT) {
             player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.too_low",
@@ -221,7 +232,15 @@ public class FbEntity extends Entity {
             player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.no_tnt"));
             return;
         }
+        float cost = TNT_THROW_ELECTRICITY;
+        if (getElectricity() < cost) {
+            player.sendOverlayMessage(Component.translatable("message.floatingbase.drop_tnt.no_power",
+                    Math.round(cost), (int) getElectricity()));
+            return;
+        }
         chest.removeItem(slot, 1);
+        setElectricity(getElectricity() - cost);
+        lastTntThrow = now;
 
         // Out of the cat's mouth, the way the player is looking. Lit TNT passes through the base (see
         // canBeCollidedWith), so it can start inside the face and fly in any direction. The throw replaces the little

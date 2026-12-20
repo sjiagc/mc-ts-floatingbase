@@ -34,6 +34,7 @@
   "message.floatingbase.auto_land.cancelled": "Auto-landing cancelled",
   "message.floatingbase.auto_land.done": "Landed",
   "message.floatingbase.auto_land.start": "Auto-landing: descending until the base touches ground or water",
+  "message.floatingbase.drop_tnt.no_power": "Not enough electricity to throw TNT: %s needed, %s left",
   "message.floatingbase.drop_tnt.no_tnt": "No TNT in the TNT chest",
   "message.floatingbase.drop_tnt.too_low": "Too low to throw TNT: %s blocks above the surface, %s needed",
   "message.floatingbase.ticket.boarded": "%s boarded the floating base",
