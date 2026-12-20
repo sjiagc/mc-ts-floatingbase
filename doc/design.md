@@ -48,7 +48,7 @@ The mod ID is `floatingbase`. The items and the entity use a second namespace, `
 
 Two details follow from this split:
 
-- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray` and `ts:fb_ticket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`); the story advancements stay in `floatingbase`. They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [Recipe book tab](#recipe-book-tab)).
+- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray` and `ts:fb_ticket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`); the story advancements stay in `floatingbase`. They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
 
 ## Code layout
 
@@ -199,9 +199,11 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 - **Auto-land:** Ctrl+L toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+L doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". With Ctrl held, NeoForge's `KeyMappingLookup` gives the L press only to Ctrl-modified bindings, so vanilla's Advancements key (plain L) doesn't also fire. (The binding was Ctrl+S, renamed from `key.floatingbase.auto_land` to `auto_landing` so saved options don't keep the old key. Ctrl+S needed the backward input ignored while held, because NeoForge also reported S as held.) Only the driver's client simulates movement, so this needs no network message.
 - **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
 
-### Recipe book tab
+### TS tabs (ts-common)
 
 The mod's recipes show in the crafting recipe book's TS tab, which comes from the library mod **ts-common** (mod ID `ts_common`, project `D:\develop\games\mc\mc-ts-common`). ts-common owns the tab, the `ts:ts` category and icon item, and the `ts:crafting_shaped` recipe type, and documents how they work in its README. This mod only saves its recipes through ts-common's `TsRecipeOutput` in `FbRecipeProvider`, so they're generated as `ts:crafting_shaped`.
+
+The advancements are a branch of ts-common's TS tab in the Advancements screen too. `FbAdvancements` makes "Floating base" a child of ts-common's root `ts:root` (`.parent(TsAdvancements.root())`) instead of a root of its own, so it has no tab or background of its own. ts-common's root is earned on joining a world, so the tab is always there, and it owns the tab background `ts:background/advancement`.
 
 ## Networking
 
@@ -256,7 +258,7 @@ Textures and the base model are produced by Python scripts in `tools/catbus`. Th
 - **`gen_fb_icon.py`** draws the 16 × 16 Floating Base icon: the bus's face as seen from the front of the model, in the model's colours. The pixels are a character map in `ICON`, one letter per colour.
 - **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
 
-The FB Fuel and FB Shrink Ray icons, and the advancement background, are plain PNGs carried over from the old mod.
+The FB Fuel and FB Shrink Ray icons are plain PNGs carried over from the old mod. (The advancement tab background, also from the old mod, is now in ts-common.)
 
 ### Keeping things in sync
 

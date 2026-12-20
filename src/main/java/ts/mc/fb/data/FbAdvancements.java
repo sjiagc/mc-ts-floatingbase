@@ -10,11 +10,12 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import ts.mc.common.advancement.TsAdvancements;
 import ts.mc.fb.FloatingBase;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The mod's advancement tab: Floating base -> Fuel for floating base -> Light to shrink floating base.
+ * The mod's advancements, a branch of ts-common's TS tab: TS -> Floating base -> Fuel for floating base -> Light to shrink floating base.
  * Each one gives 10 experience and unlocks the next item's recipe.
  */
 public class FbAdvancements extends AdvancementSubProvider {
@@ -25,11 +26,12 @@ public class FbAdvancements extends AdvancementSubProvider {
 
     @Override
     public void generate() {
+        // In ts-common's TS advancement tab rather than a tab of its own.
         AdvancementHolder fb = Advancement.Builder.advancement()
-                .rootDisplay(FbItems.FB.get(),
+                .parent(TsAdvancements.root())
+                .display(FbItems.FB.get(),
                         Component.translatable("advancements.floatingbase.fb.title"),
                         Component.translatable("advancements.floatingbase.fb.descr"),
-                        Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, "background/advancement"),
                         AdvancementType.TASK, true, true, false)
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.IRON_BLOCK, Items.GOLD_BLOCK))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb")))
