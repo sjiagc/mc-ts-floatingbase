@@ -1,6 +1,5 @@
 package ts.mc.fb.setup;
 
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,17 +22,6 @@ public final class FbItems {
     public static final DeferredItem<Item> SHRINK_RAY = ITEMS.registerSimpleItem("fb_shrink_ray");
     // Right-click a mob to load it onto the nearest floating base, or to let it off. Each uses up one ticket.
     public static final DeferredItem<FbTicketItem> TICKET = ITEMS.registerItem("fb_ticket", FbTicketItem::new, p -> p.stacksTo(64));
-
-    static {
-        // Items saved under the IDs used before the move to ts: still load in existing worlds.
-        alias("fb", FB.getId());
-        alias("fuel", FUEL.getId());
-        alias("shrink_ray", SHRINK_RAY.getId());
-    }
-
-    private static void alias(String oldPath, Identifier newId) {
-        ITEMS.addAlias(Identifier.fromNamespaceAndPath(FloatingBase.MODID, oldPath), newId);
-    }
 
     private FbItems() {
     }

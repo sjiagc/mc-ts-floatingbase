@@ -45,7 +45,6 @@ The mod ID is `floatingbase`. The items and the entity use a second namespace, `
 Two details follow from this split:
 
 - **Recipe IDs are set explicitly.** A generated recipe is named after its result item by default, which would put the recipes in `ts`. `FbRecipeProvider` saves each one as `floatingbase:<name>` so the advancements that unlock them keep working.
-- **Old IDs still load.** Earlier versions used `floatingbase:fb`, `floatingbase:fuel`, `floatingbase:shrink_ray` and the entity `floatingbase:floatingbase`. `FbItems` and `FbEntities` register registry aliases from those to the new IDs, so existing worlds keep their bases and items.
 
 ## Code layout
 

@@ -1,6 +1,5 @@
 package ts.mc.fb.setup;
 
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -21,11 +20,6 @@ public final class FbEntities {
                     .fireImmune()
                     .clientTrackingRange(5)
                     .updateInterval(3));
-
-    static {
-        // Bases saved as floatingbase:floatingbase before the move to ts: still load in existing worlds.
-        ENTITIES.addAlias(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "floatingbase"), BASE.getId());
-    }
 
     private FbEntities() {
     }
