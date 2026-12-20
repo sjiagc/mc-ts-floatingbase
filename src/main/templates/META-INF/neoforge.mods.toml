@@ -29,8 +29,10 @@ displayName="${mod_name}" #mandatory
 # A URL for the "homepage" for this mod, displayed in the mod UI
 #displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
 
-# A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="floatingbase.png" #optional
+# The square icon in the mod list: the Floating Base item's cat face with ts-common's TS icon as a badge in the
+# top-right corner; built by tools/catbus/gen_mod_icon.py. No blur, so the pixel art stays sharp.
+iconFile="ts_floatingbase.png"
+iconBlur=false
 
 # A text field displayed in the mod UI
 #credits="" #optional

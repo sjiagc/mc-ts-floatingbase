@@ -257,6 +257,7 @@ Textures and the base model are produced by Python scripts in `tools/catbus`. Th
   - **Seats and carpets:** drawn where the passenger offsets put the passengers.
 - **`gen_fb_icon.py`** draws the 16 × 16 Floating Base icon: the bus's face as seen from the front of the model, in the model's colours. The pixels are a character map in `ICON`, one letter per colour.
 - **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
+- **`gen_mod_icon.py`** builds the mod-list icon, `src/main/resources/ts_floatingbase.png` (`iconFile` in `neoforge.mods.toml`, with `iconBlur=false`). It puts the Floating Base item icon, scaled up 3 times, on a 48 × 48 canvas, adds ts-common's TS icon at its own size as a badge in the top-right corner, and scales the result up 5 times to 240 × 240. It reads the TS icon from ts-common's sources next to this project (`../mc-ts-common`), so run it again after either icon changes.
 
 The FB Fuel and FB Shrink Ray icons are plain PNGs carried over from the old mod. (The advancement tab background, also from the old mod, is now in ts-common.)
 
