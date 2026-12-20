@@ -6,8 +6,8 @@ This document describes how the Floating Base mod is built: what each part does,
 
 Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
 
-- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest, a TNT chest and 10 chests. Players on board can throw lit TNT from high up.
-- **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and chest contents.
+- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a TNT chest. Each player has 9 more chests of their own, opened from any base. Players on board can throw lit TNT from high up.
+- **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and the contents of its fuel and TNT chests.
 - **FB Fuel** (`ts:fb_fuel`) is burned for electricity.
 - **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
 - **FB Ticket** (`ts:fb_ticket`) loads a mob onto a base or lets it off, one ticket per use.
@@ -41,7 +41,7 @@ The mod ID is `floatingbase`. The items and the entity use a second namespace, `
 | Namespace | IDs |
 |---|---|
 | `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
-| `floatingbase` | Recipes, advancements, menu `panel`, creative tab `fb`, data component `stored_base`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
+| `floatingbase` | Recipes, advancements, menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
 
@@ -60,7 +60,9 @@ Everything is under `src/main/java/ts/mc/fb`.
 | `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs` |
 | `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
 | `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
-| `entity/FbItemHandler` | All 12 chests as one item handler for hoppers and pipes |
+| `entity/FbPlayerChests` | A player's own chests 1 to 9, saved on the player |
+| `entity/FbItemHandler` | The TNT and fuel chests as one item handler for hoppers and pipes |
+| `setup/FbAttachments` | The `player_chests` data attachment |
 | `item/FbItem` | Places a base; tooltip for a shrunk base |
 | `item/FbTicketItem` | Loads and unloads mobs |
 | `menu/FbPanelMenu` | Control panel menu: one switchable chest grid plus synced status |
@@ -160,9 +162,9 @@ Ctrl + left click from any player on board sends the `drop_tnt` payload, and the
 
 ### Saving, and carrying a base as an item
 
-`addAdditionalSaveData` writes `electricity`, `fuelInventory`, `tntInventory` and `inventories` (with `size` and `inventory_00` to `inventory_09`), each chest through `ContainerHelper`.
+`addAdditionalSaveData` writes `electricity`, `fuelInventory` and `tntInventory`, each chest through `ContainerHelper`. Players' chests 1 to 9 are saved on the players, not on the base (see [Storage](#storage-control-panel-and-automation)).
 
-When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count, TNT count, and used slots of chests 1 to 10 out of 540.
+When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count and TNT count.
 
 ## Items
 
@@ -176,16 +178,16 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 
 ## Storage, control panel and automation
 
-- **Chests:** each chest is an `FbInventory` holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel.
+- **The base's chests:** the fuel chest and the TNT chest are `FbInventory`s, each holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel. `FbEntity.getChest` returns only these two.
+- **Players' chests 1 to 9:** `FbPlayerChests`, nine (`INVENTORY_COUNT`) 54-slot `SimpleContainer`s saved on the player as the `floatingbase:player_chests` data attachment (`FbAttachments`). It's `ValueIOSerializable`, writing `chest_00` to `chest_08` through `ContainerHelper`, and `copyOnDeath`, so it survives death like an ender chest. It exists only on the server; the panel shows it through the menu.
 - **Control panel menu:** `FbPanelMenu`, menu type `floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
-  - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected; on the client it just holds what the server sends.
-  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). Button 0 is the fuel chest, 1 to 10 the chests, and 11 (`TNT_CHEST`) the TNT chest. No custom packet is needed, and slot contents resync automatically.
+  - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected: the base's fuel or TNT chest, or the menu's player's `FbPlayerChests`. On the client it just holds what the server sends. Its `stillValid` always checks the base's fuel chest, so a player's own chest also closes when they move away from the base.
+  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). The button ID is the chest ID: 0 the fuel chest (`FUEL_CHEST`), 1 the TNT chest (`TNT_CHEST`), and 2 to 10 the player's chests 1 to 9 (`playerChest(n)` and `playerChestNumber(id)` convert). The base's own chests come first so their IDs don't move if the number of player chests changes. No custom packet is needed, and slot contents resync automatically.
   - **Synced status:** the selected chest and the fuel count are data slots. These are sent as shorts, which is enough for 54 × 64 fuel. Electricity comes from the entity, which the client finds by ID from the menu's opening data.
 - **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, and the Fuel Chest and TNT Chest buttons), and the tab row. The gauge's full mark is `gaugeFull`.
   - **Mouse buttons:** 26.3 uses SDL input, where the left mouse button is 1, not 0. Use `InputConstants.MOUSE_BUTTON_LEFT`.
-- **Hoppers and pipes:** `FbItemHandler` combines all 12 chests for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`.
-  - **Slot order:** chests 1 to 10 first, then the TNT chest, the fuel chest last, so extraction empties cargo before TNT and fuel.
-  - **Inserting:** sends FB Fuel to the fuel chest first and TNT to the TNT chest first. Those two chests reject anything else.
+- **Hoppers and pipes:** `FbItemHandler` combines the TNT chest (slots 0 to 53) and the fuel chest (54 to 107) for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`. Automation can't tell which player's chests 1 to 9 to use, so it doesn't reach them.
+  - **Inserting:** TNT slots take only TNT and fuel slots only FB Fuel. `CombinedResourceHandler.insert(resource, ...)` would hand the item to the first sub-handler with room without asking those per-slot checks, so `FbItemHandler` overrides it to go slot by slot through `insert(index, ...)`.
 
 ## Client
 
@@ -258,7 +260,7 @@ The FB Fuel and FB Shrink Ray icons, and the advancement background, are plain P
 | The bus's footprint | `sized(...)` in `FbEntities`, and the shadow radius in `FbRenderer` |
 | The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` in `FbEntity` |
 | Number of seats | The seat lists, and the ranges of `maxPlayerPassengers` / `maxOtherPassengers` |
-| Number of chests | `FbEntity.INVENTORY_COUNT`, the panel's tabs, and `FbItemHandler` |
+| Number of players' chests | `FbEntity.INVENTORY_COUNT` (also used by `FbPlayerChests` and the panel's tabs) |
 | Any generated data | Run `./gradlew runData` |
 
 ## Testing

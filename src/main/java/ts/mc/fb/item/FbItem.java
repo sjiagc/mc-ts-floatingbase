@@ -29,7 +29,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import ts.mc.fb.entity.FbEntity;
-import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbEntities;
 import ts.mc.fb.setup.FbItems;
@@ -44,7 +43,7 @@ public class FbItem extends Item {
         super(properties);
     }
 
-    /** For an item from a shrunk base: its stored electricity, fuel, and how full its chests are. */
+    /** For an item from a shrunk base: its stored electricity, fuel and TNT. */
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> builder, TooltipFlag flag) {
@@ -65,19 +64,11 @@ public class FbItem extends Item {
             if (type == Items.TNT)
                 tnt += item.getIntOr("count", 1);
         }
-        CompoundTag chests = tag.getCompoundOrEmpty("inventories");
-        int usedSlots = 0;
-        for (String key : chests.keySet()) {
-            if (key.startsWith("inventory_"))
-                usedSlots += chests.getCompoundOrEmpty(key).getListOrEmpty("Items").size();
-        }
-        int totalSlots = FbEntity.INVENTORY_COUNT * FbPanelMenu.CHEST_SLOT_COUNT;
 
         builder.accept(Component.translatable("item.floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
                 .withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.floatingbase.fb.stored_tnt", tnt).withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("item.floatingbase.fb.stored_cargo", usedSlots, totalSlots).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

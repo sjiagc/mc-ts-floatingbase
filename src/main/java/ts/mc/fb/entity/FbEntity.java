@@ -77,12 +77,10 @@ public class FbEntity extends Entity {
     private static final String NBT_KEY_ELECTRICITY = "electricity";
     private static final String NBT_KEY_FUEL_INVENTORY = "fuelInventory";
     private static final String NBT_KEY_TNT_INVENTORY = "tntInventory";
-    private static final String NBT_KEY_INVENTORIES = "inventories";
-    private static final String NBT_KEY_INVENTORY_SIZE = "size";
-    private static final String NBT_KEY_INVENTORY_PATTERN = "inventory_%02d";
 
     private static final double MOMENTUM = 0.05F;
-    public static final int INVENTORY_COUNT = 10;
+    /** How many chests of their own each player has (see {@link FbPlayerChests}), shown as tabs 1 to 9 in the panel. */
+    public static final int INVENTORY_COUNT = 9;
     // Client-side smoothing for bases this client doesn't drive, in ticks (the old Forge mod used 10).
     private static final int INTERPOLATION_STEPS = 10;
     // Where passengers' feet go, relative to the base, before rotating by the base's yaw.
@@ -141,7 +139,6 @@ public class FbEntity extends Entity {
 
     private final FbFuelInventory fuelInventory;
     private final FbInventory tntInventory;
-    private final FbInventory[] inventories;
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
     private boolean sinking;
@@ -164,15 +161,14 @@ public class FbEntity extends Entity {
         super(type, level);
         fuelInventory = new FbFuelInventory(this);
         tntInventory = new FbInventory(this);
-        inventories = new FbInventory[INVENTORY_COUNT];
-        for (int i = 0; i < INVENTORY_COUNT; ++i) {
-            inventories[i] = new FbInventory(this);
-        }
     }
 
     // ---- Inventories -------------------------------------------------------------------------------------------
 
-    /** Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST} or 1 to {@link #INVENTORY_COUNT}. */
+    /**
+     * Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST}, {@link FbPanelMenu#TNT_CHEST}, or
+     * one of the player's own chests ({@link FbPanelMenu#playerChest}).
+     */
     public void openPanel(ServerPlayer player, int chest) {
         player.openMenu(new SimpleMenuProvider(
                         (containerId, playerInventory, p) -> new FbPanelMenu(containerId, playerInventory, this, chest),
@@ -181,15 +177,15 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * The fuel chest for {@link FbPanelMenu#FUEL_CHEST}, the TNT chest for {@link FbPanelMenu#TNT_CHEST}, otherwise
-     * on-board chest 1 to {@link #INVENTORY_COUNT}.
+     * The base's own chests: the fuel chest for {@link FbPanelMenu#FUEL_CHEST} and the TNT chest for
+     * {@link FbPanelMenu#TNT_CHEST}. Chests 1 to 9 belong to each player instead (see {@link FbPlayerChests}).
      */
     public SimpleContainer getChest(int chest) {
         if (chest == FbPanelMenu.FUEL_CHEST)
             return fuelInventory.getContainer();
         if (chest == FbPanelMenu.TNT_CHEST)
             return tntInventory.getContainer();
-        return inventories[chest - 1].getContainer();
+        throw new IllegalArgumentException("Not one of the base's own chests: " + chest);
     }
 
     /** Total Floating Base Fuel items in the fuel chest. */
@@ -847,14 +843,6 @@ public class FbEntity extends Entity {
         setElectricity(input.getFloatOr(NBT_KEY_ELECTRICITY, 0.0F));
         fuelInventory.load(input.childOrEmpty(NBT_KEY_FUEL_INVENTORY));
         tntInventory.load(input.childOrEmpty(NBT_KEY_TNT_INVENTORY));
-        ValueInput inventoriesInput = input.childOrEmpty(NBT_KEY_INVENTORIES);
-        int savedCount = inventoriesInput.getIntOr(NBT_KEY_INVENTORY_SIZE, INVENTORY_COUNT);
-        if (savedCount != INVENTORY_COUNT)
-            LOGGER.error("Inventory count doesn't match: got {}, expected {}", savedCount, INVENTORY_COUNT);
-        int countToRead = Math.min(INVENTORY_COUNT, savedCount);
-        for (int i = 0; i < countToRead; ++i) {
-            inventories[i].load(inventoriesInput.childOrEmpty(String.format(NBT_KEY_INVENTORY_PATTERN, i)));
-        }
     }
 
     @Override
@@ -862,11 +850,6 @@ public class FbEntity extends Entity {
         output.putFloat(NBT_KEY_ELECTRICITY, getElectricity());
         fuelInventory.save(output.child(NBT_KEY_FUEL_INVENTORY));
         tntInventory.save(output.child(NBT_KEY_TNT_INVENTORY));
-        ValueOutput inventoriesOutput = output.child(NBT_KEY_INVENTORIES);
-        inventoriesOutput.putInt(NBT_KEY_INVENTORY_SIZE, INVENTORY_COUNT);
-        for (int i = 0; i < INVENTORY_COUNT; ++i) {
-            inventories[i].save(inventoriesOutput.child(String.format(NBT_KEY_INVENTORY_PATTERN, i)));
-        }
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------------------

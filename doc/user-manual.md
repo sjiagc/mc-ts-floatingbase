@@ -1,6 +1,6 @@
 # Floating Base: user manual
 
-Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest, a TNT chest and 10 on-board chests. From high enough up, it can throw lit TNT.
+Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a TNT chest, plus 9 chests of your own that you can open from any base. From high enough up, it can throw lit TNT.
 
 ## Items
 
@@ -158,22 +158,21 @@ Any player on board can **Ctrl + left click** to throw one lit TNT from the **TN
 
 ## Storage
 
-Each base has 12 chests with 54 slots each: the fuel chest, the TNT chest and on-board chests 1 to 10. All of them are in the control panel (Ctrl + P on board, or sneak and right-click from outside):
+The control panel (Ctrl + P on board, or sneak and right-click from outside) shows 12 chests with 54 slots each:
 
-- **Chests 1 to 10:** click the numbered tabs above the chest grid to switch between them.
-- **Fuel chest:** click the **Fuel Chest** button under the fuel count. The panel opens on it.
-- **TNT chest:** click the **TNT Chest** button under the Fuel Chest button. TNT is thrown from here; you can store other items in it, but only TNT gets thrown.
+- **Fuel chest and TNT chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel Chest** under the fuel count, or **TNT Chest** under that. The panel opens on the fuel chest. TNT is thrown from the TNT chest; you can store other items in it, but only TNT gets thrown.
+- **Chests 1 to 9:** these belong to you, like an ender chest. Click the numbered tabs above the chest grid to switch between them. Each player sees only their own, and you see the same items from the panel of any base. They stay with you when you die, and they aren't affected when a base is shrunk or lost.
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
-**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's chests:
+**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's fuel and TNT chests, but not anyone's chests 1 to 9:
 
-- **Putting items in:** FB Fuel goes into the fuel chest first and TNT into the TNT chest first, then into chests 1 to 10. Anything else goes into chests 1 to 10. The fuel chest never takes anything but fuel, and the TNT chest anything but TNT.
-- **Taking items out:** items come out of chests 1 to 10 first, then the TNT chest, and the fuel chest last, so unloading cargo doesn't drain your TNT or fuel.
+- **Putting items in:** FB Fuel goes into the fuel chest and TNT into the TNT chest. Nothing else is taken.
+- **Taking items out:** items come out of the TNT chest first, then the fuel chest.
 
 ## Picking a base back up
 
-Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of all its chests; hover over it to see its electricity, fuel, TNT and how many slots of chests 1 to 10 are in use. Place it again and everything is still there.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of its fuel and TNT chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 

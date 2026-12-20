@@ -16,7 +16,6 @@
   "floatingbase.configuration.section.floatingbase.synced.toml.title": "Floating Base Settings",
   "floatingbase.configuration.title": "Floating Base Settings",
   "floatingbase.configuration.turnSpeed": "Turn Speed",
-  "item.floatingbase.fb.stored_cargo": "Cargo: %s of %s slots used",
   "item.floatingbase.fb.stored_electricity": "Electricity: %s",
   "item.floatingbase.fb.stored_fuel": "Fuel: %s",
   "item.floatingbase.fb.stored_tnt": "TNT: %s",

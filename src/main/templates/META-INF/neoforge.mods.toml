@@ -41,7 +41,7 @@ authors="Tom Shen"
 # The description text for the mod (multi line!) (#mandatory)
 description='''
 A large floating vehicle that sails on water, dives under it and flies on electricity made from fuel.
-Carries up to 4 players and 4 mobs, with a fuel chest and 10 on-board chests.
+Carries up to 5 players and 4 mobs, with a fuel chest, a TNT chest, and 9 chests of each player's own.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

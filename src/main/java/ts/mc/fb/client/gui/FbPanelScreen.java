@@ -22,7 +22,7 @@ import ts.mc.fb.setup.FbItems;
 
 /**
  * The control panel: a status column (electricity gauge, fuel count, Fuel Chest and TNT Chest buttons) next to a chest grid with
- * tabs for on-board chests 1 to 10. Layout is in GUI pixels from the panel's top-left corner.
+ * tabs for the player's own chests 1 to 9. Layout is in GUI pixels from the panel's top-left corner.
  */
 public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -100,14 +100,14 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
             int tab = tabAt(event.x(), event.y());
             if (tab > 0) {
                 AbstractWidget.playButtonClickSound(minecraft.getSoundManager());
-                selectChest(tab);
+                selectChest(FbPanelMenu.playerChest(tab));
                 return true;
             }
         }
         return super.mouseClicked(event, doubleClick);
     }
 
-    /** The on-board chest whose tab is under the mouse, or 0. */
+    /** The number (1 to 9) of the player's own chest whose tab is under the mouse, or 0. */
     private int tabAt(double mouseX, double mouseY) {
         double x = mouseX - leftPos - FbPanelMenu.GRID_LEFT;
         double y = mouseY - topPos;
@@ -126,7 +126,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         int y = topPos;
 
         // Tabs behind the chest; the selected one is drawn on top afterwards so it joins the grid.
-        int selected = menu.getSelectedChest();
+        int selected = FbPanelMenu.playerChestNumber(menu.getSelectedChest());
         for (int tab = 1; tab <= FbEntity.INVENTORY_COUNT; ++tab) {
             if (tab != selected)
                 drawTab(graphics, tab, false);
@@ -136,7 +136,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x + CHEST_LEFT, y + CHEST_TOP, 0.0F, 0.0F,
                 CHEST_WIDTH, CHEST_HEIGHT, 256, 256);
 
-        if (selected >= 1 && selected <= FbEntity.INVENTORY_COUNT)
+        if (selected > 0)
             drawTab(graphics, selected, true);
 
         drawGauge(graphics, x + GAUGE_X, y + GAUGE_Y);
@@ -200,8 +200,8 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int selected = menu.getSelectedChest();
-        Component gridName = switch (selected) {
+        int selected = FbPanelMenu.playerChestNumber(menu.getSelectedChest());
+        Component gridName = switch (menu.getSelectedChest()) {
             case FbPanelMenu.FUEL_CHEST -> Component.translatable("ui.floatingbase.panel.fuel_chest");
             case FbPanelMenu.TNT_CHEST -> Component.translatable("ui.floatingbase.panel.tnt_chest");
             default -> Component.translatable("ui.floatingbase.panel.chest", selected);
@@ -212,7 +212,9 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         for (int tab = 1; tab <= FbEntity.INVENTORY_COUNT; ++tab) {
             int center = FbPanelMenu.GRID_LEFT + (tab - 1) * TAB_WIDTH + TAB_WIDTH / 2;
             int textY = tab == selected ? 5 : 7;
-            graphics.centeredText(font, Component.literal(Integer.toString(tab)), center, textY, tab == selected ? LABEL_COLOR : 0xFF2A2A2A);
+            // Plain text, like the other labels: centeredText would add a shadow, which blurs the small digits.
+            String label = Integer.toString(tab);
+            graphics.text(font, label, center - font.width(label) / 2, textY, tab == selected ? LABEL_COLOR : 0xFF2A2A2A, false);
         }
 
         graphics.text(font, Component.translatable("ui.floatingbase.panel.electricity"), 6, CHEST_TOP + 6, LABEL_COLOR, false);

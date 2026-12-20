@@ -9,6 +9,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import ts.mc.fb.network.FbNetwork;
+import ts.mc.fb.setup.FbAttachments;
 import ts.mc.fb.setup.FbCreativeTabs;
 import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbEntities;
@@ -32,6 +33,7 @@ public class FloatingBase {
         FbEntities.ENTITIES.register(modEventBus);
         FbCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         FbMenus.MENUS.register(modEventBus);
+        FbAttachments.ATTACHMENT_TYPES.register(modEventBus);
         modEventBus.addListener(FbNetwork::register);
         modContainer.registerConfig(ModConfig.Type.SYNCED, FbConfig.SPEC);
     }

@@ -28,7 +28,6 @@ public class FbLanguageProvider extends LanguageProvider {
         add("item.floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.floatingbase.fb.stored_fuel", "Fuel: %s");
         add("item.floatingbase.fb.stored_tnt", "TNT: %s");
-        add("item.floatingbase.fb.stored_cargo", "Cargo: %s of %s slots used");
         add(FbEntities.BASE.get(), "Floating Base");
 
         add("advancements.floatingbase.fb.title", "Floating base");

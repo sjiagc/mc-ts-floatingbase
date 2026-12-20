@@ -1,12 +1,9 @@
 package ts.mc.fb.entity;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -14,49 +11,21 @@ import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * All 12 chests of a base as one item handler, for hoppers, droppers and pipe mods (NeoForge's item capabilities).
- * Slots are ordered chests 1 to 10, then the TNT chest, then the fuel chest last, so pulling items out empties the
- * cargo chests before touching the TNT or the fuel. Putting items in sends Floating Base Fuel to the fuel chest and
- * TNT to the TNT chest first; those two chests never accept anything else.
+ * The base's own chests, the TNT chest then the fuel chest, as one item handler for hoppers, droppers and pipe mods
+ * (NeoForge's item capabilities). The TNT chest only takes TNT and the fuel chest only FB Fuel. Chests 1 to 9 belong
+ * to each player (see {@link FbPlayerChests}), so automation can't reach them.
  */
 public class FbItemHandler extends CombinedResourceHandler<ItemResource> {
-    private final int tntStart;
-    private final int fuelStart;
+    private static final int FUEL_START = FbPanelMenu.CHEST_SLOT_COUNT;
 
     FbItemHandler(FbEntity base) {
-        super(handlers(base));
-        tntStart = FbEntity.INVENTORY_COUNT * FbPanelMenu.CHEST_SLOT_COUNT;
-        fuelStart = tntStart + FbPanelMenu.CHEST_SLOT_COUNT;
+        super(List.of(VanillaContainerWrapper.of(base.getChest(FbPanelMenu.TNT_CHEST)),
+                VanillaContainerWrapper.of(base.getChest(FbPanelMenu.FUEL_CHEST))));
     }
 
-    private static List<ResourceHandler<ItemResource>> handlers(FbEntity base) {
-        List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
-        for (int chest = 1; chest <= FbEntity.INVENTORY_COUNT; ++chest)
-            handlers.add(wrap(base.getChest(chest)));
-        handlers.add(wrap(base.getChest(FbPanelMenu.TNT_CHEST)));
-        handlers.add(wrap(base.getChest(FbPanelMenu.FUEL_CHEST)));
-        return handlers;
-    }
-
-    private static ResourceHandler<ItemResource> wrap(SimpleContainer container) {
-        return VanillaContainerWrapper.of(container);
-    }
-
-    private static boolean isFuel(ItemResource resource) {
-        return resource.is(FbItems.FUEL.get());
-    }
-
-    private static boolean isTnt(ItemResource resource) {
-        return resource.is(Items.TNT);
-    }
-
-    /** Whether a slot may take this item: the TNT and fuel chests only take their own item, the others anything. */
-    private boolean accepts(int index, ItemResource resource) {
-        if (index >= fuelStart)
-            return isFuel(resource);
-        if (index >= tntStart)
-            return isTnt(resource);
-        return true;
+    /** Whether a slot may take this item: TNT slots only TNT, fuel slots only FB Fuel. */
+    private static boolean accepts(int index, ItemResource resource) {
+        return index >= FUEL_START ? resource.is(FbItems.FUEL.get()) : resource.is(Items.TNT);
     }
 
     @Override
@@ -71,16 +40,15 @@ public class FbItemHandler extends CombinedResourceHandler<ItemResource> {
         return super.insert(index, resource, amount, transaction);
     }
 
+    /**
+     * Hoppers insert without a slot. The combined handler would then fill whichever chest has room first, so this
+     * goes slot by slot through {@link #insert(int, ItemResource, int, TransactionContext)} instead.
+     */
     @Override
     public int insert(ItemResource resource, int amount, TransactionContext transaction) {
         int inserted = 0;
-        int ownStart = isFuel(resource) ? fuelStart : (isTnt(resource) ? tntStart : -1);
-        if (ownStart >= 0) {
-            for (int index = ownStart; index < ownStart + FbPanelMenu.CHEST_SLOT_COUNT && inserted < amount; ++index)
-                inserted += insert(index, resource, amount - inserted, transaction);
-        }
-        if (inserted < amount)
-            inserted += super.insert(resource, amount - inserted, transaction);
+        for (int index = 0; index < size() && inserted < amount; ++index)
+            inserted += insert(index, resource, amount - inserted, transaction);
         return inserted;
     }
 }

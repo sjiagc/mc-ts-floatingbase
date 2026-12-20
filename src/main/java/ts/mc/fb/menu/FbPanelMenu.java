@@ -13,18 +13,25 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import ts.mc.fb.entity.FbEntity;
+import ts.mc.fb.entity.FbPlayerChests;
 import ts.mc.fb.setup.FbMenus;
 
 /**
- * The control panel menu: one 54-slot chest grid that shows the fuel chest, the TNT chest or one of the 10 on-board chests,
+ * The control panel menu: one 54-slot chest grid that shows the base's fuel chest or TNT chest, or one of the
+ * player's own chests 1 to 9 (see {@link FbPlayerChests}),
  * plus the player's inventory. The client switches chests with menu button clicks (see {@link #clickMenuButton}).
  * The fuel count and the selected chest are synced to the client as data slots; electricity comes from the entity.
  */
 public class FbPanelMenu extends AbstractContainerMenu {
-    /** Selected-chest value for the fuel chest. Values 1 to {@link FbEntity#INVENTORY_COUNT} are the on-board chests. */
+    /**
+     * Chest IDs, used for the selected chest and as menu button IDs: the base's two chests first, then the player's
+     * own chests 1 to {@link FbEntity#INVENTORY_COUNT} (see {@link #playerChest}).
+     */
     public static final int FUEL_CHEST = 0;
-    /** Selected-chest value for the TNT chest, which Ctrl + left click throws TNT from (see {@link FbEntity#dropTnt}). */
-    public static final int TNT_CHEST = FbEntity.INVENTORY_COUNT + 1;
+    /** The TNT chest, which Ctrl + left click throws TNT from (see {@link FbEntity#dropTnt}). */
+    public static final int TNT_CHEST = 1;
+    private static final int FIRST_PLAYER_CHEST = 2;
+    private static final int LAST_CHEST = FIRST_PLAYER_CHEST + FbEntity.INVENTORY_COUNT - 1;
     public static final int CHEST_SLOT_COUNT = 54;
     // Where the chest grid and inventory sit in the screen (GUI pixels from the panel's top-left corner).
     public static final int GRID_LEFT = 72;
@@ -38,7 +45,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
 
     /** Server side: shows the base's chests. */
     public FbPanelMenu(int containerId, Inventory playerInventory, FbEntity base, int initialChest) {
-        this(containerId, playerInventory, base, new SwitchableContainer(base));
+        this(containerId, playerInventory, base, new SwitchableContainer(base, playerInventory.player));
         grid.select(initialChest);
         selected.set(grid.selected());
     }
@@ -47,7 +54,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
     public static FbPanelMenu forClient(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf data) {
         Entity entity = playerInventory.player.level().getEntity(data.readVarInt());
         FbEntity base = entity instanceof FbEntity fb ? fb : null;
-        return new FbPanelMenu(containerId, playerInventory, base, new SwitchableContainer(null));
+        return new FbPanelMenu(containerId, playerInventory, base, new SwitchableContainer(null, null));
     }
 
     private FbPanelMenu(int containerId, Inventory playerInventory, @Nullable FbEntity base, SwitchableContainer grid) {
@@ -89,7 +96,17 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return base;
     }
 
-    /** {@link #FUEL_CHEST}, {@link #TNT_CHEST}, or 1 to 10 for an on-board chest. */
+    /** The chest ID of the player's own chest {@code number}, 1 to {@link FbEntity#INVENTORY_COUNT}. */
+    public static int playerChest(int number) {
+        return FIRST_PLAYER_CHEST + number - 1;
+    }
+
+    /** Which of the player's own chests, 1 to {@link FbEntity#INVENTORY_COUNT}, a chest ID is; 0 for the base's chests. */
+    public static int playerChestNumber(int chest) {
+        return chest >= FIRST_PLAYER_CHEST ? chest - FIRST_PLAYER_CHEST + 1 : 0;
+    }
+
+    /** {@link #FUEL_CHEST}, {@link #TNT_CHEST}, or one of the player's own chests (see {@link #playerChest}). */
     public int getSelectedChest() {
         return selected.get();
     }
@@ -98,10 +115,10 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return fuelCount.get();
     }
 
-    /** Button id = the chest to show: 0 is the fuel chest, 1 to 10 the on-board chests, 11 the TNT chest. */
+    /** Button ID = the chest ID to show: 0 the fuel chest, 1 the TNT chest, 2 to 10 the player's own chests 1 to 9. */
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        if (buttonId < FUEL_CHEST || buttonId > TNT_CHEST)
+        if (buttonId < FUEL_CHEST || buttonId > LAST_CHEST)
             return false;
         grid.select(buttonId);
         return true;
@@ -134,16 +151,18 @@ public class FbPanelMenu extends AbstractContainerMenu {
     }
 
     /**
-     * A 54-slot container that forwards to whichever of the base's chests is selected. On the client there is no
-     * base to forward to, so it holds the slot contents the server sends.
+     * A 54-slot container that forwards to whichever chest is selected: the base's fuel or TNT chest, or one of the
+     * player's own chests. On the client there is nothing to forward to, so it holds the slot contents the server sends.
      */
     private static final class SwitchableContainer implements Container {
         private final @Nullable FbEntity base;
+        private final @Nullable Player player;
         private final SimpleContainer clientItems = new SimpleContainer(CHEST_SLOT_COUNT);
         private int selected = FUEL_CHEST;
 
-        SwitchableContainer(@Nullable FbEntity base) {
+        SwitchableContainer(@Nullable FbEntity base, @Nullable Player player) {
             this.base = base;
+            this.player = player;
         }
 
         boolean isServerSide() {
@@ -155,11 +174,15 @@ public class FbPanelMenu extends AbstractContainerMenu {
         }
 
         void select(int chest) {
-            selected = Math.clamp(chest, FUEL_CHEST, TNT_CHEST);
+            selected = Math.clamp(chest, FUEL_CHEST, LAST_CHEST);
         }
 
         private Container target() {
-            return base == null ? clientItems : base.getChest(selected);
+            if (base == null || player == null)
+                return clientItems;
+            if (selected == FUEL_CHEST || selected == TNT_CHEST)
+                return base.getChest(selected);
+            return FbPlayerChests.of(player).getChest(playerChestNumber(selected));
         }
 
         @Override
@@ -197,9 +220,10 @@ public class FbPanelMenu extends AbstractContainerMenu {
             target().setChanged();
         }
 
+        /** Open while the base is there and the player is near it, whichever chest is shown. */
         @Override
         public boolean stillValid(Player player) {
-            return target().stillValid(player);
+            return base == null ? clientItems.stillValid(player) : base.getChest(FUEL_CHEST).stillValid(player);
         }
 
         @Override
