@@ -218,16 +218,17 @@ After changing any of them, run `./gradlew runData` and commit the changes under
 
 ## Art pipeline
 
-Textures and the base model are produced by two Python scripts in `tools/catbus`. They need only the standard library, since they write their own PNGs.
+Textures and the base model are produced by Python scripts in `tools/catbus`. They need only the standard library, since they write their own PNGs.
 
 - **`gen_catbus.py`** defines every part of the bus as a box in `PARTS`. It lays out and paints the texture (`assets/ts/textures/entity/fb/fb.png`, 512 × 1024) and writes `client/render/FbModel.java`.
   - **To change the model:** edit the script and run `python tools/catbus/gen_catbus.py` from the project root. Don't edit `FbModel.java` by hand.
   - **Ears:** triangles defined by the three corners in `EAR_TRIANGLE`, built from 1-pixel rows.
   - **Paws:** six per side, with the end paws lined up with the nose and the tail tip.
   - **Seats and carpets:** drawn where the passenger offsets put the passengers.
+- **`gen_fb_icon.py`** draws the 16 × 16 Floating Base icon: the bus's face as seen from the front of the model, in the model's colours. The pixels are a character map in `ICON`, one letter per colour.
 - **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
 
-The other item icons, and the advancement background, are plain PNGs carried over from the old mod.
+The FB Fuel and FB Shrink Ray icons, and the advancement background, are plain PNGs carried over from the old mod.
 
 ### Keeping things in sync
 
