@@ -25,6 +25,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -94,6 +96,9 @@ public class FbEntity extends Entity {
     };
     private static final int FORWARD_FACING_MOBS = 2;
     private static final int CHASER_CHECK_INTERVAL = 10;
+    // Night Vision for players on board: refreshed every 10 seconds, lasting 20 seconds.
+    private static final int NIGHT_VISION_REFRESH_INTERVAL = 200;
+    private static final int NIGHT_VISION_DURATION = 400;
     // Auto-landing comes down at sinking speed, then slows to this (blocks per tick) for the last stretch.
     private static final float AUTO_LAND_FINAL_SPEED = 0.15F;
     private static final double AUTO_LAND_SLOWDOWN_DISTANCE = 1.5;
@@ -223,6 +228,8 @@ public class FbEntity extends Entity {
             chargeElectricityForMovement();
             if (tickCount % CHASER_CHECK_INTERVAL == 0)
                 makeChasersGiveUp();
+            if (tickCount % NIGHT_VISION_REFRESH_INTERVAL == 0)
+                giveNightVision();
         }
 
         applyEffectsFromBlocks();
@@ -253,6 +260,47 @@ public class FbEntity extends Entity {
      */
     public boolean canBoard(Entity entity) {
         return isAllowedPassengerMob(entity) && !entity.isPassenger() && !entity.isVehicle() && canAddPassenger(entity);
+    }
+
+    /**
+     * Players on board see in the dark. The effect is refreshed every 10 seconds with 20 seconds' worth, so it is
+     * renewed just as it reaches its flickering last 10 seconds. It is hidden (no particles, no icon) and marked
+     * ambient, which potions never are, so
+     * removePassenger can tell it apart from a Night Vision potion the player drank.
+     */
+    private void giveNightVision() {
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof Player player)
+                giveNightVision(player);
+        }
+    }
+
+    private static void giveNightVision(Player player) {
+        // A potion that lasts longer already does the job; refreshing would hide its icon (vanilla copies the newer
+        // effect's display flags onto the existing one).
+        MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+        if (current != null && !current.isAmbient() && current.getDuration() > NIGHT_VISION_DURATION)
+            return;
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_DURATION, 0, true, false, false));
+    }
+
+    /** A player boarding gets Night Vision straight away, instead of at the next 10-second refresh. */
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (!level().isClientSide() && passenger instanceof Player player)
+            giveNightVision(player);
+    }
+
+    /** A player leaving the base (getting off, teleporting, dying) loses the base's Night Vision, but not a potion's. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide() && passenger instanceof Player player) {
+            MobEffectInstance effect = player.getEffect(MobEffects.NIGHT_VISION);
+            if (effect != null && effect.isAmbient() && effect.getDuration() <= NIGHT_VISION_DURATION)
+                player.removeEffect(MobEffects.NIGHT_VISION);
+        }
     }
 
     /** Mobs that were already chasing a passenger before it boarded lose interest (passengers are hidden from mobs). */
