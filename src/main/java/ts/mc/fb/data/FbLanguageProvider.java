@@ -50,7 +50,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("key.floatingbase.rise", "Rise");
         add("key.floatingbase.immersive", "Toggle Immersive View");
         add("key.floatingbase.panel", "Open Control Panel");
-        add("key.floatingbase.auto_land", "Auto Land");
+        add("key.floatingbase.auto_landing", "Auto Land");
         add("key.floatingbase.throw_tnt", "Throw TNT");
         add("message.floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
         add("message.floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");

@@ -22,7 +22,7 @@ import ts.mc.fb.entity.FbEntity;
 
 /**
  * Floating base controls, listed under "Floating Base" in Options > Controls > Key Binds:
- * Space rises, Ctrl+S starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel,
+ * Space rises, Ctrl+L starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel,
  * Ctrl + left click throws TNT. Sinking is on the vanilla Sneak key (see FbClientEvents).
  */
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
@@ -46,10 +46,10 @@ public final class FbKeyBindings {
                         if (isDown && FbClientState.isPlayerRidingFb())
                             ClientPacketDistributor.sendToServer(new FbNetwork.OpenPanel());
                     }),
-            new KeyAction(new KeyMapping("key.floatingbase.auto_land", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
-                    InputConstants.Type.KEYBOARD, InputConstants.KEY_S, CATEGORY),
+            // With Ctrl held, NeoForge gives the L press only to this binding, so it doesn't also open Advancements (L).
+            new KeyAction(new KeyMapping("key.floatingbase.auto_landing", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
+                    InputConstants.Type.KEYBOARD, InputConstants.KEY_L, CATEGORY),
                     isDown -> withDrivenBase(base -> {
-                        base.setIgnoreBackward(isDown);
                         if (isDown) {
                             base.setAutoLanding(!base.isAutoLanding());
                             wasAutoLanding = base.isAutoLanding();

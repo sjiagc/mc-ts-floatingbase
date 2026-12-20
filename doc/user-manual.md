@@ -101,7 +101,7 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | W / S | Move forward / backward |
 | A / D | Turn left / right |
 | Space | Rise |
-| Ctrl + S | Auto-land: start or stop |
+| Ctrl + L | Auto-land: start or stop |
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
 | Ctrl + left click | Throw one lit TNT where you're looking (see [Throwing TNT](#throwing-tnt)) |
@@ -118,7 +118,7 @@ Only the driver can steer, rise, sink and auto-land. Any player on board can ope
 
 If you're holding Sneak to sink when the base lands, you stay on board; let go and press Sneak again to get off. For passengers, Sneak only ever gets them off.
 
-**Auto-land** (Ctrl + S) lowers the base at normal sinking speed, slowing down for the last 1½ blocks for a soft landing, until it touches something that isn't air: the ground or a block, water (it then floats at the surface) or lava (it then hovers on top). Pressing Ctrl + S again, Rise, sinking with Sneak, or any driving or turning key (W, A, S, D) stops it. A driving key you were already holding when you pressed Ctrl + S doesn't stop it, so you can keep driving forwards while it lands; once you let go of that key, pressing it again does. A message above your hotbar says when it starts and when it lands or stops. While Ctrl + S is held, its S doesn't drive the base backwards.
+**Auto-land** (Ctrl + L) lowers the base at normal sinking speed, slowing down for the last 1½ blocks for a soft landing, until it touches something that isn't air: the ground or a block, water (it then floats at the surface) or lava (it then hovers on top). Pressing Ctrl + L again, Rise, sinking with Sneak, or any driving or turning key (W, A, S, D) stops it. A driving key you were already holding when you pressed Ctrl + L doesn't stop it, so you can keep driving forwards while it lands; once you let go of that key, pressing it again does. A message above your hotbar says when it starts and when it lands or stops. Ctrl + L doesn't open the Advancements screen, which is on plain L.
 
 To change these keys, open **Options > Controls > Key Binds** and find the **Floating Base** section.
 

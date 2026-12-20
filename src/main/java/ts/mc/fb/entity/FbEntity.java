@@ -141,13 +141,12 @@ public class FbEntity extends Entity {
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
     private boolean sinking;
-    // Driver's client only: auto-landing (Ctrl+S) and ignoring the backward key while Ctrl+S is held.
+    // Driver's client only: auto-landing (Ctrl+L).
     private boolean autoLanding;
     private boolean autoLandingEndedByLanding;
     private boolean autoLandingStarting;
     private int heldForward;
     private int heldTurn;
-    private boolean ignoreBackward;
     private float deltaRotation;
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
@@ -430,8 +429,6 @@ public class FbEntity extends Entity {
         if (!(getControllingPassenger() instanceof Player driver))
             return;
         float forward = driver.zza;
-        if (ignoreBackward && forward < 0)
-            forward = 0.0F;
         float turnSpeed = (float) FbConfig.TURN_SPEED.getAsDouble();
         float turn = driver.xxa > 0 ? -turnSpeed : (driver.xxa < 0 ? turnSpeed : 0.0F);
         updateAutoLanding((int) Math.signum(forward), (int) Math.signum(turn));
@@ -490,11 +487,6 @@ public class FbEntity extends Entity {
     /** Whether the last auto-landing ended by touching down (rather than by Rise or Sink). */
     public boolean didAutoLandingTouchDown() {
         return autoLandingEndedByLanding;
-    }
-
-    /** While Ctrl+S is held, its S would also drive the base backwards; this ignores that. */
-    public void setIgnoreBackward(boolean ignoreBackward) {
-        this.ignoreBackward = ignoreBackward;
     }
 
     /**
