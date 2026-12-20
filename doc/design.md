@@ -12,7 +12,7 @@ Floating Base adds one vehicle, a double-decker cat bus, and four items around i
 - **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
 - **FB Ticket** (`ts:fb_ticket`) loads a mob onto a base or lets it off, one ticket per use.
 
-The mod is a port of an older Forge 1.16.3 mod (`mc-floating-base-bak`) to NeoForge for Minecraft 26.3, with the model redesigned as a cat bus.
+The mod is a port of an older Forge 1.16.3 mod to NeoForge for Minecraft 26.3, with the model redesigned as a cat bus.
 
 ## Versions and build
 
