@@ -38,5 +38,6 @@ run-server/
 run-client2/
 !**/src/**/run/
 **/src/generated/**/.cache/
-repo/
-!**/src/**/repo/
+
+### Local overrides ###
+local.properties
