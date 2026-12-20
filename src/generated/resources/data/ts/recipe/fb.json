@@ -1,6 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "group": "floatingbase:fb",
+  "type": "ts:crafting_shaped",
+  "group": "ts:fb",
   "key": {
     "D": "minecraft:diamond_block",
     "g": "minecraft:gold_block",

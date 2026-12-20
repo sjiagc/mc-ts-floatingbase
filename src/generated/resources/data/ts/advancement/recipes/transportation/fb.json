@@ -1,11 +1,17 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fb": {
+    "has_ingredients": {
       "conditions": {
         "items": [
           {
-            "items": "ts:fb"
+            "items": "minecraft:diamond_block"
+          },
+          {
+            "items": "minecraft:iron_block"
+          },
+          {
+            "items": "minecraft:gold_block"
           }
         ]
       },
@@ -13,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "floatingbase:fb_ticket"
+        "recipes": "ts:fb"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +27,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fb"
+      "has_ingredients"
     ]
   ],
   "rewards": {
     "recipes": [
-      "floatingbase:fb_ticket"
+      "ts:fb"
     ]
   }
 }

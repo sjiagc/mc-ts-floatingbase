@@ -19,7 +19,9 @@ public final class FbDataGenerators {
 
     @SubscribeEvent
     static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
-        event.recipe(FbRecipeProvider::new)
+        // Recipes are in the items' namespace (ts) and advancements in the mod's (floatingbase): generate both.
+        event.gatherFor(FloatingBase.MODID, FloatingBase.ITEM_NAMESPACE)
+                .recipe(FbRecipeProvider::new)
                 .advancement(FbAdvancements::new);
     }
 

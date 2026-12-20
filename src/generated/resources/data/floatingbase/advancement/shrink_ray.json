@@ -31,7 +31,7 @@
   "rewards": {
     "experience": 10,
     "recipes": [
-      "floatingbase:shrink_ray"
+      "ts:fb_shrink_ray"
     ]
   },
   "sends_telemetry_event": true

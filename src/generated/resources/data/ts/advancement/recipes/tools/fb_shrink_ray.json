@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fb": {
+    "has_fuel": {
       "conditions": {
         "items": [
           {
-            "items": "ts:fb"
+            "items": "ts:fb_fuel"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "floatingbase:fuel"
+        "recipes": "ts:fb_shrink_ray"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fb"
+      "has_fuel"
     ]
   ],
   "rewards": {
     "recipes": [
-      "floatingbase:fuel"
+      "ts:fb_shrink_ray"
     ]
   }
 }

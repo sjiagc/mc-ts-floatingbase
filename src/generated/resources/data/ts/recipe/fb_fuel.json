@@ -1,6 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "group": "floatingbase:fuel",
+  "type": "ts:crafting_shaped",
+  "group": "ts:fb_fuel",
   "key": {
     "C": "minecraft:coal",
     "R": "minecraft:redstone",

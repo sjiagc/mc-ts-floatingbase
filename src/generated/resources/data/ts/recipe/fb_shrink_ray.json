@@ -1,7 +1,7 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "ts:crafting_shaped",
   "category": "equipment",
-  "group": "floatingbase:shrink_ray",
+  "group": "ts:fb_shrink_ray",
   "key": {
     "L": "minecraft:lantern",
     "R": "minecraft:redstone",

@@ -27,7 +27,10 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // ts-common publishes itself here (`./gradlew publish` in ../mc-ts-common).
+    maven {
+        url = file('../mvn-repo')
+    }
 }
 
 base {
@@ -125,6 +128,9 @@ configurations {
 }
 
 dependencies {
+    // ts-common: the recipe book's TS tab and its recipe type, used by the recipes (see FbRecipeProvider).
+    implementation "ts.mc.common:ts-common:${ts_common_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -159,6 +165,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            ts_common_version      : ts_common_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

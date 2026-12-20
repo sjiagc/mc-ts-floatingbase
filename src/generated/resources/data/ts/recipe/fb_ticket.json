@@ -1,6 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "group": "floatingbase:fb_ticket",
+  "type": "ts:crafting_shaped",
+  "group": "ts:fb_ticket",
   "key": {
     "d": "minecraft:diamond",
     "e": "minecraft:emerald",

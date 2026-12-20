@@ -37,7 +37,7 @@
   "rewards": {
     "experience": 10,
     "recipes": [
-      "floatingbase:fb"
+      "ts:fb"
     ]
   },
   "sends_telemetry_event": true

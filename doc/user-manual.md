@@ -48,7 +48,7 @@ P D P      E = Emerald
 P E P      D = Diamond
 ```
 
-You can always craft these items. Their recipes appear in the recipe book as you earn the mod's advancements:
+You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements:
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
