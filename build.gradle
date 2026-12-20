@@ -55,8 +55,22 @@ neoForge {
 
         server {
             server()
+            // Its own folder, so a client in run/ can play on it at the same time without sharing log files.
+            gameDirectory = project.file('run-server')
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Two clients that join the server above (localhost) as different players, for multiplayer testing.
+        mpClient1 {
+            client()
+            programArguments.addAll '--username', 'Dev', '--quickPlayMultiplayer', 'localhost'
+        }
+
+        mpClient2 {
+            client()
+            gameDirectory = project.file('run-client2')
+            programArguments.addAll '--username', 'Dev2', '--quickPlayMultiplayer', 'localhost'
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
