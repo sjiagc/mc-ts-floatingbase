@@ -36,6 +36,8 @@ public class FbLanguageProvider extends LanguageProvider {
         add("advancements.floatingbase.fuel.descr", "Produce fuel for floating base");
         add("advancements.floatingbase.shrink_ray.title", "Light to shrink floating base");
         add("advancements.floatingbase.shrink_ray.descr", "Create light to break floating base to item");
+        add("advancements.floatingbase.ticket.title", "Tickets for floating base");
+        add("advancements.floatingbase.ticket.descr", "Make tickets to take mobs on board floating base");
 
         add("ui.floatingbase.panel", "Floating Base Panel");
         add("ui.floatingbase.panel.fuel_chest", "Fuel Chest");

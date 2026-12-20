@@ -15,7 +15,8 @@ import ts.mc.fb.FloatingBase;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The mod's advancements, a branch of ts-common's TS tab: TS -> Floating base -> Fuel for floating base -> Light to shrink floating base.
+ * The mod's advancements, a branch of ts-common's TS tab: TS -> Floating base -> Fuel for floating base -> Light to shrink
+ * floating base, and Tickets for floating base as a second child of Floating base.
  * Each one gives 10 experience and unlocks the next item's recipe.
  */
 public class FbAdvancements extends AdvancementSubProvider {
@@ -56,6 +57,17 @@ public class FbAdvancements extends AdvancementSubProvider {
                 .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(FbItems.FUEL.get()))
                 .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb_shrink_ray")))
                 .save(output, id("shrink_ray").toString());
+
+        // Like Fuel, a child of Floating base earned by getting a Floating Base item; it unlocks the FB Ticket recipe.
+        Advancement.Builder.advancement()
+                .parent(fb)
+                .display(FbItems.TICKET.get(),
+                        Component.translatable("advancements.floatingbase.ticket.title"),
+                        Component.translatable("advancements.floatingbase.ticket.descr"),
+                        AdvancementType.TASK, true, true, false)
+                .addCriterion("floatingbase", InventoryChangeTrigger.TriggerInstance.hasItems(FbItems.FB.get()))
+                .rewards(AdvancementRewards.Builder.experience(10).addRecipe(FbRecipeProvider.id("fb_ticket")))
+                .save(output, id("ticket").toString());
     }
 
     private static Identifier id(String path) {

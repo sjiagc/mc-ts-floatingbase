@@ -48,15 +48,14 @@ P D P      E = Emerald
 P E P      D = Diamond
 ```
 
-You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base.
+You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Tickets for floating base as a second branch after Floating base.
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
 | Floating base | Have a Block of Diamond, a Block of Iron and a Block of Gold in your inventory | Floating Base |
 | Fuel for floating base | Have a Floating Base item | FB Fuel |
 | Light to shrink floating base | Have FB Fuel | FB Shrink Ray |
-
-The FB Ticket recipe appears in the recipe book once you have a Floating Base item.
+| Tickets for floating base | Have a Floating Base item | FB Ticket |
 
 ## Placing a base
 

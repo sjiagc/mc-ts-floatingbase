@@ -5,6 +5,8 @@
   "advancements.floatingbase.fuel.title": "Fuel for floating base",
   "advancements.floatingbase.shrink_ray.descr": "Create light to break floating base to item",
   "advancements.floatingbase.shrink_ray.title": "Light to shrink floating base",
+  "advancements.floatingbase.ticket.descr": "Make tickets to take mobs on board floating base",
+  "advancements.floatingbase.ticket.title": "Tickets for floating base",
   "entity.ts.fb": "Floating Base",
   "floatingbase.configuration.fuelBurnBatch": "Fuel Burned at Once",
   "floatingbase.configuration.fuelElectricity": "Electricity per Fuel",
