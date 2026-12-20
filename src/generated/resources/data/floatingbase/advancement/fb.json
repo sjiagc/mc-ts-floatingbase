@@ -7,7 +7,10 @@
             "items": "minecraft:diamond_block"
           },
           {
-            "items": "minecraft:lapis_block"
+            "items": "minecraft:iron_block"
+          },
+          {
+            "items": "minecraft:gold_block"
           }
         ]
       },

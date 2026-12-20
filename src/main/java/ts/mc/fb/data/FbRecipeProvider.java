@@ -33,7 +33,7 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('D', Items.DIAMOND_BLOCK)
                 .define('i', Items.IRON_BLOCK)
                 .define('g', Items.GOLD_BLOCK)
-                .unlockedBy("has_diamond_and_lapis_blocks", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.LAPIS_BLOCK))
+                .unlockedBy("has_ingredients", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BLOCK, Items.IRON_BLOCK, Items.GOLD_BLOCK))
                 .save(output, id("fb"));
 
         shaped(RecipeCategory.MISC, FbItems.FUEL.get())

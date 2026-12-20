@@ -1,14 +1,17 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_diamond_and_lapis_blocks": {
+    "has_ingredients": {
       "conditions": {
         "items": [
           {
             "items": "minecraft:diamond_block"
           },
           {
-            "items": "minecraft:lapis_block"
+            "items": "minecraft:iron_block"
+          },
+          {
+            "items": "minecraft:gold_block"
           }
         ]
       },
@@ -24,7 +27,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_diamond_and_lapis_blocks"
+      "has_ingredients"
     ]
   ],
   "rewards": {

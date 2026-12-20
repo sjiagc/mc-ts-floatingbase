@@ -52,7 +52,7 @@ You can always craft these items. Their recipes appear in the recipe book as you
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
-| Floating base | Have a Block of Diamond and a Block of Lapis Lazuli in your inventory | Floating Base |
+| Floating base | Have a Block of Diamond, a Block of Iron and a Block of Gold in your inventory | Floating Base |
 | Fuel for floating base | Have a Floating Base item | FB Fuel |
 | Light to shrink floating base | Have FB Fuel | FB Shrink Ray |
 
