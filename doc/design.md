@@ -18,12 +18,12 @@ The mod is a port of an older Forge 1.16.3 mod to NeoForge for Minecraft 26.3, w
 
 | | |
 |---|---|
-| Mod version | 1.0.0-26.3 (`mod_version` in `gradle.properties`; the jar is `ts_floatingbase-1.0.0-26.3.jar`) |
+| Mod version | 1.0.0-26.3 (`mod_version` in `gradle.properties`; the jar is `ts-mc-floatingbase-1.0.0-26.3.jar`) |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.100 (pinned in `gradle.properties`) |
 | Java | 25 |
 | Build plugin | ModDevGradle (`net.neoforged.moddev`), Gradle 9.2.1 |
-| ts-common | 1.0.0-26.3 (`ts_common_version` in `gradle.properties`), a required mod on both client and server |
+| ts-common | 1.0.0-26.3 (`ts_mc_common_version` in `gradle.properties`), a required mod on both client and server |
 
 **ts-common** is a separate library mod in `D:\develop\games\mc\mc-ts-common`. Its `./gradlew publish` puts its jar in `D:\develop\games\mc\mvn-repo`, the Maven repository the TS mods share, and this build takes it from there (the `maven` repository `../mvn-repo` in `build.gradle`). After changing ts-common, publish it again, then rebuild this mod. `neoforge.mods.toml` declares it as a required dependency, so the game refuses to start without it.
 
@@ -31,7 +31,7 @@ Useful Gradle tasks:
 
 | Task | What it does |
 |---|---|
-| `./gradlew build` | Builds `build/libs/ts_floatingbase-<version>.jar` |
+| `./gradlew build` | Builds `build/libs/ts-mc-floatingbase-<version>.jar` |
 | `./gradlew runClient` | Starts the game with the mod |
 | `./gradlew runServer` | Starts a dedicated server (game directory `run/`) |
 | `./gradlew runGameTestServer` | Starts a headless server that runs game tests, then exits |

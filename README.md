@@ -11,7 +11,7 @@ A NeoForge mod for Minecraft 26.3 that adds the floating base: a double-decker c
 
 Requires Java 25, and the library mod **ts-common** (`D:\develop\games\mc\mc-ts-common`). Publish it first with `./gradlew publish` in that project. That puts its jar in `D:\develop\games\mc\mvn-repo`, the Maven repository the TS mods share, and this build takes it from there (`../mvn-repo`). The Gradle wrapper downloads everything else.
 
-To play, install both jars in the `mods` folder of the game and of the server: `ts_floatingbase-<version>.jar` from `build/libs/` here, and `ts_common-<version>.jar` from ts-common's `build/libs/`.
+To play, install both jars in the `mods` folder of the game and of the server: `ts-mc-floatingbase-<version>.jar` from `build/libs/` here, and `ts-mc-common-<version>.jar` from ts-common's `build/libs/`.
 
 | Command | What it does |
 |---|---|
