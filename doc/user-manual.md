@@ -107,6 +107,8 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
 | Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
+The base drives, turns, rises and sinks more slowly in water, including at the surface (two thirds of its normal speed), and in lava (half).
+
 Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel and throw TNT.
 
 **Sneak sinks or gets you off.** For the driver:
@@ -128,7 +130,7 @@ To change these keys, open **Options > Controls > Key Binds** and find the **Flo
 The base runs on electricity:
 
 - When its electricity falls below 100, it burns up to 4 FB Fuel at a time from the fuel chest. Each fuel gives 500 electricity. These are the default numbers; see [Settings](#settings).
-- Moving and turning use electricity. The more passengers on board, the more it uses. In water, including at the surface, they use 1.5 times as much, and in lava twice as much. Being teleported, for example with `/tp`, is free.
+- Moving and turning use electricity. The more passengers on board, the more it uses. The same distance or turn uses 1.5 times as much in water, including at the surface, and twice as much in lava. Being teleported, for example with `/tp`, is free.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
 To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put FB Fuel in. You can store any item in the fuel chest, but only FB Fuel gets burned.

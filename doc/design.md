@@ -88,6 +88,7 @@ The model uses vanilla entity-model conventions: 16 units per block, ground at y
 Movement follows vanilla's client-authoritative vehicle model:
 
 - **Driver present:** the driving player's client simulates movement (`isLocalInstanceAuthoritative()`), and the server accepts the resulting position packets. `drive()` reads the driver's forward and strafe input (`zza`, `xxa`) plus the rise and sink flags set by the key bindings, and turns them into motion and turning.
+- **Water and lava:** `drive()` scales all the driver's movement (forward, backward, turning, rising and sinking) by `speedMultiplier()`: 1/1.5 in water, 1/2 in lava, 1 elsewhere. "In water" is `isInWater()`, so floating at the surface counts too; touching both counts as lava. It doesn't apply when nobody is driving.
 - **No driver:** the server simulates. `updateMotion()` floats the base up to the water surface, or lets it settle onto the ground.
 - **Momentum:** each tick the previous motion is multiplied by 0.05, so the base stops quickly when input stops.
 - **No electricity:** no driving or turning. In water the base can still rise, on land it can still sink.
@@ -100,7 +101,7 @@ Movement follows vanilla's client-authoritative vehicle model:
 Electricity is synced entity data (`DATA_ELECTRICITY`), so clients can show it without extra packets.
 
 - **Recharging:** each server tick, if electricity is below `rechargeBelow`, the base burns up to `fuelBurnBatch` FB Fuel from the fuel chest, adding `fuelElectricity` per item.
-- **Spending:** each server tick, the base is charged for how far it moved and turned since the previous tick: (blocks moved + degrees turned ÷ 5) × number of passengers × 1.5 in water or × 2 in lava (`movementCostMultiplier`). "In water" is `isInWater()`, so floating at the surface counts too; touching both counts as lava. Measuring position changes on the server works whether the client or the server moved the base.
+- **Spending:** each server tick, the base is charged for how far it moved and turned since the previous tick: (blocks moved + degrees turned ÷ 5) × number of passengers ÷ `speedMultiplier()`. So the same distance costs 1.5 times as much in water and twice as much in lava, while a second of driving costs the same everywhere. Measuring position changes on the server works whether the client or the server moved the base.
 - **Teleports are free:** `teleportSetPosition` and `teleportTo` reset the starting point, so the next tick measures from the new position. A dimension change creates a fresh entity, which starts without a starting point.
 
 ### Passengers and seats
@@ -157,7 +158,7 @@ Ctrl + left click from any player on board sends the `drop_tnt` payload, and the
 - **Throwing:** takes one TNT from the TNT chest and spawns a vanilla `PrimedTnt` (fuse 80), owned by the player, moving along the player's look vector at `TNT_THROW_SPEED` (4.5 blocks per tick, three times a snowball's speed). That replaces vanilla's spawn hop. It plays the TNT priming sound and the `prime_fuse` game event, like lighting TNT by hand.
   - **Launch point:** the TNT's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
   - **Through the base:** `canBeCollidedWith` returns false for `PrimedTnt`, so the TNT can start inside the face and fly out in any direction, even back across the base. Movement collision asks it through `Entity.canCollideWith`. This applies to any lit TNT, not only thrown TNT.
-- **Electricity:** a throw costs `TNT_THROW_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed in the air or on land with one passenger (about 21).
+- **Electricity:** a throw costs `TNT_THROW_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
 - **Cooldown:** `TNT_THROW_COOLDOWN`, 10 ticks per base, counted from the last successful throw in game time (`lastTntThrow`, not saved). Clicks during it are ignored without a message. `lastTntThrow` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastTntThrow` and block every throw.
 - **Order of checks:** cooldown, height, TNT, electricity. A refused throw doesn't start the cooldown.
 - **Messages:** too low, no TNT, or not enough electricity gives the player an action-bar message instead.
