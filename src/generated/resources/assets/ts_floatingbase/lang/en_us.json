@@ -26,6 +26,7 @@
   "key.ts_floatingbase.immersive": "Toggle Immersive View",
   "key.ts_floatingbase.panel": "Open Control Panel",
   "key.ts_floatingbase.rise": "Rise",
+  "key.ts_floatingbase.zoom": "Zoom In While Aiming",
   "message.ts_floatingbase.auto_land.cancelled": "Auto-landing cancelled",
   "message.ts_floatingbase.auto_land.done": "Landed",
   "message.ts_floatingbase.auto_land.start": "Auto-landing: descending until the base touches ground or water",

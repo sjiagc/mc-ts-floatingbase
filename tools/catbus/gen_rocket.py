@@ -1,4 +1,5 @@
-"""Generates the FB Rocket, shaped like a cat's paw: the flying entity's texture PNG and Java model class, and the 16x16 item icon.
+"""Generates the FB Rocket, shaped like a cat's paw: the flying entity's texture PNG and Java model class, the 16x16 item icon,
+and the crosshair shown while aiming.
 
 The rocket is a cat's front paw flying toes first: four toes, pink pads underneath, a striped leg behind, and a rocket
 nozzle and three fins at the back. The model is 21 px long; FbRocketRenderer scales it to 1 block. Every part is an axis-aligned box in model pixels (16 per block), centred on the
@@ -8,6 +9,7 @@ Run from the project root:  python tools/catbus/gen_rocket.py
 Writes:
   src/main/resources/assets/ts/textures/entity/fb/fb_rocket.png
   src/main/resources/assets/ts/textures/item/fb_rocket.png
+  src/main/resources/assets/ts/textures/gui/sprites/hud/aim_crosshair.png
   src/main/java/ts/mc/fb/client/render/FbRocketModel.java
 """
 import os
@@ -157,6 +159,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 write_png(os.path.join(ROOT, "src/main/resources/assets/ts/textures/entity/fb/fb_rocket.png"), pixels)
 write_png(os.path.join(ROOT, "src/main/resources/assets/ts/textures/item/fb_rocket.png"),
           [[ICON_PALETTE[ch] for ch in row] for row in ICON])
+
+
+# ---- Aiming crosshair: a ring with four ticks across it and a dot in the middle ---------------------------------
+def aim_pixel(x, y):
+    dx, dy = abs(x - 10), abs(y - 10)
+    ring = 6.5 <= (dx * dx + dy * dy) ** 0.5 < 7.5
+    tick = min(dx, dy) == 0 and 4 <= max(dx, dy) <= 10
+    return (255, 255, 255, 255) if ring or tick or dx == dy == 0 else (0, 0, 0, 0)
+
+
+AIM_DIR = os.path.join(ROOT, "src/main/resources/assets/ts/textures/gui/sprites/hud")
+os.makedirs(AIM_DIR, exist_ok=True)
+write_png(os.path.join(AIM_DIR, "aim_crosshair.png"), [[aim_pixel(x, y) for x in range(21)] for y in range(21)])
 
 lines = ['        root.addOrReplaceChild("%s", CubeListBuilder.create().texOffs(%d, %d)'
          '.addBox(%.1fF, %.1fF, %.1fF, %.1fF, %.1fF, %.1fF), PartPose.ZERO);' % ((name,) + uv + pos + size)

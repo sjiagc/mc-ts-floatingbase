@@ -14,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import ts.mc.fb.FloatingBase;
@@ -23,12 +24,28 @@ import ts.mc.fb.entity.FbEntity;
 /**
  * Floating base controls, listed under "Floating Base" in Options > Controls > Key Binds:
  * Space rises, Ctrl+L starts or stops auto-landing, Ctrl+I toggles immersive view, Ctrl+P opens the control panel,
- * Ctrl + left click fires a rocket. Sinking is on the vanilla Sneak key (see FbClientEvents).
+ * Ctrl + left click fires a rocket, Ctrl + right button held zooms in (see FbAiming). Sinking is on the vanilla Sneak key (see FbClientEvents).
  */
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
 public final class FbKeyBindings {
     private static final KeyMapping.Category CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "fb"));
+
+    /**
+     * Only active on a base. Ctrl is also vanilla's Sprint key, so a Ctrl + click binding that's active everywhere would
+     * take the clicks of players sprinting on foot.
+     */
+    private static final IKeyConflictContext ON_BASE = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            return KeyConflictContext.IN_GAME.isActive() && FbClientState.isPlayerRidingFb();
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == KeyConflictContext.IN_GAME;
+        }
+    };
 
     private static final List<KeyAction> KEY_ACTIONS = List.of(
             new KeyAction(new KeyMapping("key.ts_floatingbase.rise", KeyConflictContext.IN_GAME,
@@ -63,8 +80,12 @@ public final class FbKeyBindings {
      * attack, so it doesn't also hit or break what you're looking at. Clicks are counted rather than polled, so a
      * click shorter than a tick still counts.
      */
-    private static final KeyMapping FIRE_ROCKET = new KeyMapping("key.ts_floatingbase.fire_rocket", KeyConflictContext.IN_GAME,
+    private static final KeyMapping FIRE_ROCKET = new KeyMapping("key.ts_floatingbase.fire_rocket", ON_BASE,
             KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_LEFT, CATEGORY);
+
+    /** Held to zoom in while aiming. Like the left click, vanilla doesn't get the right click while Ctrl is held. */
+    private static final KeyMapping ZOOM = new KeyMapping("key.ts_floatingbase.zoom", ON_BASE,
+            KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_RIGHT, CATEGORY);
 
     // The driven base's auto-landing state last tick, to report when it finishes by itself.
     private static boolean wasAutoLanding;
@@ -77,6 +98,11 @@ public final class FbKeyBindings {
         event.registerCategory(CATEGORY);
         KEY_ACTIONS.forEach(action -> event.register(action.keyMapping));
         event.register(FIRE_ROCKET);
+        event.register(ZOOM);
+    }
+
+    static boolean isZoomDown() {
+        return ZOOM.isDown();
     }
 
     @SubscribeEvent
@@ -85,6 +111,9 @@ public final class FbKeyBindings {
         if (mc.player == null || mc.level == null || mc.gui.screen() != null)
             return;
         KEY_ACTIONS.forEach(KeyAction::update);
+        // Off the base the binding is inactive and misses the button's release, so it would still be down on the next base.
+        if (!FbClientState.isPlayerRidingFb())
+            ZOOM.setDown(false);
         while (FIRE_ROCKET.consumeClick()) {
             if (FbClientState.isPlayerRidingFb())
                 ClientPacketDistributor.sendToServer(new FbNetwork.FireRocket());

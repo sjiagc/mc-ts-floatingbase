@@ -59,6 +59,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("key.ts_floatingbase.panel", "Open Control Panel");
         add("key.ts_floatingbase.auto_landing", "Auto Land");
         add("key.ts_floatingbase.fire_rocket", "Fire Rocket");
+        add("key.ts_floatingbase.zoom", "Zoom In While Aiming");
         add("message.ts_floatingbase.fire_rocket.no_rocket", "No FB Rockets in the rocket chest");
         add("message.ts_floatingbase.fire_rocket.no_power", "Not enough electricity to fire a rocket: %s needed, %s left");
         add("message.ts_floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");

@@ -114,6 +114,8 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
 | Ctrl + left click | Fire one rocket where you're looking (see [Firing rockets](#firing-rockets)) |
+| Ctrl, held | Aim: shows the aiming crosshair (first person only) |
+| Ctrl + right mouse button, held | Zoom in 4 times while aiming |
 | Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
 | Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
@@ -157,13 +159,14 @@ With no driver, the base floats up to the water's surface, or settles onto the g
 Any player on board can **Ctrl + left click** to fire one FB Rocket from the **rocket chest**. It leaves the cat's mouth straight ahead, quite slowly (9 blocks a second), and turns to the way you were looking when you clicked, by 180° a second. Then it speeds up to 90 blocks a second within half a second while moving over to your line of sight, and flies straight along it without falling. So it hits what was under your crosshair when you clicked, unless that's so close that the rocket hasn't reached your line of sight yet.
 
 - **It explodes on the first thing it hits,** a block or a mob, or in mid-air 3 seconds after it's fired. The explosion is as strong as TNT's and breaks blocks. If the rocket flies out of the area the game is simulating around players, it disappears without exploding.
-- **It curves:** the further you aim away from straight ahead, the wider the curve. It ends up flying the way you looked, but not through the exact spot under your crosshair. Point the bus at your target for the best aim. The driver can only look 105° to either side, so only passengers can fire backwards.
+- **Aiming:** hold **Ctrl** and the crosshair changes to a ring with a dot in the middle. Hold the **right mouse button** as well to zoom in 4 times; the view then also turns 4 times more slowly, for finer aim. Both work only in first person.
+- **It curves:** the further you aim away from straight ahead, the wider the curve, and the further away a target has to be to get hit exactly. The driver can only look 105° to either side, so only passengers can fire backwards.
 - **Mind the ground:** a rocket aimed backwards and down curves underneath the base, so it can hit the ground on the way when you're flying low.
 - **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them, so you can fire from any height, even on the ground.
 - **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
-- In Controls this key is **Fire Rocket**. While you hold Ctrl, a left click only fires rockets: it doesn't also hit or break whatever you're looking at.
+- In Controls these keys are **Fire Rocket** and **Zoom In While Aiming**. On a base with Ctrl held, a left click only fires rockets and a right click only zooms: they don't also hit, break or use anything. Off the base, Ctrl + click works as usual.
 - Rockets you fire count as yours. If the `tnt_explodes` game rule is off, they don't explode.
 
 ## Storage
