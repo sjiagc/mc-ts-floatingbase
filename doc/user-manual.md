@@ -94,14 +94,15 @@ When you get off, you're put just outside the base, on the first safe spot it fi
 A base carries up to **5 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)).
 
 - **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, facing the side windows. When you sit down in one of those seats, your view turns to the window, and it turns along with the base. You can still look around, up to 105° either way.
-- **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. There's room for four horses.
+- **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. There's room for four horses, and bigger mobs are shrunk to fit.
 
 **Loading mobs with an FB Ticket.** Mobs only board with a ticket; bumping into a base doesn't load them.
 
 - **Load:** hold an FB Ticket and right-click a mob. It boards the nearest floating base within 16 blocks that has a free mob seat. This uses up one ticket (not in Creative mode); if the mob can't board, you keep the ticket.
 - **Unload:** point at a mob on the lower deck, through the base's windows, and right-click it with a ticket. It gets off at a safe spot beside the base, the same way players do. This also uses up one ticket (not in Creative mode). Right-clicking the base with a ticket while not pointing at a mob does nothing (you don't board it).
 - Tickets work on any mob that fits, including villagers (they don't open their trading screen).
-- Mobs that can't ride: water mobs, mobs too big for the lower deck (taller than 2 blocks or wider than 1.4 blocks, such as camels, iron golems and ravagers), mobs carrying a rider, and mobs that also refuse to ride boats, such as the Creaking. Horses, donkeys, mules, pandas and polar bears fit. Nobody can climb onto a mob while it's on the base. A message above your hotbar tells you when a mob can't board or no base is in range.
+- **Big mobs shrink to fit.** A mob taller than 2 blocks or wider than 1.4 blocks, such as a camel, iron golem, ravager or ghast, gets smaller when it boards and goes back to its own size when it gets off. A Warden that stays calm for about a minute gets off by itself and burrows away, as it always does.
+- Mobs that can't ride: water mobs, the Ender Dragon and the Wither, mobs carrying a rider, and mobs that also refuse to ride boats, such as the Creaking. Horses, donkeys, mules, pandas and polar bears fit. Nobody can climb onto a mob while it's on the base. A message above your hotbar tells you when a mob can't board or no base is in range.
 
 The base is 5½ blocks long, 4½ wide and 5 tall, with six paws along each side, from its nose to the tip of its short tail; only the tail and the last pair of paws stick out a little at the back.
 

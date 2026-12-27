@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
@@ -29,6 +30,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
@@ -40,6 +42,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -55,8 +60,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidType;
 import ts.mc.fb.FbConfig;
+import ts.mc.fb.FloatingBase;
 import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbItems;
@@ -123,6 +130,9 @@ public class FbEntity extends Entity {
     // 5-block-long deck takes a horse's full length at the front and at the back).
     private static final double MAX_MOB_HEIGHT = 2.0;
     private static final double MAX_MOB_WIDTH = 1.4;
+    // Shrinks bigger mobs to that size while they're on board (see fitMob).
+    private static final Identifier MOB_SCALE_MODIFIER = Identifier.fromNamespaceAndPath(FloatingBase.MODID, "fit_in_base");
+    private static final int MOB_FIT_CHECK_INTERVAL = 20;
 
     private static final EntityDataAccessor<Float> DATA_ELECTRICITY =
             SynchedEntityData.defineId(FbEntity.class, EntityDataSerializers.FLOAT);
@@ -364,6 +374,13 @@ public class FbEntity extends Entity {
                 makeChasersGiveUp();
             if (tickCount % NIGHT_VISION_REFRESH_INTERVAL == 0)
                 giveNightVision();
+            // Mobs can change size on board, for example when a baby grows up.
+            if (tickCount % MOB_FIT_CHECK_INTERVAL == 0) {
+                for (Entity passenger : getPassengers()) {
+                    if (passenger instanceof LivingEntity mob && !(mob instanceof Player))
+                        fitMob(mob);
+                }
+            }
         }
 
         applyEffectsFromBlocks();
@@ -376,16 +393,45 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * Whether a kind of mob may ride on the lower deck: not players, water mobs, mobs too big for the deck, or mobs
-     * vanilla keeps out of boats (the cannot_be_pushed_onto_boats entity type tag).
+     * Whether a kind of mob may ride on the lower deck: not players, water mobs, bosses, or mobs vanilla keeps out
+     * of boats (the cannot_be_pushed_onto_boats entity type tag). Mobs too big for the deck are shrunk (see {@link #fitMob}).
      */
     public static boolean isAllowedPassengerMob(Entity entity) {
         return entity instanceof LivingEntity
                 && !(entity instanceof WaterAnimal)
                 && !(entity instanceof Player)
-                && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
-                && entity.getBbWidth() <= MAX_MOB_WIDTH
-                && entity.getBbHeight() <= MAX_MOB_HEIGHT;
+                && !entity.is(Tags.EntityTypes.BOSSES)
+                && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS);
+    }
+
+    /**
+     * Shrinks a mob on board just enough to fit its place on the lower deck, with a modifier on vanilla's scale attribute,
+     * which also changes its hitbox and is sent to clients. The modifier isn't saved: a mob loaded with its base boards it
+     * again, and one that's no longer on a base is back to its own size.
+     */
+    private static void fitMob(LivingEntity mob) {
+        AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
+        if (scale == null)
+            return;
+        AttributeModifier current = scale.getModifier(MOB_SCALE_MODIFIER);
+        double currentFactor = current == null ? 1.0 : 1.0 + current.amount();
+        // Standing, because some mobs, like camels, are lower while they sit.
+        EntityDimensions size = mob.getDimensions(Pose.STANDING);
+        double factor = Math.min(1.0, currentFactor * Math.min(MAX_MOB_WIDTH / size.width(), MAX_MOB_HEIGHT / size.height()));
+        if (Math.abs(factor - currentFactor) < 1.0E-3)
+            return;
+        if (factor < 1.0)
+            scale.addOrUpdateTransientModifier(new AttributeModifier(MOB_SCALE_MODIFIER, factor - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        else
+            scale.removeModifier(MOB_SCALE_MODIFIER);
+        mob.refreshDimensions();
+    }
+
+    /** Gives a mob leaving the base its own size back. */
+    private static void restoreMobSize(LivingEntity mob) {
+        AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
+        if (scale != null && scale.removeModifier(MOB_SCALE_MODIFIER))
+            mob.refreshDimensions();
     }
 
     /**
@@ -425,6 +471,8 @@ public class FbEntity extends Entity {
         if (!level().isClientSide() && passenger instanceof Player player) {
             giveNightVision(player);
             fuelWarning.onPlayerBoarded(player);
+        } else if (!level().isClientSide() && passenger instanceof LivingEntity mob) {
+            fitMob(mob);
         }
     }
 
@@ -436,6 +484,9 @@ public class FbEntity extends Entity {
             MobEffectInstance effect = player.getEffect(MobEffects.NIGHT_VISION);
             if (effect != null && effect.isAmbient() && effect.getDuration() <= NIGHT_VISION_DURATION)
                 player.removeEffect(MobEffects.NIGHT_VISION);
+        } else if (!level().isClientSide() && passenger instanceof LivingEntity mob) {
+            // Before vanilla looks for a spot to put it, which has to have room for its own size.
+            restoreMobSize(mob);
         }
     }
 
