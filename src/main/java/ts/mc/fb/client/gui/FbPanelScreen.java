@@ -21,7 +21,7 @@ import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The control panel: a status column (electricity gauge, fuel count, Fuel Chest and TNT Chest buttons) next to a chest grid with
+ * The control panel: a status column (electricity gauge, fuel count, Fuel Chest and Rocket Chest buttons) next to a chest grid with
  * tabs for the player's own chests 1 to 9. Layout is in GUI pixels from the panel's top-left corner.
  */
 public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
@@ -51,7 +51,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
 
     private final ItemStack fuelIcon = new ItemStack(FbItems.FUEL.get());
     private Button fuelChestButton;
-    private Button tntChestButton;
+    private Button rocketChestButton;
 
     public FbPanelScreen(FbPanelMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, CHEST_LEFT + CHEST_WIDTH, CHEST_TOP + CHEST_HEIGHT);
@@ -68,8 +68,8 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
                         button -> selectChest(FbPanelMenu.FUEL_CHEST))
                 .bounds(leftPos + 4, topPos + 178, COLUMN_WIDTH - 8, 20)
                 .build());
-        tntChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.tnt_chest"),
-                        button -> selectChest(FbPanelMenu.TNT_CHEST))
+        rocketChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.rocket_chest"),
+                        button -> selectChest(FbPanelMenu.ROCKET_CHEST))
                 .bounds(leftPos + 4, topPos + 200, COLUMN_WIDTH - 8, 20)
                 .build());
         updateButtons();
@@ -83,7 +83,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
 
     private void updateButtons() {
         fuelChestButton.active = menu.getSelectedChest() != FbPanelMenu.FUEL_CHEST;
-        tntChestButton.active = menu.getSelectedChest() != FbPanelMenu.TNT_CHEST;
+        rocketChestButton.active = menu.getSelectedChest() != FbPanelMenu.ROCKET_CHEST;
     }
 
     private void selectChest(int chest) {
@@ -203,7 +203,7 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
         int selected = FbPanelMenu.playerChestNumber(menu.getSelectedChest());
         Component gridName = switch (menu.getSelectedChest()) {
             case FbPanelMenu.FUEL_CHEST -> Component.translatable("ui.ts_floatingbase.panel.fuel_chest");
-            case FbPanelMenu.TNT_CHEST -> Component.translatable("ui.ts_floatingbase.panel.tnt_chest");
+            case FbPanelMenu.ROCKET_CHEST -> Component.translatable("ui.ts_floatingbase.panel.rocket_chest");
             default -> Component.translatable("ui.ts_floatingbase.panel.chest", selected);
         };
         graphics.text(font, gridName, titleLabelX, titleLabelY, LABEL_COLOR, false);

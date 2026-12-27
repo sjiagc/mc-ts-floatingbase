@@ -73,11 +73,21 @@ public class FbRecipeProvider extends RecipeProvider {
                 .define('d', Items.DIAMOND)
                 .unlockedBy("has_fb", has(FbItems.FB.get()))
                 .save(tsOutput, id("fb_ticket"));
+
+        // One TNT per rocket, since a rocket explodes like TNT.
+        shaped(RecipeCategory.COMBAT, FbItems.ROCKET.get())
+                .group("ts:fb_rocket")
+                .pattern("T")
+                .pattern("F")
+                .define('T', Items.TNT)
+                .define('F', Items.FIREWORK_ROCKET)
+                .unlockedBy("has_fuel", has(FbItems.FUEL.get()))
+                .save(tsOutput, id("fb_rocket"));
     }
 
     /**
      * Recipe IDs are in the items' namespace and named after the item they make: ts:fb, ts:fb_fuel, ts:fb_shrink_ray,
-     * ts:fb_ticket. {@link FbAdvancements} unlocks them by these IDs.
+     * ts:fb_ticket, ts:fb_rocket. {@link FbAdvancements} unlocks them by these IDs.
      */
     static ResourceKey<Recipe<?>> id(String path) {
         return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, path));

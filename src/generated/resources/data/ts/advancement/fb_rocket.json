@@ -1,0 +1,38 @@
+{
+  "parent": "ts:fb_fuel",
+  "criteria": {
+    "floatingbase": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ts:fb_fuel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.ts.fb_rocket.descr"
+    },
+    "icon": {
+      "id": "ts:fb_rocket"
+    },
+    "title": {
+      "translate": "advancements.ts.fb_rocket.title"
+    }
+  },
+  "requirements": [
+    [
+      "floatingbase"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "ts:fb_rocket"
+    ]
+  },
+  "sends_telemetry_event": true
+}

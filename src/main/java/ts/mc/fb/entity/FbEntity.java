@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,8 +16,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -43,24 +40,19 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
-import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidType;
 import ts.mc.fb.FbConfig;
 import ts.mc.fb.menu.FbPanelMenu;
@@ -76,7 +68,7 @@ public class FbEntity extends Entity {
 
     private static final String NBT_KEY_ELECTRICITY = "electricity";
     private static final String NBT_KEY_FUEL_INVENTORY = "fuelInventory";
-    private static final String NBT_KEY_TNT_INVENTORY = "tntInventory";
+    public static final String NBT_KEY_ROCKET_INVENTORY = "rocketInventory";
 
     private static final double MOMENTUM = 0.05F;
     /** How many chests of their own each player has (see {@link FbPlayerChests}), shown as tabs 1 to 9 in the panel. */
@@ -110,24 +102,14 @@ public class FbEntity extends Entity {
     // Auto-landing comes down at sinking speed, then slows to this (blocks per tick) for the last stretch.
     private static final float AUTO_LAND_FINAL_SPEED = 0.15F;
     private static final double AUTO_LAND_SLOWDOWN_DISTANCE = 1.5;
-    // Dropped TNT: vanilla's explosion radius of 4 (the "radius" of ServerExplosion, also called its power). A base
-    // only drops TNT from at least twice that (8 blocks) above the surface below, where the blast can't push or hurt
-    // entities on board. Lit TNT falls about 81 blocks during its
-    // 4-second fuse, so from any height up to that it lands before it explodes.
-    private static final float TNT_EXPLOSION_RADIUS = 4.0F;
-    public static final double MIN_TNT_DROP_HEIGHT = 2.0 * TNT_EXPLOSION_RADIUS;
-    // Thrown TNT leaves at 4.5 blocks per tick (90 blocks a second), three times as fast as a thrown snowball.
-    private static final double TNT_THROW_SPEED = 4.5;
-    // Lit TNT is 0.98 blocks tall; its position is its bottom, so its centre is this much higher.
-    private static final double TNT_HALF_SIZE = 0.49;
     // The centre of the cat's grin on the front of the lower deck, in the same frame as the passenger offsets
     // (x forward, y up from the base's bottom, z sideways): the face's front at model z = -42, and the middle of
     // the grin at model y = 6.1 (see face_lower in tools/catbus/gen_catbus.py).
     private static final Vec3 MOUTH_OFFSET = new Vec3(42.0 / 16.0, (24.0 - 6.1) / 16.0, 0.0);
-    // A base throws at most one TNT every half second, however many passengers click.
-    private static final int TNT_THROW_COOLDOWN = 10;
-    // Electricity each throw costs, however many are on board.
-    private static final float TNT_THROW_ELECTRICITY = 20.0F;
+    // A base fires at most one rocket every half second, however many passengers click.
+    private static final int ROCKET_COOLDOWN = 10;
+    // Electricity each rocket costs, however many are on board.
+    private static final float ROCKET_ELECTRICITY = 20.0F;
     // Driving and turning speed in water (at the surface too) and in lava, relative to air and land. The electricity
     // cost per block and per degree goes up by the same factor (see chargeElectricityForMovement).
     private static final float WATER_SPEED_MULTIPLIER = 1.0F / 1.5F;
@@ -142,7 +124,7 @@ public class FbEntity extends Entity {
             SynchedEntityData.defineId(FbEntity.class, EntityDataSerializers.FLOAT);
 
     private final FbFuelInventory fuelInventory;
-    private final FbInventory tntInventory;
+    private final FbInventory rocketInventory;
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
     private boolean sinking;
@@ -153,9 +135,9 @@ public class FbEntity extends Entity {
     private int heldForward;
     private int heldTurn;
     private float deltaRotation;
-    // Server only: the game time of the last TNT throw, for the cooldown. Not saved. Game time starts at 0, so this
-    // start value lets the first throw through (Long.MIN_VALUE would overflow in the subtraction).
-    private long lastTntThrow = -TNT_THROW_COOLDOWN;
+    // Server only: the game time of the last rocket fired, for the cooldown. Not saved. Game time starts at 0, so this
+    // start value lets the first rocket through (Long.MIN_VALUE would overflow in the subtraction).
+    private long lastRocketFired = -ROCKET_COOLDOWN;
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
     private float lastChargedYRot;
@@ -167,13 +149,13 @@ public class FbEntity extends Entity {
     public FbEntity(EntityType<? extends FbEntity> type, Level level) {
         super(type, level);
         fuelInventory = new FbFuelInventory(this);
-        tntInventory = new FbInventory(this);
+        rocketInventory = new FbInventory(this);
     }
 
     // ---- Inventories -------------------------------------------------------------------------------------------
 
     /**
-     * Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST}, {@link FbPanelMenu#TNT_CHEST}, or
+     * Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST}, {@link FbPanelMenu#ROCKET_CHEST}, or
      * one of the player's own chests ({@link FbPanelMenu#playerChest}).
      */
     public void openPanel(ServerPlayer player, int chest) {
@@ -184,14 +166,14 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * The base's own chests: the fuel chest for {@link FbPanelMenu#FUEL_CHEST} and the TNT chest for
-     * {@link FbPanelMenu#TNT_CHEST}. Chests 1 to 9 belong to each player instead (see {@link FbPlayerChests}).
+     * The base's own chests: the fuel chest for {@link FbPanelMenu#FUEL_CHEST} and the rocket chest for
+     * {@link FbPanelMenu#ROCKET_CHEST}. Chests 1 to 9 belong to each player instead (see {@link FbPlayerChests}).
      */
     public SimpleContainer getChest(int chest) {
         if (chest == FbPanelMenu.FUEL_CHEST)
             return fuelInventory.getContainer();
-        if (chest == FbPanelMenu.TNT_CHEST)
-            return tntInventory.getContainer();
+        if (chest == FbPanelMenu.ROCKET_CHEST)
+            return rocketInventory.getContainer();
         throw new IllegalArgumentException("Not one of the base's own chests: " + chest);
     }
 
@@ -207,76 +189,40 @@ public class FbEntity extends Entity {
         return itemHandler;
     }
 
-    // ---- Dropping TNT ------------------------------------------------------------------------------------------
+    // ---- Firing rockets ----------------------------------------------------------------------------------------
 
     /**
-     * Ctrl + left click from a player on board: throws one lit TNT from the TNT chest the way that player is looking, at
-     * {@link #TNT_THROW_SPEED}. Only when the base is at least {@link #MIN_TNT_DROP_HEIGHT} above the surface below and
-     * has {@link #TNT_THROW_ELECTRICITY} electricity for it; otherwise, or with no TNT, the player gets a message instead.
-     * Clicks within {@link #TNT_THROW_COOLDOWN} ticks of the last throw are ignored.
+     * Ctrl + left click from a player on board: fires one FB Rocket from the rocket chest. It leaves the cat's mouth
+     * straight ahead and ends up flying along that player's line of sight at this moment (see {@link FbRocketEntity}).
+     * Costs {@link #ROCKET_ELECTRICITY} electricity; without that, or without a rocket, the player gets a message instead.
+     * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored.
      */
-    public void dropTnt(ServerPlayer player) {
+    public void fireRocket(ServerPlayer player) {
         long now = level().getGameTime();
-        if (now - lastTntThrow < TNT_THROW_COOLDOWN)
+        if (now - lastRocketFired < ROCKET_COOLDOWN)
             return;
-        double height = heightAboveSurface(MIN_TNT_DROP_HEIGHT + 1.0);
-        if (height < MIN_TNT_DROP_HEIGHT) {
-            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.too_low",
-                    String.format(java.util.Locale.ROOT, "%.1f", height), String.format(java.util.Locale.ROOT, "%.1f", MIN_TNT_DROP_HEIGHT)));
-            return;
-        }
-        SimpleContainer chest = tntInventory.getContainer();
+        SimpleContainer chest = rocketInventory.getContainer();
         int slot = -1;
         for (int i = 0; i < chest.getContainerSize() && slot < 0; ++i) {
-            if (chest.getItem(i).is(Items.TNT))
+            if (chest.getItem(i).is(FbItems.ROCKET.get()))
                 slot = i;
         }
         if (slot < 0) {
-            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.no_tnt"));
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.fire_rocket.no_rocket"));
             return;
         }
-        float cost = TNT_THROW_ELECTRICITY;
-        if (getElectricity() < cost) {
-            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.drop_tnt.no_power",
-                    Math.round(cost), (int) getElectricity()));
+        if (getElectricity() < ROCKET_ELECTRICITY) {
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.fire_rocket.no_power",
+                    Math.round(ROCKET_ELECTRICITY), (int) getElectricity()));
             return;
         }
         chest.removeItem(slot, 1);
-        setElectricity(getElectricity() - cost);
-        lastTntThrow = now;
+        setElectricity(getElectricity() - ROCKET_ELECTRICITY);
+        lastRocketFired = now;
 
-        // Out of the cat's mouth, the way the player is looking. Lit TNT passes through the base (see
-        // canBeCollidedWith), so it can start inside the face and fly in any direction. The throw replaces the little
-        // hop vanilla gives lit TNT.
-        Vec3 centre = position().add(MOUTH_OFFSET.yRot(-getYRot() * Mth.DEG_TO_RAD - Mth.HALF_PI));
-        PrimedTnt tnt = new PrimedTnt(level(), centre.x, centre.y - TNT_HALF_SIZE, centre.z, player);
-        tnt.setDeltaMovement(player.getLookAngle().scale(TNT_THROW_SPEED));
-        level().addFreshEntity(tnt);
-        level().playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-        level().gameEvent(player, GameEvent.PRIME_FUSE, tnt.position());
-    }
-
-    /**
-     * How far the base's bottom is above the first surface straight below its middle: a block's top or a fluid's
-     * surface. Returns {@link Double#MAX_VALUE} when there's nothing within {@code maxDepth} blocks.
-     */
-    private double heightAboveSurface(double maxDepth) {
-        double bottom = getBoundingBox().minY;
-        int lowest = Math.max(Mth.floor(bottom - maxDepth), level().getMinY());
-        BlockPos.MutableBlockPos pos = BlockPos.containing(getX(), bottom, getZ()).mutable();
-        for (; pos.getY() >= lowest; pos.move(Direction.DOWN)) {
-            BlockState state = level().getBlockState(pos);
-            double top = Double.NEGATIVE_INFINITY;
-            VoxelShape shape = state.getCollisionShape(level(), pos);
-            if (!shape.isEmpty())
-                top = pos.getY() + shape.max(Direction.Axis.Y);
-            FluidState fluid = state.getFluidState();
-            if (!fluid.isEmpty())
-                top = Math.max(top, pos.getY() + fluid.getHeight(level(), pos));
-            if (top != Double.NEGATIVE_INFINITY)
-                return Math.max(0.0, bottom - top);
-        }
-        return Double.MAX_VALUE;
+        Vec3 mouth = position().add(MOUTH_OFFSET.yRot(-getYRot() * Mth.DEG_TO_RAD - Mth.HALF_PI));
+        FbRocketEntity.launch(player.level(), player, mouth, Vec3.directionFromRotation(0.0F, getYRot()),
+                player.getEyePosition(), player.getLookAngle());
     }
 
     // ---- Electricity -------------------------------------------------------------------------------------------
@@ -859,8 +805,13 @@ public class FbEntity extends Entity {
 
     @Override
     public boolean canBeCollidedWith(@Nullable Entity other) {
-        // Solid to everything except lit TNT, so TNT thrown from the cat's mouth flies out through the base.
-        return !(other instanceof PrimedTnt);
+        return true;
+    }
+
+    /** Explosions don't push or damage a base, so its own rockets can go off close by. */
+    @Override
+    public boolean ignoreExplosion(Explosion explosion) {
+        return true;
     }
 
     @Override
@@ -905,14 +856,14 @@ public class FbEntity extends Entity {
     protected void readAdditionalSaveData(ValueInput input) {
         setElectricity(input.getFloatOr(NBT_KEY_ELECTRICITY, 0.0F));
         fuelInventory.load(input.childOrEmpty(NBT_KEY_FUEL_INVENTORY));
-        tntInventory.load(input.childOrEmpty(NBT_KEY_TNT_INVENTORY));
+        rocketInventory.load(input.childOrEmpty(NBT_KEY_ROCKET_INVENTORY));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putFloat(NBT_KEY_ELECTRICITY, getElectricity());
         fuelInventory.save(output.child(NBT_KEY_FUEL_INVENTORY));
-        tntInventory.save(output.child(NBT_KEY_TNT_INVENTORY));
+        rocketInventory.save(output.child(NBT_KEY_ROCKET_INVENTORY));
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------------------

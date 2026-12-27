@@ -4,13 +4,14 @@ This document describes how the TS Floating Base mod is built: what each part do
 
 ## Overview
 
-TS Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
+TS Floating Base adds one vehicle, a double-decker cat bus, and five items around it:
 
-- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a TNT chest. Each player has 9 more chests of their own, opened from any base. Players on board can throw lit TNT from high up.
-- **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and the contents of its fuel and TNT chests.
+- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a rocket chest. Each player has 9 more chests of their own, opened from any base. Players on board can fire FB Rockets.
+- **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and the contents of its fuel and rocket chests.
 - **FB Fuel** (`ts:fb_fuel`) is burned for electricity.
 - **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
 - **FB Ticket** (`ts:fb_ticket`) loads a mob onto a base or lets it off, one ticket per use.
+- **FB Rocket** (`ts:fb_rocket`, both an item and an entity) is a rocket shaped like a cat's paw, fired from the base (see [Firing rockets](#firing-rockets) and [FB Rocket](#fb-rocket)).
 
 The mod is a port of an older Forge 1.16.3 mod to NeoForge for Minecraft 26.3, with the model redesigned as a cat bus.
 
@@ -43,12 +44,12 @@ The mod ID is `ts_floatingbase`. The items, the entity, the recipes and the adva
 
 | Namespace | IDs |
 |---|---|
-| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; entity `fb`; recipes `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; advancements `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
-| `ts_floatingbase` | Menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `drop_tnt`, key category `fb`, model layer, config file, translations |
+| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`, `fb_rocket`; entities `fb`, `fb_rocket`; a recipe and an advancement named after each item; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
+| `ts_floatingbase` | Menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `fire_rocket`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
 
-- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray` and `ts:fb_ticket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`), and so are the story advancements (`ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, named after their items like the recipes, with translation keys `advancements.ts.<name>.*`). They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
+- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket` and `ts:fb_rocket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`), and so are the story advancements (`ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, `ts:fb_rocket`, named after their items like the recipes, with translation keys `advancements.ts.<name>.*`). They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
 
 ## Code layout
 
@@ -62,14 +63,15 @@ Everything is under `src/main/java/ts/mc/fb`.
 | `FbCommonEvents` | Capabilities, dismount rule, passenger safety (damage, visibility, targeting) |
 | `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs`, `FbAttachments` |
 | `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
+| `entity/FbRocketEntity` | The FB Rocket in flight |
 | `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
 | `entity/FbPlayerChests` | A player's own chests 1 to 9, saved on the player |
-| `entity/FbItemHandler` | The TNT and fuel chests as one item handler for hoppers and pipes |
+| `entity/FbItemHandler` | The rocket and fuel chests as one item handler for hoppers and pipes |
 | `setup/FbAttachments` | The `player_chests` data attachment |
 | `item/FbItem` | Places a base; tooltip for a shrunk base |
 | `item/FbTicketItem` | Loads and unloads mobs |
 | `menu/FbPanelMenu` | Control panel menu: one switchable chest grid plus synced status |
-| `network/FbNetwork` | The `open_panel`, `get_off` and `drop_tnt` payloads |
+| `network/FbNetwork` | The `open_panel`, `get_off` and `fire_rocket` payloads |
 | `client/` | Key bindings, input hooks, immersive view, panel screen, renderer and model |
 | `data/` | Data generators: recipes, advancements, item models, translations |
 
@@ -150,28 +152,39 @@ Handled in `FbCommonEvents` and `FbEntity.positionRider`:
 
 The base can only be damaged by a player who is not on board and holds an FB Shrink Ray in the main hand. One hit removes it and, if `entity_drops` is on, drops a Floating Base item. Fall damage and pushing don't affect it, and it is fire immune.
 
-### Throwing TNT
+### Firing rockets
 
-Ctrl + left click from any player on board sends the `drop_tnt` payload, and the server calls `FbEntity.dropTnt`. (The payload and the method still say "drop", from before the TNT was thrown; the key binding is `key.ts_floatingbase.throw_tnt`.)
+Ctrl + left click from any player on board sends the `fire_rocket` payload, and the server calls `FbEntity.fireRocket`. It takes one FB Rocket from the rocket chest and launches it (see [FB Rocket](#fb-rocket)): straight ahead out of the mouth, with the player's line of sight at that moment (eye position and look vector) as its firing line.
 
-- **Height check:** `heightAboveSurface` walks down from the block at the base's bottom, under its middle, to the first block with a collision shape or a fluid, and measures from the base's bottom to that shape's top or the fluid's surface. Nothing within the needed depth counts as high enough.
-- **The needed height:** `MIN_TNT_DROP_HEIGHT`, 2 × `TNT_EXPLOSION_RADIUS`: vanilla TNT's explosion radius (the `radius` of `ServerExplosion`, also called its power) of 4, so 8 blocks.
-  - **Safety:** the blast breaks blocks up to about 6.9 blocks away and pushes or hurts entities within 2 × radius, 8 blocks of its centre, so from 8 blocks up the base's bottom is at the edge of that. The base can't be damaged by explosions anyway, and passenger safety cancels the passengers' damage. In testing, a blast 7 blocks below moved the base by only 0.006 blocks.
-  - **Fall time:** `PrimedTnt` falls with gravity 0.04 and drag 0.98 per tick. Over its 80-tick fuse that's about 81 blocks, so TNT dropped from rest up to about 80 blocks above the surface lands before exploding; thrown TNT aimed downwards lands sooner. In testing from 12 blocks up, TNT thrown level landed 75 blocks away after 20 ticks, 60° down 13 blocks away after 4 ticks, and 30° up 109 blocks away after 42 ticks.
-- **Throwing:** takes one TNT from the TNT chest and spawns a vanilla `PrimedTnt` (fuse 80), owned by the player, moving along the player's look vector at `TNT_THROW_SPEED` (4.5 blocks per tick, three times a snowball's speed). That replaces vanilla's spawn hop. It plays the TNT priming sound and the `prime_fuse` game event, like lighting TNT by hand.
-  - **Launch point:** the TNT's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
-  - **Through the base:** `canBeCollidedWith` returns false for `PrimedTnt`, so the TNT can start inside the face and fly out in any direction, even back across the base. Movement collision asks it through `Entity.canCollideWith`. This applies to any lit TNT, not only thrown TNT.
-- **Electricity:** a throw costs `TNT_THROW_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
-- **Cooldown:** `TNT_THROW_COOLDOWN`, 10 ticks per base, counted from the last successful throw in game time (`lastTntThrow`, not saved). Clicks during it are ignored without a message. `lastTntThrow` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastTntThrow` and block every throw.
-- **Order of checks:** cooldown, height, TNT, electricity. A refused throw doesn't start the cooldown.
-- **Messages:** too low, no TNT, or not enough electricity gives the player an action-bar message instead.
-- **Key:** Ctrl + left mouse button, a mouse binding with the Control modifier. NeoForge's `KeyMappingLookup` hands a key press to the bindings whose modifier is held and only falls back to unmodified ones (such as vanilla's attack) when there are none, so with Ctrl held the click doesn't attack or break blocks. The handler uses `consumeClick()` rather than polling `isDown()` each tick, so a click shorter than a tick isn't missed.
+- **Launch point:** the rocket's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
+- **No minimum height:** the blast can't hurt passengers (see [Passenger safety](#passenger-safety)), and `FbEntity.ignoreExplosion` returns true, so explosions neither push nor damage a base.
+- **Electricity:** a rocket costs `ROCKET_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
+- **Cooldown:** `ROCKET_COOLDOWN`, 10 ticks per base, counted from the last rocket in game time (`lastRocketFired`, not saved). Clicks during it are ignored without a message. `lastRocketFired` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastRocketFired` and block every rocket.
+- **Order of checks:** cooldown, rocket, electricity. A refused click doesn't start the cooldown. No rocket, or not enough electricity, gives the player an action-bar message.
 
 ### Saving, and carrying a base as an item
 
-`addAdditionalSaveData` writes `electricity`, `fuelInventory` and `tntInventory`, each chest through `ContainerHelper`. Players' chests 1 to 9 are saved on the players, not on the base (see [Storage](#storage-control-panel-and-automation)).
+`addAdditionalSaveData` writes `electricity`, `fuelInventory` and `rocketInventory`, each chest through `ContainerHelper`. Players' chests 1 to 9 are saved on the players, not on the base (see [Storage](#storage-control-panel-and-automation)).
 
-When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `ts_floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count and TNT count.
+When a base is shrunk, the same data is written to a tag with `TagValueOutput` and stored on the item in the `ts_floatingbase:stored_base` data component, a `CustomData`. The component is persistent and also sent to clients, so moving the item around a creative inventory doesn't lose it, and so the tooltip can read it. Placing the item (`FbItem.use`) reads it back into the new base. The tooltip reads the raw tag: electricity, fuel count and rocket count.
+
+## FB Rocket
+
+`FbRocketEntity` extends vanilla's `Projectile`. `FbRocketEntity.launch(level, owner, centre, launchDirection, firingPoint, firingDirection)` fires one.
+
+- **Flight:** `steer` sets the movement after each tick's move, in three steps, with no gravity or drag, in water too:
+  1. **Turning:** it leaves towards the launch direction at `LAUNCH_SPEED` (0.45 blocks per tick, a tenth of `TOP_SPEED`) and keeps that speed while turning 9° a tick (180° a second) to the firing direction, the shortest way round. When the firing direction is straight backwards every way is equally short, so it goes round sideways.
+  2. **Moving onto the firing line:** once it points in the firing direction, it speeds up evenly to 4.5 blocks per tick (90 blocks a second) over 10 ticks. At the same time it moves sideways, at a right angle to the line, at `LAUNCH_SPEED` until it's on the firing line. It keeps pointing in the firing direction.
+  3. **Along the firing line:** straight on at top speed, so it hits what was under the crosshair. A target that's nearer than where it reaches the line is hit off-centre.
+- **No saved step:** `steer` tells turning from the later steps by the speed along the firing direction, which is below `LAUNCH_SPEED` only while turning. So there's nothing extra to save or sync.
+- **Slower than a driving base:** a base drives at about 21 blocks a second, so at full speed it overtakes a rocket that's still turning. That's harmless: the rocket passes through it (see **Its own base** below).
+- **Same on both sides:** the firing line is synced entity data (`DATA_FIRING_DIRECTION` and `DATA_FIRING_POINT`), so clients steer the rocket themselves between the server's updates. The synced point is in floats, which are coarse far from the world's origin, so the server steers by its own exact `firingPoint`. A deflection sets the line to the new path.
+- **Position is the centre:** `makeBoundingBox` puts the hitbox around the position instead of above it. `ProjectileUtil` traces blocks from the position, so the trace runs exactly along the firing line.
+- **Movement:** it moves with `setPos` and checks its path with `ProjectileUtil`, so it never collides physically and can start inside the face.
+- **Exploding:** on the first block or entity it hits, or after `LIFETIME` (60 ticks). The explosion has TNT's radius of 4, breaks blocks, and follows the `tnt_explodes` game rule. It's centred 0.1 blocks before the point of impact, so it isn't inside the block that was hit.
+- **Its own base:** `canHitEntity` never lets it hit its owner's vehicle or anyone on it. Vanilla only guarantees that until the rocket has cleared them, and this one can curve back.
+- **Out of range:** when its next position isn't entity-ticking, the rocket disappears without exploding. Otherwise it would freeze there, be saved with the chunk, and fly on when a player came near.
+- **Drawing:** `FbRocketRenderer` scales the 21 px model to exactly 1 block and points it along its path. Projectiles' yaw and pitch have the opposite sign to other entities', so its transform differs from `FbRenderer`'s. `shouldRenderAtSqrDistance` draws it up to 160 blocks away; vanilla's rule would stop at about 29 for its size.
 
 ## Items
 
@@ -185,21 +198,21 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 
 ## Storage, control panel and automation
 
-- **The base's chests:** the fuel chest and the TNT chest are `FbInventory`s, each holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel. `FbEntity.getChest` returns only these two.
+- **The base's chests:** the fuel chest and the rocket chest are `FbInventory`s, each holding a 54-slot `SimpleContainer`. Its `stillValid` closes the menu if the base is gone or the player is more than 12 blocks away. `FbFuelInventory` adds counting and burning of FB Fuel. `FbEntity.getChest` returns only these two.
 - **Players' chests 1 to 9:** `FbPlayerChests`, nine (`INVENTORY_COUNT`) 54-slot `SimpleContainer`s saved on the player as the `ts_floatingbase:player_chests` data attachment (`FbAttachments`). It's `ValueIOSerializable`, writing `chest_00` to `chest_08` through `ContainerHelper`, and `copyOnDeath`, so it survives death like an ender chest. It exists only on the server; the panel shows it through the menu.
 - **Control panel menu:** `FbPanelMenu`, menu type `ts_floatingbase:panel`, opened by `FbEntity.openPanel`, always on the fuel chest. Two things open it: Ctrl+P while riding (the `open_panel` payload), and sneak + right-click on the base from outside (`FbEntity.interact`).
-  - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected: the base's fuel or TNT chest, or the menu's player's `FbPlayerChests`. On the client it just holds what the server sends. Its `stillValid` always checks the base's fuel chest, so a player's own chest also closes when they move away from the base.
-  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). The button ID is the chest ID: 0 the fuel chest (`FUEL_CHEST`), 1 the TNT chest (`TNT_CHEST`), and 2 to 10 the player's chests 1 to 9 (`playerChest(n)` and `playerChestNumber(id)` convert). The base's own chests come first so their IDs don't move if the number of player chests changes. No custom packet is needed, and slot contents resync automatically.
+  - **One grid for all chests:** a single 54-slot grid backed by a `SwitchableContainer`. On the server it forwards to whichever chest is selected: the base's fuel or rocket chest, or the menu's player's `FbPlayerChests`. On the client it just holds what the server sends. Its `stillValid` always checks the base's fuel chest, so a player's own chest also closes when they move away from the base.
+  - **Switching chests:** done with vanilla's menu button click (`clickMenuButton`). The button ID is the chest ID: 0 the fuel chest (`FUEL_CHEST`), 1 the rocket chest (`ROCKET_CHEST`), and 2 to 10 the player's chests 1 to 9 (`playerChest(n)` and `playerChestNumber(id)` convert). The base's own chests come first so their IDs don't move if the number of player chests changes. No custom packet is needed, and slot contents resync automatically.
   - **Synced status:** the selected chest and the fuel count are data slots. These are sent as shorts, which is enough for 54 × 64 fuel. Electricity comes from the entity, which the client finds by ID from the menu's opening data.
-- **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, and the Fuel Chest and TNT Chest buttons), and the tab row. The gauge's full mark is `gaugeFull`.
+- **Panel screen:** `FbPanelScreen` is an `AbstractContainerScreen`. It draws vanilla's large-chest texture for the grid and inventory, a grey status column (gauge, fuel count, and the Fuel Chest and Rocket Chest buttons), and the tab row. The gauge's full mark is `gaugeFull`.
   - **Mouse buttons:** 26.3 uses SDL input, where the left mouse button is 1, not 0. Use `InputConstants.MOUSE_BUTTON_LEFT`.
-- **Hoppers and pipes:** `FbItemHandler` combines the TNT chest (slots 0 to 53) and the fuel chest (54 to 107) for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`. Automation can't tell which player's chests 1 to 9 to use, so it doesn't reach them.
-  - **Inserting:** TNT slots take only TNT and fuel slots only FB Fuel. `CombinedResourceHandler.insert(resource, ...)` would hand the item to the first sub-handler with room without asking those per-slot checks, so `FbItemHandler` overrides it to go slot by slot through `insert(index, ...)`.
+- **Hoppers and pipes:** `FbItemHandler` combines the rocket chest (slots 0 to 53) and the fuel chest (54 to 107) for NeoForge's `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`. Automation can't tell which player's chests 1 to 9 to use, so it doesn't reach them.
+  - **Inserting:** rocket slots take only FB Rockets and fuel slots only FB Fuel. `CombinedResourceHandler.insert(resource, ...)` would hand the item to the first sub-handler with room without asking those per-slot checks, so `FbItemHandler` overrides it to go slot by slot through `insert(index, ...)`.
 
 ## Client
 
 - **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
-- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P) and Throw TNT (Ctrl + left click) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `drop_tnt` payload.
+- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P) and Fire Rocket (Ctrl + left click) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `fire_rocket` payload.
 - **Auto-land:** Ctrl+L toggles a flag on the base the local player drives. While it's on, `drive()` sinks at the normal sinking speed, slowing to 0.15 blocks per tick once ground, water or lava is within 1.5 blocks below (`isNearLandingSurface`) so it doesn't plunge into water, until `hasLanded()` (on the ground, or touching water or lava), or until the driver presses Rise, Sink, or a driving or turning key (`updateAutoLanding`). Driving keys already held when auto-landing started don't count until they're released, so holding W while pressing Ctrl+L doesn't cancel it at once. The base records whether it touched down, so `FbKeyBindings` can say "Landed" or "Auto-landing cancelled". With Ctrl held, NeoForge's `KeyMappingLookup` gives the L press only to Ctrl-modified bindings, so vanilla's Advancements key (plain L) doesn't also fire. (The binding was Ctrl+S, renamed from `key.ts_floatingbase.auto_land` to `auto_landing` so saved options don't keep the old key. Ctrl+S needed the backward input ignored while held, because NeoForge also reported S as held.) Only the driver's client simulates movement, so this needs no network message.
 - **Client state:** `FbClientState` holds the immersive-view flag, which isn't saved and turns off on dismount, and helpers for the ridden base.
 
@@ -215,7 +228,7 @@ There are three custom payloads, all from client to server with no data:
 
 - `ts_floatingbase:open_panel`: Ctrl+P sends it, and the server opens the panel if the player is riding a base.
 - `ts_floatingbase:get_off`: a driver's short tap of Sneak at the water surface. The server makes the player get off if `isSafeToDismount()`.
-- `ts_floatingbase:drop_tnt`: Ctrl + left click sends it, and the server throws TNT from the base the player is riding (see [Throwing TNT](#throwing-tnt)).
+- `ts_floatingbase:fire_rocket`: Ctrl + left click sends it, and the server fires a rocket from the base the player is riding (see [Firing rockets](#firing-rockets)).
 
 Everything else uses vanilla mechanisms:
 
@@ -223,7 +236,7 @@ Everything else uses vanilla mechanisms:
 - menu data slots and button clicks for the panel;
 - vehicle movement packets for driving.
 
-The payload protocol version is `"1"`. Bump it if a payload changes.
+The payload protocol version is `"2"`. Bump it if a payload changes.
 
 ## Configuration
 
@@ -261,6 +274,7 @@ Textures and the base model are produced by Python scripts in `tools/catbus`. Th
   - **Seats and carpets:** drawn where the passenger offsets put the passengers.
 - **`gen_fb_icon.py`** draws the 16 × 16 Floating Base icon: the bus's face as seen from the front of the model, in the model's colours. The pixels are a character map in `ICON`, one letter per colour.
 - **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
+- **`gen_rocket.py`** makes everything for the FB Rocket: the texture (64 × 64), `client/render/FbRocketModel.java` (don't edit it by hand) and the 16 × 16 item icon. The model is boxes in `PARTS`, like the bus; the icon is a character map in `ICON`.
 - **`gen_mod_icon.py`** builds the mod-list icon, `src/main/resources/ts_floatingbase.png` (`iconFile` in `neoforge.mods.toml`, with `iconBlur=false`). It puts the Floating Base item icon, scaled up 3 times, on a 48 × 48 canvas, adds ts-common's TS icon at its own size as a badge in the top-right corner, and scales the result up 5 times to 240 × 240. It reads the TS icon from ts-common's sources next to this project (`../mc-ts-common`), so run it again after either icon changes.
 
 The FB Fuel and FB Shrink Ray icons are plain PNGs carried over from the old mod. (The advancement tab background, also from the old mod, is now in ts-common.)
@@ -270,7 +284,7 @@ The FB Fuel and FB Shrink Ray icons are plain PNGs carried over from the old mod
 | If you change | Also change |
 |---|---|
 | Seat or carpet positions in `gen_catbus.py` | `PASSENGER_PLAYER_OFFSETS` / `PASSENGER_OTHER_OFFSETS` in `FbEntity` (model px ÷ 16; model −z is forward x) |
-| The face or grin in `gen_catbus.py` | `MOUTH_OFFSET` in `FbEntity`, where thrown TNT starts |
+| The face or grin in `gen_catbus.py` | `MOUTH_OFFSET` in `FbEntity`, where rockets start |
 | The bus's footprint | `sized(...)` in `FbEntities`, and the shadow radius in `FbRenderer` |
 | The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` in `FbEntity` |
 | Number of seats | The seat lists, and the ranges of `maxPlayerPassengers` / `maxOtherPassengers` |

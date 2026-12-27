@@ -11,6 +11,8 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import ts.mc.fb.client.gui.FbPanelScreen;
 import ts.mc.fb.client.render.FbModel;
+import ts.mc.fb.client.render.FbRocketModel;
+import ts.mc.fb.client.render.FbRocketRenderer;
 import ts.mc.fb.client.render.FbRenderer;
 import ts.mc.fb.setup.FbEntities;
 import ts.mc.fb.setup.FbMenus;
@@ -33,10 +35,12 @@ public class FloatingBaseClient {
     @SubscribeEvent
     static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FbModel.LAYER, FbModel::createBodyLayer);
+        event.registerLayerDefinition(FbRocketModel.LAYER, FbRocketModel::createBodyLayer);
     }
 
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(FbEntities.BASE.get(), FbRenderer::new);
+        event.registerEntityRenderer(FbEntities.ROCKET.get(), FbRocketRenderer::new);
     }
 }

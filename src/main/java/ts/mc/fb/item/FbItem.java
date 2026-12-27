@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -43,7 +42,7 @@ public class FbItem extends Item {
         super(properties);
     }
 
-    /** For an item from a shrunk base: its stored electricity, fuel and TNT. */
+    /** For an item from a shrunk base: its stored electricity, fuel and rockets. */
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> builder, TooltipFlag flag) {
@@ -58,17 +57,17 @@ public class FbItem extends Item {
             if (type == FbItems.FUEL.get())
                 fuel += item.getIntOr("count", 1);
         }
-        int tnt = 0;
-        for (CompoundTag item : tag.getCompoundOrEmpty("tntInventory").getListOrEmpty("Items").compoundStream().toList()) {
+        int rockets = 0;
+        for (CompoundTag item : tag.getCompoundOrEmpty(FbEntity.NBT_KEY_ROCKET_INVENTORY).getListOrEmpty("Items").compoundStream().toList()) {
             Item type = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(item.getStringOr("id", "")));
-            if (type == Items.TNT)
-                tnt += item.getIntOr("count", 1);
+            if (type == FbItems.ROCKET.get())
+                rockets += item.getIntOr("count", 1);
         }
 
         builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
                 .withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_tnt", tnt).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_rockets", rockets).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

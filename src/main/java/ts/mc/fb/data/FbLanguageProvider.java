@@ -20,6 +20,7 @@ public class FbLanguageProvider extends LanguageProvider {
         addItem(FbItems.FUEL, "FB Fuel");
         addItem(FbItems.SHRINK_RAY, "FB Shrink Ray");
         addItem(FbItems.TICKET, "FB Ticket");
+        addItem(FbItems.ROCKET, "FB Rocket");
         add("message.ts_floatingbase.ticket.boarded", "%s boarded the floating base");
         add("message.ts_floatingbase.ticket.got_off", "%s got off the floating base");
         add("message.ts_floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
@@ -27,8 +28,9 @@ public class FbLanguageProvider extends LanguageProvider {
         add("message.ts_floatingbase.ticket.point_at_mob", "Point at a mob on the floating base to let it off");
         add("item.ts_floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.ts_floatingbase.fb.stored_fuel", "Fuel: %s");
-        add("item.ts_floatingbase.fb.stored_tnt", "TNT: %s");
+        add("item.ts_floatingbase.fb.stored_rockets", "Rockets: %s");
         add(FbEntities.BASE.get(), "Floating Base");
+        add(FbEntities.ROCKET.get(), "FB Rocket");
 
         add("advancements.ts.fb.title", "Floating base");
         add("advancements.ts.fb.descr", "Make a floating base");
@@ -38,10 +40,12 @@ public class FbLanguageProvider extends LanguageProvider {
         add("advancements.ts.fb_shrink_ray.descr", "Create light to break floating base to item");
         add("advancements.ts.fb_ticket.title", "Tickets for floating base");
         add("advancements.ts.fb_ticket.descr", "Make tickets to take mobs on board floating base");
+        add("advancements.ts.fb_rocket.title", "Rockets for floating base");
+        add("advancements.ts.fb_rocket.descr", "Make rockets shaped like a cat's paw");
 
         add("ui.ts_floatingbase.panel", "Floating Base Panel");
         add("ui.ts_floatingbase.panel.fuel_chest", "Fuel Chest");
-        add("ui.ts_floatingbase.panel.tnt_chest", "TNT Chest");
+        add("ui.ts_floatingbase.panel.rocket_chest", "Rocket Chest");
         add("ui.ts_floatingbase.panel.chest", "Chest %s");
         add("ui.ts_floatingbase.panel.electricity", "Electricity");
         add("ui.ts_floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
@@ -52,10 +56,9 @@ public class FbLanguageProvider extends LanguageProvider {
         add("key.ts_floatingbase.immersive", "Toggle Immersive View");
         add("key.ts_floatingbase.panel", "Open Control Panel");
         add("key.ts_floatingbase.auto_landing", "Auto Land");
-        add("key.ts_floatingbase.throw_tnt", "Throw TNT");
-        add("message.ts_floatingbase.drop_tnt.too_low", "Too low to throw TNT: %s blocks above the surface, %s needed");
-        add("message.ts_floatingbase.drop_tnt.no_tnt", "No TNT in the TNT chest");
-        add("message.ts_floatingbase.drop_tnt.no_power", "Not enough electricity to throw TNT: %s needed, %s left");
+        add("key.ts_floatingbase.fire_rocket", "Fire Rocket");
+        add("message.ts_floatingbase.fire_rocket.no_rocket", "No FB Rockets in the rocket chest");
+        add("message.ts_floatingbase.fire_rocket.no_power", "Not enough electricity to fire a rocket: %s needed, %s left");
         add("message.ts_floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
         add("message.ts_floatingbase.auto_land.cancelled", "Auto-landing cancelled");
         add("message.ts_floatingbase.auto_land.done", "Landed");

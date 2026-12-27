@@ -17,7 +17,7 @@ import ts.mc.fb.entity.FbPlayerChests;
 import ts.mc.fb.setup.FbMenus;
 
 /**
- * The control panel menu: one 54-slot chest grid that shows the base's fuel chest or TNT chest, or one of the
+ * The control panel menu: one 54-slot chest grid that shows the base's fuel chest or rocket chest, or one of the
  * player's own chests 1 to 9 (see {@link FbPlayerChests}),
  * plus the player's inventory. The client switches chests with menu button clicks (see {@link #clickMenuButton}).
  * The fuel count and the selected chest are synced to the client as data slots; electricity comes from the entity.
@@ -28,8 +28,8 @@ public class FbPanelMenu extends AbstractContainerMenu {
      * own chests 1 to {@link FbEntity#INVENTORY_COUNT} (see {@link #playerChest}).
      */
     public static final int FUEL_CHEST = 0;
-    /** The TNT chest, which Ctrl + left click throws TNT from (see {@link FbEntity#dropTnt}). */
-    public static final int TNT_CHEST = 1;
+    /** The rocket chest, which Ctrl + left click fires rockets from (see {@link FbEntity#fireRocket}). */
+    public static final int ROCKET_CHEST = 1;
     private static final int FIRST_PLAYER_CHEST = 2;
     private static final int LAST_CHEST = FIRST_PLAYER_CHEST + FbEntity.INVENTORY_COUNT - 1;
     public static final int CHEST_SLOT_COUNT = 54;
@@ -106,7 +106,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return chest >= FIRST_PLAYER_CHEST ? chest - FIRST_PLAYER_CHEST + 1 : 0;
     }
 
-    /** {@link #FUEL_CHEST}, {@link #TNT_CHEST}, or one of the player's own chests (see {@link #playerChest}). */
+    /** {@link #FUEL_CHEST}, {@link #ROCKET_CHEST}, or one of the player's own chests (see {@link #playerChest}). */
     public int getSelectedChest() {
         return selected.get();
     }
@@ -115,7 +115,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return fuelCount.get();
     }
 
-    /** Button ID = the chest ID to show: 0 the fuel chest, 1 the TNT chest, 2 to 10 the player's own chests 1 to 9. */
+    /** Button ID = the chest ID to show: 0 the fuel chest, 1 the rocket chest, 2 to 10 the player's own chests 1 to 9. */
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
         if (buttonId < FUEL_CHEST || buttonId > LAST_CHEST)
@@ -151,7 +151,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
     }
 
     /**
-     * A 54-slot container that forwards to whichever chest is selected: the base's fuel or TNT chest, or one of the
+     * A 54-slot container that forwards to whichever chest is selected: the base's fuel or rocket chest, or one of the
      * player's own chests. On the client there is nothing to forward to, so it holds the slot contents the server sends.
      */
     private static final class SwitchableContainer implements Container {
@@ -180,7 +180,7 @@ public class FbPanelMenu extends AbstractContainerMenu {
         private Container target() {
             if (base == null || player == null)
                 return clientItems;
-            if (selected == FUEL_CHEST || selected == TNT_CHEST)
+            if (selected == FUEL_CHEST || selected == ROCKET_CHEST)
                 return base.getChest(selected);
             return FbPlayerChests.of(player).getChest(playerChestNumber(selected));
         }

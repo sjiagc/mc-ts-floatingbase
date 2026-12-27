@@ -1,6 +1,6 @@
 # TS Floating Base: user manual
 
-TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a TNT chest, plus 9 chests of your own that you can open from any base. From high enough up, it can throw lit TNT.
+TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a rocket chest, plus 9 chests of your own that you can open from any base. It fires rockets shaped like a cat's paw.
 
 ## Items
 
@@ -10,6 +10,7 @@ TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-de
 | **FB Fuel** | Burned by the base to make electricity. Stacks to 64. |
 | **FB Shrink Ray** | The only tool that turns a placed base back into an item. |
 | **FB Ticket** | Loads a mob onto a floating base, or lets it off. Each load or unload uses up one ticket. Stacks to 64. |
+| **FB Rocket** | A rocket shaped like a cat's paw. Load it into a base's rocket chest and fire it (see [Firing rockets](#firing-rockets)). Stacks to 64. |
 
 All four items are in the **Floating Base** creative tab.
 
@@ -48,13 +49,21 @@ P D P      E = Emerald
 P E P      D = Diamond
 ```
 
-You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Tickets for floating base as a second branch after Floating base.
+**FB Rocket**
+
+```
+T      T = TNT
+F      F = Firework Rocket (any)
+```
+
+You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Rockets for floating base as a second branch after Fuel, and Tickets for floating base as a second branch after Floating base.
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
 | Floating base | Have a Block of Diamond, a Block of Iron and a Block of Gold in your inventory | Floating Base |
 | Fuel for floating base | Have a Floating Base item | FB Fuel |
 | Light to shrink floating base | Have FB Fuel | FB Shrink Ray |
+| Rockets for floating base | Have FB Fuel | FB Rocket |
 | Tickets for floating base | Have a Floating Base item | FB Ticket |
 
 ## Placing a base
@@ -104,13 +113,13 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Ctrl + L | Auto-land: start or stop |
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
-| Ctrl + left click | Throw one lit TNT where you're looking (see [Throwing TNT](#throwing-tnt)) |
+| Ctrl + left click | Fire one rocket where you're looking (see [Firing rockets](#firing-rockets)) |
 | Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
 | Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
 The base drives, turns, rises and sinks more slowly in water, including at the surface (two thirds of its normal speed), and in lava (half).
 
-Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel and throw TNT.
+Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel and fire rockets.
 
 **Sneak sinks or gets you off.** For the driver:
 
@@ -143,38 +152,37 @@ The control panel shows how much power is left:
 
 With no driver, the base floats up to the water's surface, or settles onto the ground.
 
-## Throwing TNT
+## Firing rockets
 
-Any player on board can **Ctrl + left click** to throw one lit TNT from the **TNT chest**. Each click throws one out of the cat's mouth, very fast (90 blocks a second), the way you're looking. Lit TNT passes through the base, so it flies out whichever way you aim. It explodes like TNT you light yourself, 4 seconds after it's thrown.
+Any player on board can **Ctrl + left click** to fire one FB Rocket from the **rocket chest**. It leaves the cat's mouth straight ahead, quite slowly (9 blocks a second), and turns to the way you were looking when you clicked, by 180° a second. Then it speeds up to 90 blocks a second within half a second while moving over to your line of sight, and flies straight along it without falling. So it hits what was under your crosshair when you clicked, unless that's so close that the rocket hasn't reached your line of sight yet.
 
-- **Aim with the mouse:** look down to bomb close by, or ahead to throw far. From 12 blocks up, TNT thrown straight ahead lands about 75 blocks away; aimed 60° down, about 13 blocks away; aimed 30° up, about 110 blocks away.
-
-- **Load it first:** open the control panel, click **TNT Chest** (under **Fuel Chest**) and put TNT in.
-- **Fly high enough:** the base only throws TNT when its bottom is at least **8 blocks** above the surface below: the ground, a block or water. That's twice TNT's explosion radius of 4. The blast can't hurt the base or anyone riding it. Lower down, a message above your hotbar says how high you are and how high you need to be.
-- **It lands before it explodes:** lit TNT falls about 81 blocks in its 4 seconds even when dropped from rest, so from up to about 80 blocks high it hits the ground first. Thrown downwards, it lands sooner. From much higher up, it explodes in mid-air.
-- **Out of TNT:** a message says the TNT chest is empty.
-- **It costs electricity:** each throw uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
-- **Half a second between throws:** a base throws at most one TNT every half second, however fast you or other passengers click. Extra clicks are ignored.
-- In Controls this key is **Throw TNT**. While you hold Ctrl, a left click only throws TNT: it doesn't also hit or break whatever you're looking at.
-- TNT you throw counts as yours, as if you had lit it. If the `tnt_explodes` game rule is off, it doesn't explode.
+- **It explodes on the first thing it hits,** a block or a mob, or in mid-air 3 seconds after it's fired. The explosion is as strong as TNT's and breaks blocks. If the rocket flies out of the area the game is simulating around players, it disappears without exploding.
+- **It curves:** the further you aim away from straight ahead, the wider the curve. It ends up flying the way you looked, but not through the exact spot under your crosshair. Point the bus at your target for the best aim. The driver can only look 105° to either side, so only passengers can fire backwards.
+- **Mind the ground:** a rocket aimed backwards and down curves underneath the base, so it can hit the ground on the way when you're flying low.
+- **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them, so you can fire from any height, even on the ground.
+- **Load it first:** open the control panel, click **Rocket Chest** (under **Fuel Chest**) and put FB Rockets in. When there are none left, a message says so.
+- **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
+- **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
+- In Controls this key is **Fire Rocket**. While you hold Ctrl, a left click only fires rockets: it doesn't also hit or break whatever you're looking at.
+- Rockets you fire count as yours. If the `tnt_explodes` game rule is off, they don't explode.
 
 ## Storage
 
 The control panel (Ctrl + P on board, or sneak and right-click from outside) shows 12 chests with 54 slots each:
 
-- **Fuel chest and TNT chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel Chest** under the fuel count, or **TNT Chest** under that. The panel opens on the fuel chest. TNT is thrown from the TNT chest; you can store other items in it, but only TNT gets thrown.
+- **Fuel chest and rocket chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel Chest** under the fuel count, or **Rocket Chest** under that. The panel opens on the fuel chest. Rockets are fired from the rocket chest; you can store other items in it, but only FB Rockets get fired.
 - **Chests 1 to 9:** these belong to you, like an ender chest. Click the numbered tabs above the chest grid to switch between them. Each player sees only their own, and you see the same items from the panel of any base. They stay with you when you die, and they aren't affected when a base is shrunk or lost.
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
-**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's fuel and TNT chests, but not anyone's chests 1 to 9:
+**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's fuel and rocket chests, but not anyone's chests 1 to 9:
 
-- **Putting items in:** FB Fuel goes into the fuel chest and TNT into the TNT chest. Nothing else is taken.
-- **Taking items out:** items come out of the TNT chest first, then the fuel chest.
+- **Putting items in:** FB Fuel goes into the fuel chest and FB Rockets into the rocket chest. Nothing else is taken.
+- **Taking items out:** items come out of the rocket chest first, then the fuel chest.
 
 ## Picking a base back up
 
-Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of its fuel and TNT chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of its fuel and rocket chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 
