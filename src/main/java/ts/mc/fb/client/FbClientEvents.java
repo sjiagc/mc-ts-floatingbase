@@ -7,6 +7,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import ts.mc.fb.FloatingBase;
@@ -62,6 +64,13 @@ public final class FbClientEvents {
             base.setSinking(sneakSinking);
         if (keys.shift() && (sneakSinking || !safe || atSurface))
             input.keyPresses = new Input(keys.forward(), keys.backward(), keys.left(), keys.right(), keys.jump(), false, keys.sprint());
+    }
+
+    /** Hides the air bubbles on a base: they would always be full, since passengers don't run out of air. */
+    @SubscribeEvent
+    static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
+        if (event.getName().equals(VanillaGuiLayers.AIR_LEVEL) && FbClientState.isPlayerRidingFb())
+            event.setCanceled(true);
     }
 
     /** Leaving a base turns immersive view off. */
