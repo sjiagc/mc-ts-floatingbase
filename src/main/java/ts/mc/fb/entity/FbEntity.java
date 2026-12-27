@@ -129,6 +129,7 @@ public class FbEntity extends Entity {
 
     private final FbFuelInventory fuelInventory;
     private final FbInventory rocketInventory;
+    private final FbFuelWarning fuelWarning = new FbFuelWarning(this);
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
     private boolean sinking;
@@ -304,8 +305,10 @@ public class FbEntity extends Entity {
             return;
         int batch = FbConfig.FUEL_BURN_BATCH.getAsInt();
         int consumed = batch - fuelInventory.deductFuel(batch);
-        if (consumed > 0)
+        if (consumed > 0) {
             setElectricity(getElectricity() + consumed * FbConfig.FUEL_ELECTRICITY.getAsInt());
+            fuelWarning.onFuelBurned();
+        }
     }
 
     /**
@@ -356,6 +359,7 @@ public class FbEntity extends Entity {
         if (level() instanceof ServerLevel) {
             updateElectricity();
             chargeElectricityForMovement();
+            fuelWarning.tick();
             if (tickCount % CHASER_CHECK_INTERVAL == 0)
                 makeChasersGiveUp();
             if (tickCount % NIGHT_VISION_REFRESH_INTERVAL == 0)
@@ -418,8 +422,10 @@ public class FbEntity extends Entity {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (!level().isClientSide() && passenger instanceof Player player)
+        if (!level().isClientSide() && passenger instanceof Player player) {
             giveNightVision(player);
+            fuelWarning.onPlayerBoarded(player);
+        }
     }
 
     /** A player leaving the base (getting off, teleporting, dying) loses the base's Night Vision, but not a potion's. */

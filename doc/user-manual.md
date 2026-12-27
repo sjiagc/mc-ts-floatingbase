@@ -159,6 +159,16 @@ The base runs on electricity:
 
 To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put FB Fuel in. The fuel chest takes nothing else.
 
+**Fuel warnings** appear above the hotbar when the fuel chest has 10 FB Fuel or fewer. Yellow shows how much fuel is left. Red means the chest is empty and electricity is at 500 or less, and shows how much electricity is left. You see one:
+
+- when you get on as the driver, after about 3 seconds;
+- when you become the driver because the driver got off;
+- each time the base burns fuel;
+- when the red warning first applies: with an empty chest, as electricity falls to 500;
+- every 10 seconds while the base is moving, turning or otherwise using electricity. It doesn't repeat while you're parked.
+
+Everyone on board sees the last three. Driving alone in the air, 500 electricity takes you about 500 blocks, or 24 seconds at full speed.
+
 The control panel shows how much power is left:
 
 - **Electricity gauge:** fills from the bottom and turns from green to yellow to red as power drops. The number under it is the exact amount; hover over the gauge to see it out of the gauge's full mark (2,000 by default).

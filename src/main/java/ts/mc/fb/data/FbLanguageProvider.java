@@ -66,6 +66,8 @@ public class FbLanguageProvider extends LanguageProvider {
         add("message.ts_floatingbase.fire_rocket.no_rocket", "No FB Rockets in the rocket chest");
         add("message.ts_floatingbase.fire_rocket.no_power", "Not enough electricity to fire a rocket: %s needed, %s left");
         add("message.ts_floatingbase.fire_rocket.too_close", "Too close to blocks to fire a rocket: %s blocks away, %s needed");
+        add("message.ts_floatingbase.fuel.low", "Low fuel: %s FB Fuel left");
+        add("message.ts_floatingbase.fuel.empty", "Out of fuel: %s electricity left");
         add("message.ts_floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");
         add("message.ts_floatingbase.auto_land.cancelled", "Auto-landing cancelled");
         add("message.ts_floatingbase.auto_land.done", "Landed");

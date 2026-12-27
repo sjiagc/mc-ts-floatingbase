@@ -36,6 +36,8 @@
   "message.ts_floatingbase.fire_rocket.no_power": "Not enough electricity to fire a rocket: %s needed, %s left",
   "message.ts_floatingbase.fire_rocket.no_rocket": "No FB Rockets in the rocket chest",
   "message.ts_floatingbase.fire_rocket.too_close": "Too close to blocks to fire a rocket: %s blocks away, %s needed",
+  "message.ts_floatingbase.fuel.empty": "Out of fuel: %s electricity left",
+  "message.ts_floatingbase.fuel.low": "Low fuel: %s FB Fuel left",
   "message.ts_floatingbase.ticket.boarded": "%s boarded the floating base",
   "message.ts_floatingbase.ticket.cannot_board": "%s can't ride a floating base",
   "message.ts_floatingbase.ticket.got_off": "%s got off the floating base",

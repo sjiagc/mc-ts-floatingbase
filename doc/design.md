@@ -66,6 +66,7 @@ Everything is under `src/main/java/ts/mc/fb`.
 | `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
 | `entity/FbRocketEntity` | The FB Rocket in flight |
 | `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
+| `entity/FbFuelWarning` | Low-fuel warnings for the driver and passengers |
 | `entity/FbPlayerChests` | A player's own chests 1 to 9, saved on the player |
 | `entity/FbItemHandler` | The rocket and fuel chests as one item handler for hoppers and pipes |
 | `setup/FbAttachments` | The `player_chests` data attachment |
@@ -105,6 +106,14 @@ Electricity is synced entity data (`DATA_ELECTRICITY`), so clients can show it w
 
 - **Recharging:** each server tick, if electricity is below `rechargeBelow`, the base burns up to `fuelBurnBatch` FB Fuel from the fuel chest, adding `fuelElectricity` per item.
 - **Spending:** each server tick, the base is charged for how far it moved and turned since the previous tick: (blocks moved + degrees turned ÷ 5) × number of passengers ÷ `speedMultiplier()`. So the same distance costs 1.5 times as much in water and twice as much in lava, while a second of driving costs the same everywhere. Measuring position changes on the server works whether the client or the server moved the base.
+- **Fuel warnings:** when the fuel chest holds `LOW_FUEL` (10) FB Fuel or fewer, `FbFuelWarning` shows a message above the hotbar: yellow with the fuel left, or red with the electricity left when there's no fuel and electricity is at `LOW_ELECTRICITY` (500) or less. There are five triggers:
+  - a player boards as the driver. This waits 3 seconds, because vanilla's dismount hint is in the same place until then;
+  - a passenger becomes the driver because the driver left;
+  - the base burns fuel;
+  - the red condition becomes true;
+  - the base is using electricity and the last warning was `REPEAT_TICKS` (10 seconds) ago or more. A parked base uses none, so it doesn't repeat.
+
+  The last three go to everyone on board, the first two only to the driver.
 - **Teleports are free:** `teleportSetPosition` and `teleportTo` reset the starting point, so the next tick measures from the new position. A dimension change creates a fresh entity, which starts without a starting point.
 
 ### Passengers and seats
