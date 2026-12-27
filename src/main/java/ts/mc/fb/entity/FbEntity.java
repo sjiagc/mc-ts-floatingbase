@@ -128,6 +128,9 @@ public class FbEntity extends Entity {
     private static final int TNT_THROW_COOLDOWN = 10;
     // Electricity each throw costs, however many are on board.
     private static final float TNT_THROW_ELECTRICITY = 20.0F;
+    // Moving and turning cost this many times as much electricity in water (at the surface too) and in lava.
+    private static final float WATER_ELECTRICITY_MULTIPLIER = 1.5F;
+    private static final float LAVA_ELECTRICITY_MULTIPLIER = 2.0F;
     private static final double CHASER_CHECK_RADIUS = 48.0;
     // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
     // 5-block-long deck takes a horse's full length at the front and at the back).
@@ -298,8 +301,9 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * Movement and turning cost electricity, multiplied by the number of passengers. Teleports are free: they
-     * reset the starting point (see {@link #teleportSetPosition} and {@link #teleportTo(double, double, double)}).
+     * Movement and turning cost electricity, multiplied by the number of passengers, and cost more in water or lava (see
+     * {@link #movementCostMultiplier}). Teleports are free: they reset the starting point (see
+     * {@link #teleportSetPosition} and {@link #teleportTo(double, double, double)}).
      */
     private void chargeElectricityForMovement() {
         Vec3 position = position();
@@ -307,12 +311,19 @@ public class FbEntity extends Entity {
         if (lastChargedPosition != null) {
             double moved = position.distanceTo(lastChargedPosition) + Mth.degreesDifferenceAbs(lastChargedYRot, yRot) / 5.0;
             if (!isSmallAbsValue(moved)) {
-                float deduct = (float) (getPassengers().size() * moved);
+                float deduct = (float) (getPassengers().size() * moved * movementCostMultiplier());
                 setElectricity(Math.max(0.0F, getElectricity() - deduct));
             }
         }
         lastChargedPosition = position;
         lastChargedYRot = yRot;
+    }
+
+    /** How many times the normal electricity movement costs here. Touching both water and lava counts as lava. */
+    private float movementCostMultiplier() {
+        if (isInLava())
+            return LAVA_ELECTRICITY_MULTIPLIER;
+        return isInWater() ? WATER_ELECTRICITY_MULTIPLIER : 1.0F;
     }
 
     // ---- Ticking and movement ----------------------------------------------------------------------------------
