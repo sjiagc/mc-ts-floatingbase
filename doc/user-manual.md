@@ -1,6 +1,6 @@
-# Floating Base: user manual
+# TS Floating Base: user manual
 
-Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a TNT chest, plus 9 chests of your own that you can open from any base. From high enough up, it can throw lit TNT.
+TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a TNT chest, plus 9 chests of your own that you can open from any base. From high enough up, it can throw lit TNT.
 
 ## Items
 
@@ -48,7 +48,7 @@ P D P      E = Emerald
 P E P      D = Diamond
 ```
 
-You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Tickets for floating base as a second branch after Floating base.
+You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Tickets for floating base as a second branch after Floating base.
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
@@ -182,7 +182,7 @@ Hitting a base with anything else, or while you're on board, does nothing. This 
 
 ## Settings
 
-The settings are in `config/ts_floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **Floating Base** and click **Config**.
+The settings are in `config/ts_floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **TS Floating Base** and click **Config**.
 
 | Setting | Default | What it does |
 |---|---|---|

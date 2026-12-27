@@ -1,10 +1,10 @@
-# Floating Base: design
+# TS Floating Base: design
 
-This document describes how the Floating Base mod is built: what each part does, why it works that way, and what to keep in sync when changing it. For how to play, see the [user manual](user-manual.md).
+This document describes how the TS Floating Base mod is built: what each part does, why it works that way, and what to keep in sync when changing it. For how to play, see the [user manual](user-manual.md).
 
 ## Overview
 
-Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
+TS Floating Base adds one vehicle, a double-decker cat bus, and four items around it:
 
 - **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a TNT chest. Each player has 9 more chests of their own, opened from any base. Players on board can throw lit TNT from high up.
 - **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and the contents of its fuel and TNT chests.

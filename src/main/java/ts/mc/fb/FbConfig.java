@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Gameplay settings, saved in config/ts_floatingbase-synced.toml. A copy in a world's syncedconfig folder overrides it
- * for that world. The server sends its values to players when they join. Also editable from Mods > Floating Base > Config.
+ * for that world. The server sends its values to players when they join. Also editable from Mods > TS Floating Base > Config.
  */
 public final class FbConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
