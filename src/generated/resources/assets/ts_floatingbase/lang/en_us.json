@@ -51,6 +51,8 @@
   "ui.ts_floatingbase.panel.electricity": "Electricity",
   "ui.ts_floatingbase.panel.electricity_tooltip": "Electricity: %s / %s",
   "ui.ts_floatingbase.panel.fuel": "Fuel",
+  "ui.ts_floatingbase.panel.fuel_button": "Fuel",
   "ui.ts_floatingbase.panel.fuel_chest": "Fuel Chest",
+  "ui.ts_floatingbase.panel.rocket_button": "Rocket",
   "ui.ts_floatingbase.panel.rocket_chest": "Rocket Chest"
 }

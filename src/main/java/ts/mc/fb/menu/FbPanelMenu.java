@@ -11,9 +11,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import ts.mc.fb.entity.FbEntity;
 import ts.mc.fb.entity.FbPlayerChests;
+import ts.mc.fb.setup.FbItems;
 import ts.mc.fb.setup.FbMenus;
 
 /**
@@ -63,7 +65,12 @@ public class FbPanelMenu extends AbstractContainerMenu {
         this.grid = grid;
         for (int row = 0; row < 6; ++row) {
             for (int col = 0; col < 9; ++col) {
-                addSlot(new Slot(grid, col + row * 9, GRID_LEFT + col * 18, GRID_TOP + row * 18));
+                addSlot(new Slot(grid, col + row * 9, GRID_LEFT + col * 18, GRID_TOP + row * 18) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return selectedChestAccepts(stack);
+                    }
+                });
             }
         }
         addStandardInventorySlots(playerInventory, GRID_LEFT, INVENTORY_TOP);
@@ -106,6 +113,20 @@ public class FbPanelMenu extends AbstractContainerMenu {
         return chest >= FIRST_PLAYER_CHEST ? chest - FIRST_PLAYER_CHEST + 1 : 0;
     }
 
+    /** The only item a chest takes: FB Fuel for the fuel chest, FB Rockets for the rocket chest, null (any) for the others. */
+    public static @Nullable Item onlyItem(int chest) {
+        return switch (chest) {
+            case FUEL_CHEST -> FbItems.FUEL.get();
+            case ROCKET_CHEST -> FbItems.ROCKET.get();
+            default -> null;
+        };
+    }
+
+    private boolean selectedChestAccepts(ItemStack stack) {
+        Item only = onlyItem(grid.selected());
+        return only == null || stack.is(only);
+    }
+
     /** {@link #FUEL_CHEST}, {@link #ROCKET_CHEST}, or one of the player's own chests (see {@link #playerChest}). */
     public int getSelectedChest() {
         return selected.get();
@@ -139,7 +160,9 @@ public class FbPanelMenu extends AbstractContainerMenu {
             if (slotIndex < CHEST_SLOT_COUNT) {
                 if (!moveItemStackTo(stack, CHEST_SLOT_COUNT, slots.size(), true))
                     return ItemStack.EMPTY;
-            } else if (!moveItemStackTo(stack, 0, CHEST_SLOT_COUNT, false)) {
+                // Checked here too: moveItemStackTo tops up existing stacks without asking the slot, and the chest may still
+                // hold other items from before it was restricted.
+            } else if (!selectedChestAccepts(stack) || !moveItemStackTo(stack, 0, CHEST_SLOT_COUNT, false)) {
                 return ItemStack.EMPTY;
             }
             if (stack.isEmpty())

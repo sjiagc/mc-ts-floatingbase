@@ -143,7 +143,7 @@ The base runs on electricity:
 - Moving and turning use electricity. The more passengers on board, the more it uses. The same distance or turn uses 1.5 times as much in water, including at the surface, and twice as much in lava. Being teleported, for example with `/tp`, is free.
 - With no electricity left, you can't drive or turn. In water you can still rise but not sink; on land you can still sink but not rise.
 
-To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put FB Fuel in. You can store any item in the fuel chest, but only FB Fuel gets burned.
+To fuel a base, open its control panel: press **Ctrl + P** while on board, or **sneak and right-click** the base from outside. The panel opens on the fuel chest; put FB Fuel in. The fuel chest takes nothing else.
 
 The control panel shows how much power is left:
 
@@ -160,7 +160,7 @@ Any player on board can **Ctrl + left click** to fire one FB Rocket from the **r
 - **It curves:** the further you aim away from straight ahead, the wider the curve. It ends up flying the way you looked, but not through the exact spot under your crosshair. Point the bus at your target for the best aim. The driver can only look 105° to either side, so only passengers can fire backwards.
 - **Mind the ground:** a rocket aimed backwards and down curves underneath the base, so it can hit the ground on the way when you're flying low.
 - **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them, so you can fire from any height, even on the ground.
-- **Load it first:** open the control panel, click **Rocket Chest** (under **Fuel Chest**) and put FB Rockets in. When there are none left, a message says so.
+- **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
 - In Controls this key is **Fire Rocket**. While you hold Ctrl, a left click only fires rockets: it doesn't also hit or break whatever you're looking at.
@@ -170,7 +170,7 @@ Any player on board can **Ctrl + left click** to fire one FB Rocket from the **r
 
 The control panel (Ctrl + P on board, or sneak and right-click from outside) shows 12 chests with 54 slots each:
 
-- **Fuel chest and rocket chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel Chest** under the fuel count, or **Rocket Chest** under that. The panel opens on the fuel chest. Rockets are fired from the rocket chest; you can store other items in it, but only FB Rockets get fired.
+- **Fuel chest and rocket chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel** under the fuel count, or **Rocket** under that. The panel opens on the fuel chest. The fuel chest only takes FB Fuel and the rocket chest only takes FB Rockets. Anything else already in them from an older version stays there until you take it out.
 - **Chests 1 to 9:** these belong to you, like an ender chest. Click the numbered tabs above the chest grid to switch between them. Each player sees only their own, and you see the same items from the panel of any base. They stay with you when you die, and they aren't affected when a base is shrunk or lost.
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.

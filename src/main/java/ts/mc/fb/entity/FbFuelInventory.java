@@ -5,7 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The chest a floating base burns fuel from. Any item can be stored, but only Floating Base Fuel is consumed.
+ * The chest a floating base burns fuel from. The control panel and hoppers only put FB Fuel in,
+ * but chests saved before that rule can still hold other items, which are never burned.
  */
 public class FbFuelInventory extends FbInventory {
 

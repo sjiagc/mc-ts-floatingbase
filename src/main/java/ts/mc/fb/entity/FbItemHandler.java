@@ -7,7 +7,6 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import ts.mc.fb.menu.FbPanelMenu;
-import ts.mc.fb.setup.FbItems;
 
 /**
  * The base's own chests, the rocket chest then the fuel chest, as one item handler for hoppers, droppers and pipe mods
@@ -24,7 +23,7 @@ public class FbItemHandler extends CombinedResourceHandler<ItemResource> {
 
     /** Whether a slot may take this item: rocket slots only FB Rockets, fuel slots only FB Fuel. */
     private static boolean accepts(int index, ItemResource resource) {
-        return index >= FUEL_START ? resource.is(FbItems.FUEL.get()) : resource.is(FbItems.ROCKET.get());
+        return resource.is(FbPanelMenu.onlyItem(index >= FUEL_START ? FbPanelMenu.FUEL_CHEST : FbPanelMenu.ROCKET_CHEST));
     }
 
     @Override

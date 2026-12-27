@@ -21,7 +21,7 @@ import ts.mc.fb.menu.FbPanelMenu;
 import ts.mc.fb.setup.FbItems;
 
 /**
- * The control panel: a status column (electricity gauge, fuel count, Fuel Chest and Rocket Chest buttons) next to a chest grid with
+ * The control panel: a status column (electricity gauge, fuel count, Fuel and Rocket buttons) next to a chest grid with
  * tabs for the player's own chests 1 to 9. Layout is in GUI pixels from the panel's top-left corner.
  */
 public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
@@ -64,11 +64,11 @@ public class FbPanelScreen extends AbstractContainerScreen<FbPanelMenu> {
     @Override
     protected void init() {
         super.init();
-        fuelChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.fuel_chest"),
+        fuelChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.fuel_button"),
                         button -> selectChest(FbPanelMenu.FUEL_CHEST))
                 .bounds(leftPos + 4, topPos + 178, COLUMN_WIDTH - 8, 20)
                 .build());
-        rocketChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.rocket_chest"),
+        rocketChestButton = addRenderableWidget(Button.builder(Component.translatable("ui.ts_floatingbase.panel.rocket_button"),
                         button -> selectChest(FbPanelMenu.ROCKET_CHEST))
                 .bounds(leftPos + 4, topPos + 200, COLUMN_WIDTH - 8, 20)
                 .build());

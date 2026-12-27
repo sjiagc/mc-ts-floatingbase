@@ -46,6 +46,8 @@ public class FbLanguageProvider extends LanguageProvider {
         add("ui.ts_floatingbase.panel", "Floating Base Panel");
         add("ui.ts_floatingbase.panel.fuel_chest", "Fuel Chest");
         add("ui.ts_floatingbase.panel.rocket_chest", "Rocket Chest");
+        add("ui.ts_floatingbase.panel.fuel_button", "Fuel");
+        add("ui.ts_floatingbase.panel.rocket_button", "Rocket");
         add("ui.ts_floatingbase.panel.chest", "Chest %s");
         add("ui.ts_floatingbase.panel.electricity", "Electricity");
         add("ui.ts_floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");
