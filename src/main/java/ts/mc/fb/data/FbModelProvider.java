@@ -32,5 +32,6 @@ public class FbModelProvider extends ModelProvider {
         itemModels.generateFlatItem(FbItems.SHRINK_RAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(FbItems.TICKET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(FbItems.ROCKET.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(FbItems.SIGHT.get(), ModelTemplates.FLAT_ITEM);
     }
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fuel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ts:fb_fuel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "ts:fb_sight"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fuel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ts:fb_sight"
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 {
-  "parent": "ts:fb_fuel",
+  "parent": "ts:fb_sight",
   "criteria": {
     "floatingbase": {
       "conditions": {
         "items": [
           {
-            "items": "ts:fb_fuel"
+            "items": "ts:fb_sight"
           }
         ]
       },

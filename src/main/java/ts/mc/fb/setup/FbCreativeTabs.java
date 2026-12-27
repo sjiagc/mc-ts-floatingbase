@@ -22,6 +22,7 @@ public final class FbCreativeTabs {
                 output.accept(FbItems.SHRINK_RAY.get());
                 output.accept(FbItems.TICKET.get());
                 output.accept(FbItems.ROCKET.get());
+                output.accept(FbItems.SIGHT.get());
             })
             .build());
 

@@ -4,14 +4,15 @@ This document describes how the TS Floating Base mod is built: what each part do
 
 ## Overview
 
-TS Floating Base adds one vehicle, a double-decker cat bus, and five items around it:
+TS Floating Base adds one vehicle, a double-decker cat bus, and six items around it:
 
-- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a rocket chest. Each player has 9 more chests of their own, opened from any base. Players on board can fire FB Rockets.
+- **The base** (`ts:fb` entity) floats on water, dives under it, and flies on electricity made by burning fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a rocket chest. Each player has 9 more chests of their own, opened from any base. Players on board can fire FB Rockets while holding an FB Sight.
 - **Floating Base** (`ts:fb` item) places a base. A base broken with the shrink ray turns back into this item, keeping its electricity and the contents of its fuel and rocket chests.
 - **FB Fuel** (`ts:fb_fuel`) is burned for electricity.
 - **FB Shrink Ray** (`ts:fb_shrink_ray`) is the only way to break a base.
 - **FB Ticket** (`ts:fb_ticket`) loads a mob onto a base or lets it off, one ticket per use.
 - **FB Rocket** (`ts:fb_rocket`, both an item and an entity) is a rocket shaped like a cat's paw, fired from the base (see [Firing rockets](#firing-rockets) and [FB Rocket](#fb-rocket)).
+- **FB Sight** (`ts:fb_sight`), held in the main hand on a base, lets a player aim, zoom and fire rockets.
 
 The mod is a port of an older Forge 1.16.3 mod to NeoForge for Minecraft 26.3, with the model redesigned as a cat bus.
 
@@ -44,12 +45,12 @@ The mod ID is `ts_floatingbase`. The items, the entity, the recipes and the adva
 
 | Namespace | IDs |
 |---|---|
-| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`, `fb_rocket`; entities `fb`, `fb_rocket`; a recipe and an advancement named after each item; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
+| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`, `fb_rocket`, `fb_sight`; entities `fb`, `fb_rocket`; a recipe and an advancement named after each item; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
 | `ts_floatingbase` | Menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `fire_rocket`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
 
-- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket` and `ts:fb_rocket`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`), and so are the story advancements (`ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, `ts:fb_rocket`, named after their items like the recipes, with translation keys `advancements.ts.<name>.*`). They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
+- **Recipes are in `ts`,** named after the item they make: `ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, `ts:fb_rocket` and `ts:fb_sight`, with recipe-book groups of the same names. `FbRecipeProvider.id` sets each ID explicitly, and `FbAdvancements` uses the same method for the recipes it unlocks, so the two can't drift apart. Their recipe-book unlock advancements are generated in `ts` too (`ts:recipes/<category>/<name>`), and so are the story advancements (`ts:fb`, `ts:fb_fuel`, `ts:fb_shrink_ray`, `ts:fb_ticket`, `ts:fb_rocket`, `ts:fb_sight`, named after their items like the recipes, with translation keys `advancements.ts.<name>.*`). They're saved as ts-common's `ts:crafting_shaped` so they show in the recipe book's TS tab (see [TS tabs](#ts-tabs-ts-common)).
 
 ## Code layout
 
@@ -154,13 +155,13 @@ The base can only be damaged by a player who is not on board and holds an FB Shr
 
 ### Firing rockets
 
-Ctrl + left click from any player on board sends the `fire_rocket` payload, and the server calls `FbEntity.fireRocket`. It takes one FB Rocket from the rocket chest and launches it (see [FB Rocket](#fb-rocket)): straight ahead out of the mouth, with the player's line of sight at that moment (eye position and look vector) as its firing line.
+Ctrl + left click from any player on board with an FB Sight in the main hand (`FbEntity.canFireRockets`) sends the `fire_rocket` payload, and the server calls `FbEntity.fireRocket`. It takes one FB Rocket from the rocket chest and launches it (see [FB Rocket](#fb-rocket)): straight ahead out of the mouth, with the player's line of sight at that moment (eye position and look vector) as its firing line.
 
 - **Launch point:** the rocket's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
 - **No minimum height:** the blast can't hurt passengers (see [Passenger safety](#passenger-safety)), and `FbEntity.ignoreExplosion` returns true, so explosions neither push nor damage a base.
 - **Electricity:** a rocket costs `ROCKET_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
 - **Cooldown:** `ROCKET_COOLDOWN`, 10 ticks per base, counted from the last rocket in game time (`lastRocketFired`, not saved). Clicks during it are ignored without a message. `lastRocketFired` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastRocketFired` and block every rocket.
-- **Order of checks:** cooldown, rocket, electricity. A refused click doesn't start the cooldown. No rocket, or not enough electricity, gives the player an action-bar message.
+- **Order of checks:** sight, cooldown, rocket, electricity. A request without the sight is ignored without a message, since the client only sends one when it's held. A refused click doesn't start the cooldown. No rocket, or not enough electricity, gives the player an action-bar message.
 
 ### Saving, and carrying a base as an item
 
@@ -189,7 +190,8 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 ## Items
 
 - **Floating Base** (`FbItem`) stacks to 1, because each item can carry a base's contents. Right-clicking a block or water surface places a base facing the player's direction, if it fits. Placement mirrors vanilla's `BoatItem`.
-- **FB Fuel** and **FB Shrink Ray** are plain items. Their behaviour lives in the fuel chest and in `FbEntity.hurtServer`.
+- **FB Fuel** and **FB Shrink Ray** are plain items; fuel stacks to 64 and the shrink ray to 1. Their behaviour lives in the fuel chest and in `FbEntity.hurtServer`.
+- **FB Sight** is a plain item that stacks to 1. `FbEntity.canFireRockets` checks for it, on both sides: the server before firing, and the client for aiming, zooming and the key bindings.
 - **FB Ticket** (`FbTicketItem`) stacks to 64 and is handled in `PlayerInteractEvent.EntityInteract`. That event fires before the target's own interaction, so the ticket works on villagers without opening their trade screen.
   - **On a mob that isn't aboard:** it boards the nearest base within 16 blocks that `canBoard` it. One ticket is used.
   - **On a mob that's aboard:** it gets off. One ticket is used.
@@ -213,8 +215,8 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 ## Client
 
 - **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
-- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P), Fire Rocket (Ctrl + left click) and Zoom In While Aiming (Ctrl + right button) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `fire_rocket` payload. The two mouse bindings use their own key context, `ON_BASE`, active only while riding a base: Ctrl is also vanilla's Sprint key, and NeoForge gives a Ctrl + click only to the Ctrl binding, so with `IN_GAME` a player sprinting on foot couldn't attack or use items.
-- **Aiming:** `FbAiming` works while a player on a base holds Ctrl in first person.
+- **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P), Fire Rocket (Ctrl + left click) and Zoom In While Aiming (Ctrl + right button) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `fire_rocket` payload. The two mouse bindings use their own key context, `WITH_SIGHT`, active only while riding a base with an FB Sight in the main hand: Ctrl is also vanilla's Sprint key, and NeoForge gives a Ctrl + click only to the Ctrl binding, so with `IN_GAME` a player sprinting on foot couldn't attack or use items.
+- **Aiming:** `FbAiming` works while a player on a base, with an FB Sight in the main hand, holds Ctrl in first person.
   - **Crosshair:** it wraps vanilla's crosshair layer and draws `ts:hud/aim_crosshair` instead, with the same inverting pipeline. It checks for F1 (hidden HUD) itself, because vanilla's check is inside the wrapped layer.
   - **Zoom:** 4 times (`ZOOM`), through `ComputeFovModifierEvent`, so vanilla smooths it and the held item isn't zoomed. The modifier is worked out from the tangent of half the field of view, so it's 4 times on screen at any FOV setting.
   - **Mouse:** `CalculatePlayerTurnEvent` slows turning by the same factor.
@@ -279,6 +281,7 @@ Textures and the base model are produced by Python scripts in `tools/catbus`. Th
   - **Seats and carpets:** drawn where the passenger offsets put the passengers.
 - **`gen_fb_icon.py`** draws the 16 × 16 Floating Base icon: the bus's face as seen from the front of the model, in the model's colours. The pixels are a character map in `ICON`, one letter per colour.
 - **`gen_ticket_icon.py`** draws the 16 × 16 FB Ticket icon.
+- **`gen_sight_icon.py`** draws the 16 × 16 FB Sight icon, a character map in `ICON`.
 - **`gen_rocket.py`** makes everything for the FB Rocket: the texture (64 × 64), `client/render/FbRocketModel.java` (don't edit it by hand) the 16 × 16 item icon, and the 21 × 21 aiming crosshair. The model is boxes in `PARTS`, like the bus; the icon is a character map in `ICON`.
 - **`gen_mod_icon.py`** builds the mod-list icon, `src/main/resources/ts_floatingbase.png` (`iconFile` in `neoforge.mods.toml`, with `iconBlur=false`). It puts the Floating Base item icon, scaled up 3 times, on a 48 × 48 canvas, adds ts-common's TS icon at its own size as a badge in the top-right corner, and scales the result up 5 times to 240 × 240. It reads the TS icon from ts-common's sources next to this project (`../mc-ts-common`), so run it again after either icon changes.
 

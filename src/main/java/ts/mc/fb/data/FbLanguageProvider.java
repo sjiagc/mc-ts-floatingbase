@@ -21,6 +21,7 @@ public class FbLanguageProvider extends LanguageProvider {
         addItem(FbItems.SHRINK_RAY, "FB Shrink Ray");
         addItem(FbItems.TICKET, "FB Ticket");
         addItem(FbItems.ROCKET, "FB Rocket");
+        addItem(FbItems.SIGHT, "FB Sight");
         add("message.ts_floatingbase.ticket.boarded", "%s boarded the floating base");
         add("message.ts_floatingbase.ticket.got_off", "%s got off the floating base");
         add("message.ts_floatingbase.ticket.no_base", "No floating base with a free seat for %s within 16 blocks");
@@ -42,6 +43,8 @@ public class FbLanguageProvider extends LanguageProvider {
         add("advancements.ts.fb_ticket.descr", "Make tickets to take mobs on board floating base");
         add("advancements.ts.fb_rocket.title", "Rockets for floating base");
         add("advancements.ts.fb_rocket.descr", "Make rockets shaped like a cat's paw");
+        add("advancements.ts.fb_sight.title", "Sight for floating base");
+        add("advancements.ts.fb_sight.descr", "Aim and fire rockets from floating base");
 
         add("ui.ts_floatingbase.panel", "Floating Base Panel");
         add("ui.ts_floatingbase.panel.fuel_chest", "Fuel Chest");

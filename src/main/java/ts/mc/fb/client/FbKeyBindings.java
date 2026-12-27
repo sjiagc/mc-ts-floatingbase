@@ -32,13 +32,13 @@ public final class FbKeyBindings {
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(FloatingBase.MODID, "fb"));
 
     /**
-     * Only active on a base. Ctrl is also vanilla's Sprint key, so a Ctrl + click binding that's active everywhere would
-     * take the clicks of players sprinting on foot.
+     * Only active on a base with an FB Sight in the main hand. Ctrl is also vanilla's Sprint key, so a Ctrl + click binding
+     * that's active everywhere would take the clicks of players sprinting on foot.
      */
-    private static final IKeyConflictContext ON_BASE = new IKeyConflictContext() {
+    private static final IKeyConflictContext WITH_SIGHT = new IKeyConflictContext() {
         @Override
         public boolean isActive() {
-            return KeyConflictContext.IN_GAME.isActive() && FbClientState.isPlayerRidingFb();
+            return KeyConflictContext.IN_GAME.isActive() && FbClientState.canFireRockets();
         }
 
         @Override
@@ -80,11 +80,11 @@ public final class FbKeyBindings {
      * attack, so it doesn't also hit or break what you're looking at. Clicks are counted rather than polled, so a
      * click shorter than a tick still counts.
      */
-    private static final KeyMapping FIRE_ROCKET = new KeyMapping("key.ts_floatingbase.fire_rocket", ON_BASE,
+    private static final KeyMapping FIRE_ROCKET = new KeyMapping("key.ts_floatingbase.fire_rocket", WITH_SIGHT,
             KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_LEFT, CATEGORY);
 
     /** Held to zoom in while aiming. Like the left click, vanilla doesn't get the right click while Ctrl is held. */
-    private static final KeyMapping ZOOM = new KeyMapping("key.ts_floatingbase.zoom", ON_BASE,
+    private static final KeyMapping ZOOM = new KeyMapping("key.ts_floatingbase.zoom", WITH_SIGHT,
             KeyModifier.CONTROL, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_RIGHT, CATEGORY);
 
     // The driven base's auto-landing state last tick, to report when it finishes by itself.
@@ -111,11 +111,12 @@ public final class FbKeyBindings {
         if (mc.player == null || mc.level == null || mc.gui.screen() != null)
             return;
         KEY_ACTIONS.forEach(KeyAction::update);
-        // Off the base the binding is inactive and misses the button's release, so it would still be down on the next base.
-        if (!FbClientState.isPlayerRidingFb())
+        // Off the base or without the sight, the binding is inactive and misses the button's release, so it would still be
+        // down the next time it's active.
+        if (!FbClientState.canFireRockets())
             ZOOM.setDown(false);
         while (FIRE_ROCKET.consumeClick()) {
-            if (FbClientState.isPlayerRidingFb())
+            if (FbClientState.canFireRockets())
                 ClientPacketDistributor.sendToServer(new FbNetwork.FireRocket());
         }
         FbEntity base = FbClientState.getRiddenBase();

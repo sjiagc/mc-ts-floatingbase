@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fuel": {
+    "has_sight": {
       "conditions": {
         "items": [
           {
-            "items": "ts:fb_fuel"
+            "items": "ts:fb_sight"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fuel"
+      "has_sight"
     ]
   ],
   "rewards": {

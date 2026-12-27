@@ -3,7 +3,7 @@
   "category": "equipment",
   "group": "ts:fb_shrink_ray",
   "key": {
-    "L": "minecraft:lantern",
+    "L": "minecraft:copper_lantern",
     "R": "minecraft:redstone",
     "f": "ts:fb_fuel",
     "l": "minecraft:lapis_lazuli"

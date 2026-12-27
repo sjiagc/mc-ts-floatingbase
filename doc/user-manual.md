@@ -8,11 +8,12 @@ TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-de
 |---|---|
 | **Floating Base** | Places a floating base. Doesn't stack. |
 | **FB Fuel** | Burned by the base to make electricity. Stacks to 64. |
-| **FB Shrink Ray** | The only tool that turns a placed base back into an item. |
+| **FB Shrink Ray** | The only tool that turns a placed base back into an item. Doesn't stack. |
 | **FB Ticket** | Loads a mob onto a floating base, or lets it off. Each load or unload uses up one ticket. Stacks to 64. |
 | **FB Rocket** | A rocket shaped like a cat's paw. Load it into a base's rocket chest and fire it (see [Firing rockets](#firing-rockets)). Stacks to 64. |
+| **FB Sight** | Hold it in your main hand on a base to aim, zoom and fire rockets. Doesn't stack. |
 
-All four items are in the **Floating Base** creative tab.
+All of these items are in the **Floating Base** creative tab.
 
 ## Crafting
 
@@ -35,7 +36,7 @@ C C C      C = Coal
 **FB Shrink Ray**
 
 ```
-  N        N = Lantern
+  N        N = Copper Lantern
 L R L      L = Lapis Lazuli
   F        R = Redstone Dust
            F = FB Fuel
@@ -56,14 +57,25 @@ T      T = TNT
 F      F = Firework Rocket (any)
 ```
 
-You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Rockets for floating base as a second branch after Fuel, and Tickets for floating base as a second branch after Floating base.
+**FB Sight**
+
+```
+C   C      C = Block of Copper
+G D G      G = Block of Gold
+I R I      D = Block of Diamond
+           I = Block of Iron
+           R = Block of Redstone
+```
+
+You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Sight for floating base → Rockets for floating base as a second branch after Fuel, and Tickets for floating base as a second branch after Floating base.
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
 | Floating base | Have a Block of Diamond, a Block of Iron and a Block of Gold in your inventory | Floating Base |
 | Fuel for floating base | Have a Floating Base item | FB Fuel |
 | Light to shrink floating base | Have FB Fuel | FB Shrink Ray |
-| Rockets for floating base | Have FB Fuel | FB Rocket |
+| Sight for floating base | Have FB Fuel | FB Sight |
+| Rockets for floating base | Have an FB Sight | FB Rocket |
 | Tickets for floating base | Have a Floating Base item | FB Ticket |
 
 ## Placing a base
@@ -113,15 +125,15 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Ctrl + L | Auto-land: start or stop |
 | Ctrl + P | Open the control panel |
 | Ctrl + I | Toggle immersive view |
-| Ctrl + left click | Fire one rocket where you're looking (see [Firing rockets](#firing-rockets)) |
-| Ctrl, held | Aim: shows the aiming crosshair (first person only) |
+| Ctrl + left click | With an FB Sight in your main hand: fire one rocket where you're looking (see [Firing rockets](#firing-rockets)) |
+| Ctrl, held | With an FB Sight in your main hand: aim, which shows the aiming crosshair (first person only) |
 | Ctrl + right mouse button, held | Zoom in 4 times while aiming |
 | Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
 | Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
 
 The base drives, turns, rises and sinks more slowly in water, including at the surface (two thirds of its normal speed), and in lava (half).
 
-Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel and fire rockets.
+Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel, and fire rockets if they hold an FB Sight.
 
 **Sneak sinks or gets you off.** For the driver:
 
@@ -156,7 +168,7 @@ With no driver, the base floats up to the water's surface, or settles onto the g
 
 ## Firing rockets
 
-Any player on board can **Ctrl + left click** to fire one FB Rocket from the **rocket chest**. It leaves the cat's mouth straight ahead, quite slowly (9 blocks a second), and turns to the way you were looking when you clicked, by 180° a second. Then it speeds up to 90 blocks a second within half a second while moving over to your line of sight, and flies straight along it without falling. So it hits what was under your crosshair when you clicked, unless that's so close that the rocket hasn't reached your line of sight yet.
+Any player on board with an **FB Sight** in their main hand can **Ctrl + left click** to fire one FB Rocket from the **rocket chest**. It leaves the cat's mouth straight ahead, quite slowly (9 blocks a second), and turns to the way you were looking when you clicked, by 180° a second. Then it speeds up to 90 blocks a second within half a second while moving over to your line of sight, and flies straight along it without falling. So it hits what was under your crosshair when you clicked, unless that's so close that the rocket hasn't reached your line of sight yet.
 
 - **It explodes on the first thing it hits,** a block or a mob, or in mid-air 3 seconds after it's fired. The explosion is as strong as TNT's and breaks blocks. If the rocket flies out of the area the game is simulating around players, it disappears without exploding.
 - **Aiming:** hold **Ctrl** and the crosshair changes to a ring with a dot in the middle. Hold the **right mouse button** as well to zoom in 4 times; the view then also turns 4 times more slowly, for finer aim. Both work only in first person.
@@ -166,7 +178,7 @@ Any player on board can **Ctrl + left click** to fire one FB Rocket from the **r
 - **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
-- In Controls these keys are **Fire Rocket** and **Zoom In While Aiming**. On a base with Ctrl held, a left click only fires rockets and a right click only zooms: they don't also hit, break or use anything. Off the base, Ctrl + click works as usual.
+- In Controls these keys are **Fire Rocket** and **Zoom In While Aiming**. On a base with the sight in your main hand and Ctrl held, a left click only fires rockets and a right click only zooms: they don't also hit, break or use anything. Without the sight or off the base, you can't aim, zoom or fire, and Ctrl + click works as usual.
 - Rockets you fire count as yours. If the `tnt_explodes` game rule is off, they don't explode.
 
 ## Storage

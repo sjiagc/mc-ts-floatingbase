@@ -30,4 +30,10 @@ public final class FbClientState {
     public static boolean isPlayerRidingFb() {
         return getRiddenBase() != null;
     }
+
+    /** Whether the local player may aim, zoom and fire (see {@link FbEntity#canFireRockets}). */
+    public static boolean canFireRockets() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && FbEntity.canFireRockets(player);
+    }
 }

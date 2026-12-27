@@ -191,13 +191,21 @@ public class FbEntity extends Entity {
 
     // ---- Firing rockets ----------------------------------------------------------------------------------------
 
+    /** Whether a player may aim, zoom and fire rockets: on a base, with an FB Sight in the main hand. */
+    public static boolean canFireRockets(Player player) {
+        return player.getVehicle() instanceof FbEntity && player.getMainHandItem().is(FbItems.SIGHT.get());
+    }
+
     /**
      * Ctrl + left click from a player on board: fires one FB Rocket from the rocket chest. It leaves the cat's mouth
      * straight ahead and ends up flying along that player's line of sight at this moment (see {@link FbRocketEntity}).
      * Costs {@link #ROCKET_ELECTRICITY} electricity; without that, or without a rocket, the player gets a message instead.
-     * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored.
+     * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored, and so are clicks without an FB Sight
+     * (see {@link #canFireRockets}), which the client doesn't normally send.
      */
     public void fireRocket(ServerPlayer player) {
+        if (!canFireRockets(player))
+            return;
         long now = level().getGameTime();
         if (now - lastRocketFired < ROCKET_COOLDOWN)
             return;

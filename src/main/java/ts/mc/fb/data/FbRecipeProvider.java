@@ -56,7 +56,7 @@ public class FbRecipeProvider extends RecipeProvider {
                 .pattern(" L ")
                 .pattern("lRl")
                 .pattern(" f ")
-                .define('L', Items.LANTERN)
+                .define('L', Items.COPPER_LANTERN.weathering().unaffected())
                 .define('R', Items.REDSTONE)
                 .define('l', Items.LAPIS_LAZULI)
                 .define('f', FbItems.FUEL.get())
@@ -74,6 +74,19 @@ public class FbRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_fb", has(FbItems.FB.get()))
                 .save(tsOutput, id("fb_ticket"));
 
+        shaped(RecipeCategory.COMBAT, FbItems.SIGHT.get())
+                .group("ts:fb_sight")
+                .pattern("C C")
+                .pattern("GDG")
+                .pattern("IRI")
+                .define('C', Items.COPPER_BLOCK.weathering().unaffected())
+                .define('G', Items.GOLD_BLOCK)
+                .define('D', Items.DIAMOND_BLOCK)
+                .define('I', Items.IRON_BLOCK)
+                .define('R', Items.REDSTONE_BLOCK)
+                .unlockedBy("has_fuel", has(FbItems.FUEL.get()))
+                .save(tsOutput, id("fb_sight"));
+
         // One TNT per rocket, since a rocket explodes like TNT.
         shaped(RecipeCategory.COMBAT, FbItems.ROCKET.get())
                 .group("ts:fb_rocket")
@@ -81,13 +94,13 @@ public class FbRecipeProvider extends RecipeProvider {
                 .pattern("F")
                 .define('T', Items.TNT)
                 .define('F', Items.FIREWORK_ROCKET)
-                .unlockedBy("has_fuel", has(FbItems.FUEL.get()))
+                .unlockedBy("has_sight", has(FbItems.SIGHT.get()))
                 .save(tsOutput, id("fb_rocket"));
     }
 
     /**
      * Recipe IDs are in the items' namespace and named after the item they make: ts:fb, ts:fb_fuel, ts:fb_shrink_ray,
-     * ts:fb_ticket, ts:fb_rocket. {@link FbAdvancements} unlocks them by these IDs.
+     * ts:fb_ticket, ts:fb_rocket, ts:fb_sight. {@link FbAdvancements} unlocks them by these IDs.
      */
     static ResourceKey<Recipe<?>> id(String path) {
         return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(FloatingBase.ITEM_NAMESPACE, path));

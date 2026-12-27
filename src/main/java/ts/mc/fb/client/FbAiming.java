@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import ts.mc.fb.FloatingBase;
 
 /**
- * Aiming rockets: while a player on a base holds Ctrl in first person, the crosshair changes, and holding the zoom button
+ * Aiming rockets: while a player on a base with an FB Sight in the main hand holds Ctrl in first person, the crosshair changes, and holding the zoom button
  * (right mouse button) as well magnifies the view.
  */
 @EventBusSubscriber(modid = FloatingBase.MODID, value = Dist.CLIENT)
@@ -30,7 +30,7 @@ public final class FbAiming {
     public static boolean isAiming() {
         Minecraft mc = Minecraft.getInstance();
         return mc.hasControlDown() && mc.gui.screen() == null && mc.options.getCameraType().isFirstPerson()
-                && FbClientState.isPlayerRidingFb();
+                && FbClientState.canFireRockets();
     }
 
     public static boolean isZooming() {
