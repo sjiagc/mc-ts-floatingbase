@@ -110,14 +110,16 @@ Passengers are split into two kinds: players, and everything else ("mobs"). Each
 
 | Kind | Seats | Placement (forward, height, side) |
 |---|---|---|
-| Players | 5, upper deck | Driver (1.8125, 2.575, 0); two at (1.0, 2.575, ±1.25); two at (−1.875, 2.575, ±1.25) |
+| Players | 5, upper deck | Driver (1.8125, 2.575, 0); two at (0.34375, 2.575, ±1.0) and two at (−1.875, 2.575, ±1.0), facing the side windows |
 | Mobs | 4, lower deck | Front pair (1.125, 0.5625, ±0.875) facing forwards; back pair (−1.125, 0.5625, ±0.875) facing backwards |
 
 Notes on the seating rules:
 
 - **The driver** is the first passenger, if it's a player (`getControllingPassenger`).
 - **Attachment points:** `getPassengerAttachmentPoint` adds back the passenger's own vehicle attachment point, so the offsets above are where the passenger's feet go.
-- **Facing:** players keep their own facing, clamped to ±105° from the base's like a boat. Mobs are set to face along the bus every tick in `positionRider`.
+- **Facing:** `seatFacing` gives the way each seat faces: the driver's forwards, the other players' towards the side window next to them, and the mobs' places along the bus. Mobs are set to it every tick in `positionRider`. A player's body is set to it too, while their view is their own, clamped to ±105° from it like in a boat.
+- **Window seats' view:** each player's own client decides where they look, so `turnViewWithWindow` runs only there. It turns the view to the window when the player sits down, then along with the window when the base turns or the player moves to another window seat. It compares with the last facing (`lastWindowFacing`) instead of reacting to `addPassenger`, because the client removes and re-adds all passengers whenever anyone gets on or off.
+- **Window seats' position:** 1 block to the side, so sitting players' legs end just inside the wall. The front pair sits in the middle of the middle window; if its posts move in `gen_catbus.py`, move the seats too.
 - **Capacity:** limited by `maxPlayerPassengers` and `maxOtherPassengers`, and by the seat lists. The model has exactly 5 + 4 seats.
 - **Which mobs fit:** `isAllowedPassengerMob` refuses players, water mobs, mobs in the vanilla `cannot_be_pushed_onto_boats` tag, and mobs taller than 2 blocks or wider than 1.4. The width limit lets horses in: two fit side by side, and the 5-block lower deck takes a horse's full length at the front and at the back.
 - **Riders:** `canBoard` also refuses mobs that are riding something or carrying a rider. `FbCommonEvents` stops anyone mounting a mob that is on a base, since the rider would stick up through the upper floor.

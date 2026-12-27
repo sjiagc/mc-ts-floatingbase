@@ -105,9 +105,11 @@ for y in range(ear_top, ear_bottom):
     PARTS.append(("ear_r_%d" % (y - ear_top), -x1, y, FRONT - 4, -x0, y + 1, FRONT, style))
 
 # Window posts on both decks and both sides: front corner, two in the middle, back corner
-# (the upper front posts stand in line with the windscreen, the lower ones just behind the face panel)
+# (the upper front posts stand in line with the windscreen, the lower ones just behind the face panel).
+# The first middle post stands 1 px behind the driver's backrest (z = -23), which makes the front window the smallest; the
+# second splits the rest into two windows of 29 px each.
 for side, x0 in (("l", -30), ("r", 28)):
-    for i, (z0, z1) in enumerate(((FRONT, FRONT + 2), (-14, -12), (12, 14), (40, BACK))):
+    for i, (z0, z1) in enumerate(((FRONT, FRONT + 2), (-22, -20), (9, 11), (40, BACK))):
         uz0, uz1 = (FRONT - 2, FRONT) if i == 0 else (z0, z1)
         PARTS.append(("lpil_%s%d" % (side, i), x0, -18, z0, x0 + 2, 4, z1, "yellow"))
         PARTS.append(("upil_%s%d" % (side, i), x0, -46, uz0, x0 + 2, -30, uz1, "yellow"))
@@ -116,11 +118,13 @@ for side, x0 in (("l", -36), ("r", 26)):
     for i, cz in enumerate((-39, -23, -7, 9, 25, 41)):
         PARTS.append(("paw_%s%d" % (side, i), x0, 16, cz - 5, x0 + 10, 24, cz + 5, "paw"))
 # Seats are thin cushions 2 px above the upper floor (top at y = -28), with backrests.
-# Passenger seats next to the side windows: the front pair just behind the driver, the back pair near the rear wall.
-# Centres are 20 px (1.25 blocks) to the side; must match PASSENGER_PLAYER_OFFSETS in FbEntity.
-for name, cx, cz in (("a_l", -20, -16), ("a_r", 20, -16), ("b_l", -20, 30), ("b_r", 20, 30)):
+# Passenger seats facing the side windows, with their backrests on the aisle side: the front pair in the
+# middle of the middle window (z = -20 to 9), the back pair near the rear wall. Centres are 16 px (1 block) to the side, so that sitting players' legs end
+# just inside the wall; must match PASSENGER_PLAYER_OFFSETS in FbEntity.
+for name, cx, cz in (("a_l", -16, -5.5), ("a_r", 16, -5.5), ("b_l", -16, 30), ("b_r", 16, 30)):
     PARTS.append(("seat_" + name, cx - 4, -28, cz - 4, cx + 4, -26, cz + 4, "seat"))
-    PARTS.append(("back_" + name, cx - 4, -36, cz + 4, cx + 4, -28, cz + 6, "seat"))
+    bx = cx + 4 if cx < 0 else cx - 6
+    PARTS.append(("back_" + name, bx, -36, cz - 4, bx + 2, -28, cz + 4, "seat"))
 # Lower deck: a carpet under each mob spot. Centres are 14 px (0.875 blocks) to the side and 18 px (1.1 blocks)
 # forward or back, long enough for a horse; must match PASSENGER_OTHER_OFFSETS in FbEntity. 1 px on the floor.
 for name, cx, cz in (("fl", -14, -18), ("fr", 14, -18), ("bl", -14, 18), ("br", 14, 18)):
@@ -274,7 +278,9 @@ def style_painters(style):
 # ---- UV packing (vanilla box unwrap: width 2 * (d + w), height d + h) ---------------------------------------------
 boxes = []
 for name, x0, y0, z0, x1, y1, z1, style in PARTS:
-    w, h, d = x1 - x0, y1 - y0, z1 - z0
+    # Positions may be fractions of a pixel, but sizes must be whole pixels for the texture.
+    w, h, d = int(x1 - x0), int(y1 - y0), int(z1 - z0)
+    assert (w, h, d) == (x1 - x0, y1 - y0, z1 - z0), name
     assert w > 0 and h > 0 and d > 0, name
     boxes.append({"name": name, "pos": (x0, y0, z0), "size": (w, h, d), "style": style,
                   "uw": 2 * (d + w), "uh": d + h})

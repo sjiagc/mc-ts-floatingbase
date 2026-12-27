@@ -72,7 +72,7 @@ When you get off, you're put just outside the base, on the first safe spot it fi
 
 A base carries up to **5 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)).
 
-- **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, with their seats next to the side windows.
+- **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, facing the side windows. When you sit down in one of those seats, your view turns to the window, and it turns along with the base. You can still look around, up to 105° either way.
 - **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. There's room for four horses.
 
 **Loading mobs with an FB Ticket.** Mobs only board with a ticket; bumping into a base doesn't load them.

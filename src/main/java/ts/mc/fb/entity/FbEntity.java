@@ -85,14 +85,14 @@ public class FbEntity extends Entity {
     private static final int INTERPOLATION_STEPS = 10;
     // Where passengers' feet go, relative to the base, before rotating by the base's yaw.
     // x is towards the front, z to the side. These match the seats in FbModel (tools/catbus/gen_catbus.py).
-    // Players sit on the upper deck: the driver (first player aboard) in front, the others in a 2 x 2 square
-    // with their seats next to the side windows.
+    // Players sit on the upper deck: the driver (first player aboard) in front, the others in a 2 x 2 square,
+    // each facing the side window next to them (see seatFacing).
     private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
             new Vec3(1.8125, 2.575, 0.0),
-            new Vec3(1.0, 2.575, -1.25),
-            new Vec3(1.0, 2.575, 1.25),
-            new Vec3(-1.875, 2.575, -1.25),
-            new Vec3(-1.875, 2.575, 1.25)
+            new Vec3(0.34375, 2.575, -1.0),
+            new Vec3(0.34375, 2.575, 1.0),
+            new Vec3(-1.875, 2.575, -1.0),
+            new Vec3(-1.875, 2.575, 1.0)
     };
     // Mobs stand on carpets on the lower deck, a whole deck below the players: two side by side at the front facing
     // forwards, two at the back facing backwards (see positionRider). Spaced so four horses fit.
@@ -159,6 +159,9 @@ public class FbEntity extends Entity {
     // Server only: where the base was when electricity was last charged for movement.
     private @Nullable Vec3 lastChargedPosition;
     private float lastChargedYRot;
+    // Client only: which way the local player's window seat faced when their view was last turned with it, or null while
+    // they're not in a window seat.
+    private @Nullable Float lastWindowFacing;
     private @Nullable FbItemHandler itemHandler;
 
     public FbEntity(EntityType<? extends FbEntity> type, Level level) {
@@ -342,6 +345,9 @@ public class FbEntity extends Entity {
         } else {
             setDeltaMovement(Vec3.ZERO);
         }
+
+        if (lastWindowFacing != null && getPassengers().stream().noneMatch(FbEntity::isLocalPlayer))
+            lastWindowFacing = null;
 
         if (level() instanceof ServerLevel) {
             updateElectricity();
@@ -643,6 +649,22 @@ public class FbEntity extends Entity {
         return index;
     }
 
+    /**
+     * The way a passenger's seat faces, in degrees: the driver's seat forwards, the other players' seats towards the
+     * side window next to them, and the mobs' places along the bus, the front pair forwards and the back pair backwards.
+     */
+    private float seatFacing(Entity passenger) {
+        int index = seatIndex(passenger);
+        if (!(passenger instanceof Player))
+            return getYRot() + (index < FORWARD_FACING_MOBS ? 0.0F : 180.0F);
+        double side = index < PASSENGER_PLAYER_OFFSETS.length ? PASSENGER_PLAYER_OFFSETS[index].z : 0.0;
+        return getYRot() + 90.0F * (float) Math.signum(side);
+    }
+
+    private static boolean isLocalPlayer(Entity entity) {
+        return entity instanceof Player player && player.isLocalPlayer();
+    }
+
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
         Vec3[] offsets = passenger instanceof Player ? PASSENGER_PLAYER_OFFSETS : PASSENGER_OTHER_OFFSETS;
@@ -662,16 +684,38 @@ public class FbEntity extends Entity {
         if (passenger.isOnFire())
             passenger.clearFire();
         if (!(passenger instanceof Player)) {
-            // Mobs keep facing along the bus: the front pair forwards, the back pair backwards.
-            float facing = getYRot() + (seatIndex(passenger) < FORWARD_FACING_MOBS ? 0.0F : 180.0F);
+            float facing = seatFacing(passenger);
             passenger.setYRot(facing);
             passenger.setYHeadRot(facing);
             passenger.setYBodyRot(facing);
             return;
         }
-        passenger.setYRot(passenger.getYRot() + deltaRotation);
-        passenger.setYHeadRot(passenger.getYHeadRot() + deltaRotation);
+        if (seatIndex(passenger) == 0) {
+            passenger.setYRot(passenger.getYRot() + deltaRotation);
+            passenger.setYHeadRot(passenger.getYHeadRot() + deltaRotation);
+            if (isLocalPlayer(passenger))
+                lastWindowFacing = null;
+        } else if (isLocalPlayer(passenger)) {
+            turnViewWithWindow(passenger);
+        }
         clampRotation(passenger);
+    }
+
+    /**
+     * Turns the local player's view to the window when they sit down next to it, then along with the window whenever the
+     * base turns or they move to another window seat. Each player's own client decides where they look, so this only
+     * runs there. It compares with the last facing rather than reacting to boarding, because the client removes and
+     * re-adds all passengers whenever anyone gets on or off.
+     */
+    private void turnViewWithWindow(Entity passenger) {
+        float facing = seatFacing(passenger);
+        if (lastWindowFacing == null) {
+            passenger.setYRot(facing);
+            passenger.yRotO = facing;
+        } else {
+            passenger.setYRot(passenger.getYRot() + Mth.wrapDegrees(facing - lastWindowFacing));
+        }
+        lastWindowFacing = facing;
     }
 
     @Override
@@ -680,10 +724,11 @@ public class FbEntity extends Entity {
             clampRotation(passenger);
     }
 
-    /** Keeps passengers facing roughly the way the base faces, like a boat does. */
+    /** Keeps players facing roughly the way their seat faces, like a boat does. */
     private void clampRotation(Entity passenger) {
-        passenger.setYBodyRot(getYRot());
-        float delta = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float facing = seatFacing(passenger);
+        passenger.setYBodyRot(facing);
+        float delta = Mth.wrapDegrees(passenger.getYRot() - facing);
         float clamped = Mth.clamp(delta, -105.0F, 105.0F);
         passenger.yRotO += clamped - delta;
         passenger.setYRot(passenger.getYRot() + clamped - delta);
