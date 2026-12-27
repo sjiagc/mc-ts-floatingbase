@@ -160,7 +160,7 @@ Handled in `FbCommonEvents` and `FbEntity.positionRider`:
 
 ### Damage and breaking
 
-The base can only be damaged by a player who is not on board and holds an FB Shrink Ray in the main hand. One hit removes it and, if `entity_drops` is on, drops a Floating Base item. Fall damage and pushing don't affect it, and it is fire immune.
+The base can only be damaged by a player who is not on board and holds an FB Shrink Ray in the main hand. One hit removes it and, if `entity_drops` is on, drops a Floating Base item. While any player or mob is on board, the hit does nothing except show the player a message, because the passengers would be dropped where they are. Fall damage and pushing don't affect it, and it is fire immune.
 
 ### Firing rockets
 

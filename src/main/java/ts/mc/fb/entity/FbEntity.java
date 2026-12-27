@@ -831,13 +831,19 @@ public class FbEntity extends Entity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (isRemoved() || !canBeShrunkBy(source))
             return false;
+        // Anyone on board would be dropped where they are, perhaps high up or in lava.
+        if (isVehicle()) {
+            if (source.getEntity() instanceof Player player)
+                player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.shrink.occupied"));
+            return false;
+        }
         if (level.getGameRules().get(GameRules.ENTITY_DROPS))
             dropAsItem(level);
         discard();
         return true;
     }
 
-    /** Only a player who isn't on board, holding a shrink ray in the main hand, can break a base. */
+    /** Only a player who isn't on board, holding a shrink ray in the main hand, can break a base, and only an empty one. */
     private boolean canBeShrunkBy(DamageSource source) {
         if (!(source.getEntity() instanceof Player player))
             return false;

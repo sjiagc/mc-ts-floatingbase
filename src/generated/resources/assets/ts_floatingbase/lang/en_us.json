@@ -38,6 +38,7 @@
   "message.ts_floatingbase.fire_rocket.too_close": "Too close to blocks to fire a rocket: %s blocks away, %s needed",
   "message.ts_floatingbase.fuel.empty": "Out of fuel: %s electricity left",
   "message.ts_floatingbase.fuel.low": "Low fuel: %s FB Fuel left",
+  "message.ts_floatingbase.shrink.occupied": "Can't shrink a floating base with players or mobs on board",
   "message.ts_floatingbase.ticket.boarded": "%s boarded the floating base",
   "message.ts_floatingbase.ticket.cannot_board": "%s can't ride a floating base",
   "message.ts_floatingbase.ticket.got_off": "%s got off the floating base",

@@ -207,7 +207,7 @@ The panel works like a large chest, including shift-clicking items between the c
 
 ## Picking a base back up
 
-Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. That item keeps the base's electricity and the contents of its fuel and rocket chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. The base has to be empty: with any player or mob on board, nothing happens and a message says why. Let mobs off with FB Tickets first. That item keeps the base's electricity and the contents of its fuel and rocket chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 
