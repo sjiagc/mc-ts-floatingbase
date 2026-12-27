@@ -1,6 +1,7 @@
 package ts.mc.fb.entity;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
@@ -53,6 +54,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidType;
 import ts.mc.fb.FbConfig;
 import ts.mc.fb.menu.FbPanelMenu;
@@ -110,6 +112,8 @@ public class FbEntity extends Entity {
     private static final int ROCKET_COOLDOWN = 10;
     // Electricity each rocket costs, however many are on board.
     private static final float ROCKET_ELECTRICITY = 20.0F;
+    // Rockets are only fired with no solid block closer to the hitbox than this, except straight behind.
+    private static final double ROCKET_CLEARANCE = 8.0;
     // Driving and turning speed in water (at the surface too) and in lava, relative to air and land. The electricity
     // cost per block and per degree goes up by the same factor (see chargeElectricityForMovement).
     private static final float WATER_SPEED_MULTIPLIER = 1.0F / 1.5F;
@@ -199,7 +203,8 @@ public class FbEntity extends Entity {
     /**
      * Ctrl + left click from a player on board: fires one FB Rocket from the rocket chest. It leaves the cat's mouth
      * straight ahead and ends up flying along that player's line of sight at this moment (see {@link FbRocketEntity}).
-     * Costs {@link #ROCKET_ELECTRICITY} electricity; without that, or without a rocket, the player gets a message instead.
+     * Costs {@link #ROCKET_ELECTRICITY} electricity. Without that, without a rocket, or with a block closer than
+     * {@link #ROCKET_CLEARANCE}, the player gets a message instead.
      * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored, and so are clicks without an FB Sight
      * (see {@link #canFireRockets}), which the client doesn't normally send.
      */
@@ -224,6 +229,13 @@ public class FbEntity extends Entity {
                     Math.round(ROCKET_ELECTRICITY), (int) getElectricity()));
             return;
         }
+        double clearance = distanceToNearestBlock(ROCKET_CLEARANCE);
+        if (clearance < ROCKET_CLEARANCE) {
+            // Rounded down, so that it never shows the needed distance itself.
+            player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.fire_rocket.too_close",
+                    String.format(Locale.ROOT, "%.1f", Math.floor(clearance * 10.0) / 10.0), Math.round(ROCKET_CLEARANCE)));
+            return;
+        }
         chest.removeItem(slot, 1);
         setElectricity(getElectricity() - ROCKET_ELECTRICITY);
         lastRocketFired = now;
@@ -231,6 +243,44 @@ public class FbEntity extends Entity {
         Vec3 mouth = position().add(MOUTH_OFFSET.yRot(-getYRot() * Mth.DEG_TO_RAD - Mth.HALF_PI));
         FbRocketEntity.launch(player.level(), player, mouth, Vec3.directionFromRotation(0.0F, getYRot()),
                 player.getEyePosition(), player.getLookAngle());
+    }
+
+    /**
+     * How far the hitbox is from the nearest block that a rocket would hit: blocks with a collision shape, so not water,
+     * lava or plants. Skips blocks straight behind the base (see {@link #isBehind}). Returns {@code maxDistance} when there's none
+     * closer.
+     */
+    private double distanceToNearestBlock(double maxDistance) {
+        AABB box = getBoundingBox();
+        double nearestSqr = maxDistance * maxDistance;
+        Vec3 forward = Vec3.directionFromRotation(0.0F, getYRot());
+        for (VoxelShape shape : level().getBlockCollisions(this, box.inflate(maxDistance))) {
+            AABB block = shape.bounds();
+            double distanceSqr = box.distanceToSqr(block);
+            if (distanceSqr < nearestSqr && !isBehind(block, forward))
+                nearestSqr = distanceSqr;
+        }
+        return Math.sqrt(nearestSqr);
+    }
+
+    /**
+     * Whether a block is straight behind the base: all of it past the back end, and no part of it past either side.
+     * {@code forward} is the way the base faces. The ends and sides are the hitbox's, turned to face that way.
+     */
+    private boolean isBehind(AABB block, Vec3 forward) {
+        // From the base's middle to the block's, along the base and across it.
+        double dx = (block.minX + block.maxX) / 2.0 - getX();
+        double dz = (block.minZ + block.maxZ) / 2.0 - getZ();
+        double along = forward.x * dx + forward.z * dz;
+        double across = forward.x * dz - forward.z * dx;
+        // How far the block reaches from its middle in those two directions.
+        double halfX = block.getXsize() / 2.0;
+        double halfZ = block.getZsize() / 2.0;
+        double reachAlong = Math.abs(forward.x) * halfX + Math.abs(forward.z) * halfZ;
+        double reachAcross = Math.abs(forward.x) * halfZ + Math.abs(forward.z) * halfX;
+        double halfWidth = getBbWidth() / 2.0;
+        // The margin is for rounding, for blocks exactly in line with an end or a side.
+        return along + reachAlong <= -halfWidth + 1.0E-3 && Math.abs(across) + reachAcross <= halfWidth + 1.0E-3;
     }
 
     // ---- Electricity -------------------------------------------------------------------------------------------

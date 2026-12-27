@@ -173,8 +173,8 @@ Any player on board with an **FB Sight** in their main hand can **Ctrl + left cl
 - **It explodes on the first thing it hits,** a block or a mob, or in mid-air 3 seconds after it's fired. The explosion is as strong as TNT's and breaks blocks. If the rocket flies out of the area the game is simulating around players, it disappears without exploding.
 - **Aiming:** hold **Ctrl** and the crosshair changes to a ring with a dot in the middle. Hold the **right mouse button** as well to zoom in 4 times; the view then also turns 4 times more slowly, for finer aim. Both work only in first person.
 - **It curves:** the further you aim away from straight ahead, the wider the curve, and the further away a target has to be to get hit exactly. The driver can only look 105° to either side, so only passengers can fire backwards.
-- **Mind the ground:** a rocket aimed backwards and down curves underneath the base, so it can hit the ground on the way when you're flying low.
-- **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them, so you can fire from any height, even on the ground.
+- **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them.
+- **Keep your distance:** the base only fires when there are no solid blocks within **8 blocks** of it in front, beside, above or below. Blocks straight behind the bus, in a strip 5½ blocks wide, don't matter; blocks behind but off to the side do. So you can't fire on the ground, close to a wall or in a tunnel. Water, lava and plants like grass don't count, but leaves do. Too close, a message says how far the nearest block is.
 - **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
