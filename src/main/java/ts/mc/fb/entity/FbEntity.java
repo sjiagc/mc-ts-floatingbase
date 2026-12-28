@@ -45,7 +45,9 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
@@ -89,19 +91,19 @@ public class FbEntity extends Entity {
     // Players sit on the upper deck: the driver (first player aboard) in front, the others in a 2 x 2 square,
     // each facing the side window next to them (see seatFacing).
     private static final Vec3[] PASSENGER_PLAYER_OFFSETS = {
-            new Vec3(1.8125, 2.575, 0.0),
-            new Vec3(0.34375, 2.575, -1.0),
-            new Vec3(0.34375, 2.575, 1.0),
-            new Vec3(-1.875, 2.575, -1.0),
-            new Vec3(-1.875, 2.575, 1.0)
+            new Vec3(1.25, 2.2, 0.0),
+            new Vec3(0.0, 2.2, -1.0),
+            new Vec3(0.0, 2.2, 1.0),
+            new Vec3(-1.5, 2.2, -1.0),
+            new Vec3(-1.5, 2.2, 1.0)
     };
     // Mobs stand on carpets on the lower deck, a whole deck below the players: two side by side at the front facing
-    // forwards, two at the back facing backwards (see positionRider). Spaced so four horses fit.
+    // forwards, two at the back facing backwards (see positionRider).
     private static final Vec3[] PASSENGER_OTHER_OFFSETS = {
-            new Vec3(1.125, 0.5625, -0.875),
-            new Vec3(1.125, 0.5625, 0.875),
-            new Vec3(-1.125, 0.5625, -0.875),
-            new Vec3(-1.125, 0.5625, 0.875)
+            new Vec3(1.0, 0.5625, -0.875),
+            new Vec3(1.0, 0.5625, 0.875),
+            new Vec3(-1.0, 0.5625, -0.875),
+            new Vec3(-1.0, 0.5625, 0.875)
     };
     private static final int FORWARD_FACING_MOBS = 2;
     private static final int CHASER_CHECK_INTERVAL = 10;
@@ -111,10 +113,10 @@ public class FbEntity extends Entity {
     // Auto-landing comes down at sinking speed, then slows to this (blocks per tick) for the last stretch.
     private static final float AUTO_LAND_FINAL_SPEED = 0.15F;
     private static final double AUTO_LAND_SLOWDOWN_DISTANCE = 1.5;
-    // The centre of the cat's grin on the front of the lower deck, in the same frame as the passenger offsets
-    // (x forward, y up from the base's bottom, z sideways): the face's front at model z = -42, and the middle of
+    // The centre of the cat's grin on the front of the bus, in the same frame as the passenger offsets
+    // (x forward, y up from the base's bottom, z sideways): the face's front at model z = -38, and the middle of
     // the grin at model y = 6.1 (see face_lower in tools/catbus/gen_catbus.py).
-    private static final Vec3 MOUTH_OFFSET = new Vec3(42.0 / 16.0, (24.0 - 6.1) / 16.0, 0.0);
+    private static final Vec3 MOUTH_OFFSET = new Vec3(38.0 / 16.0, (24.0 - 6.1) / 16.0, 0.0);
     // A base fires at most one rocket every half second, however many passengers click.
     private static final int ROCKET_COOLDOWN = 10;
     // Electricity each rocket costs, however many are on board.
@@ -126,10 +128,12 @@ public class FbEntity extends Entity {
     private static final float WATER_SPEED_MULTIPLIER = 1.0F / 1.5F;
     private static final float LAVA_SPEED_MULTIPLIER = 1.0F / 2.0F;
     private static final double CHASER_CHECK_RADIUS = 48.0;
-    // Mobs must fit the lower deck: 2 blocks of headroom, and no wider than a horse (two fit side by side, and the
-    // 5-block-long deck takes a horse's full length at the front and at the back).
-    private static final double MAX_MOB_HEIGHT = 2.0;
-    private static final double MAX_MOB_WIDTH = 1.4;
+    // Mobs must fit the lower deck: it is 2 blocks high, less the carpets, and they have to be narrow enough that long mobs keep their heads inside. A
+    // horse, 1.4 wide, would stick its muzzle out through the walls; at this width it just fits.
+    private static final double MAX_MOB_HEIGHT = 1.9;
+    private static final double MAX_MOB_WIDTH = 1.1;
+    // Camels and sniffers are longer for their width, so they have to be narrower.
+    private static final double MAX_LONG_MOB_WIDTH = 0.9;
     // Shrinks bigger mobs to that size while they're on board (see fitMob).
     private static final Identifier MOB_SCALE_MODIFIER = Identifier.fromNamespaceAndPath(FloatingBase.MODID, "fit_in_base");
     private static final int MOB_FIT_CHECK_INTERVAL = 20;
@@ -417,7 +421,8 @@ public class FbEntity extends Entity {
         double currentFactor = current == null ? 1.0 : 1.0 + current.amount();
         // Standing, because some mobs, like camels, are lower while they sit.
         EntityDimensions size = mob.getDimensions(Pose.STANDING);
-        double factor = Math.min(1.0, currentFactor * Math.min(MAX_MOB_WIDTH / size.width(), MAX_MOB_HEIGHT / size.height()));
+        double maxWidth = mob instanceof Camel || mob instanceof Sniffer ? MAX_LONG_MOB_WIDTH : MAX_MOB_WIDTH;
+        double factor = Math.min(1.0, currentFactor * Math.min(maxWidth / size.width(), MAX_MOB_HEIGHT / size.height()));
         if (Math.abs(factor - currentFactor) < 1.0E-3)
             return;
         if (factor < 1.0)
@@ -730,7 +735,7 @@ public class FbEntity extends Entity {
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
         Vec3[] offsets = passenger instanceof Player ? PASSENGER_PLAYER_OFFSETS : PASSENGER_OTHER_OFFSETS;
         int index = seatIndex(passenger);
-        Vec3 feet = index < offsets.length ? offsets[index] : new Vec3(0.0, 5.0, 0.0);
+        Vec3 feet = index < offsets.length ? offsets[index] : new Vec3(0.0, getBbHeight(), 0.0);
         // The game subtracts the passenger's own attachment point, so add it back to place the passenger's feet at `feet`.
         double y = feet.y + passenger.getVehicleAttachmentPoint(this).y;
         return new Vec3(feet.x, y, feet.z).yRot(-getYRot() * Mth.DEG_TO_RAD - Mth.HALF_PI);

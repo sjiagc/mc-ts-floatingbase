@@ -83,7 +83,11 @@ Everything is under `src/main/java/ts/mc/fb`.
 
 ### Size and model coordinates
 
-The entity is registered as `sized(5.5, 5.0)`: a 5.5 × 5.5 block square from above, 5 blocks tall. Minecraft entity hitboxes are always square from above and never rotate, so the hitbox covers the bus's 5.5-block length and is wider than its 4.5-block body. The short tail and the last pair of paws stick out ⅛ block at the back.
+The entity is registered as `sized(5.0, 4.625)`: a 5 × 5 block square from above, 4.625 blocks tall, ¼ block above the roof. Minecraft entity hitboxes are always square from above and never rotate. The bus is as wide as the hitbox, measured across its paws and ears; the body itself is 4.25 blocks wide. The short tail and the last pair of paws stick out ⅛ block at the back.
+
+The drawing shows the size of each deck, the windows, seats and paws, and the hitbox as a red dashed line. It's a snapshot of the model in `gen_catbus.py`, so it needs redrawing when the model changes.
+
+[![Dimensions of both decks, the outside and the paws](fb-dimensions.svg)](fb-dimensions.svg)
 
 The model uses vanilla entity-model conventions: 16 units per block, ground at y = 24, y growing downwards, and the front facing −z. Passenger offsets in `FbEntity` use a different frame: x is forward and z is sideways, in blocks. The two must agree (see [Keeping things in sync](#keeping-things-in-sync)).
 
@@ -122,8 +126,8 @@ Passengers are split into two kinds: players, and everything else ("mobs"). Each
 
 | Kind | Seats | Placement (forward, height, side) |
 |---|---|---|
-| Players | 5, upper deck | Driver (1.8125, 2.575, 0); two at (0.34375, 2.575, ±1.0) and two at (−1.875, 2.575, ±1.0), facing the side windows |
-| Mobs | 4, lower deck | Front pair (1.125, 0.5625, ±0.875) facing forwards; back pair (−1.125, 0.5625, ±0.875) facing backwards |
+| Players | 5, upper deck | Driver (1.25, 2.2, 0); two at (0, 2.2, ±1.0) and two at (−1.5, 2.2, ±1.0), facing the side windows |
+| Mobs | 4, lower deck | Front pair (1.0, 0.5625, ±0.875) facing forwards; back pair (−1.0, 0.5625, ±0.875) facing backwards |
 
 Notes on the seating rules:
 
@@ -131,10 +135,10 @@ Notes on the seating rules:
 - **Attachment points:** `getPassengerAttachmentPoint` adds back the passenger's own vehicle attachment point, so the offsets above are where the passenger's feet go.
 - **Facing:** `seatFacing` gives the way each seat faces: the driver's forwards, the other players' towards the side window next to them, and the mobs' places along the bus. Mobs are set to it every tick in `positionRider`. A player's body is set to it too, while their view is their own, clamped to ±105° from it like in a boat.
 - **Window seats' view:** each player's own client decides where they look, so `turnViewWithWindow` runs only there. It turns the view to the window when the player sits down, then along with the window when the base turns or the player moves to another window seat. It compares with the last facing (`lastWindowFacing`) instead of reacting to `addPassenger`, because the client removes and re-adds all passengers whenever anyone gets on or off.
-- **Window seats' position:** 1 block to the side, so sitting players' legs end just inside the wall. The front pair sits in the middle of the middle window; if its posts move in `gen_catbus.py`, move the seats too.
+- **Window seats' position:** 1 block to the side, which leaves room for sitting players' legs. Each side window has one seat next to it; if the posts move in `gen_catbus.py`, check the seats too.
 - **Capacity:** limited by `maxPlayerPassengers` and `maxOtherPassengers`, and by the seat lists. The model has exactly 5 + 4 seats.
 - **Which mobs fit:** `isAllowedPassengerMob` refuses players, water mobs, bosses (the `c:bosses` tag: the Ender Dragon, whose hitbox is made of parts that don't scale, and the Wither) and mobs in the vanilla `cannot_be_pushed_onto_boats` tag.
-- **Big mobs are shrunk:** a mob taller than 2 blocks (`MAX_MOB_HEIGHT`) or wider than 1.4 (`MAX_MOB_WIDTH`) is scaled down on boarding, just enough to fit both. The width is a horse's: two fit side by side, and the 5-block lower deck takes a horse's full length at the front and at the back.
+- **Big mobs are shrunk:** a mob taller than 1.9 blocks (`MAX_MOB_HEIGHT`) or wider than 1.1 (`MAX_MOB_WIDTH`) is scaled down on boarding, just enough to fit both. The lower deck is 2 blocks high inside, and the carpets take up 1/16 of that. The width limit is really about length: a mob's hitbox says nothing about how far its head reaches, and at this width horses, hoglins and ravagers keep their heads inside the walls. Camels and sniffers are longer for their width, so they get 0.9 (`MAX_LONG_MOB_WIDTH`).
   - **How:** `fitMob` puts a modifier (`ts_floatingbase:fit_in_base`) on vanilla's `scale` attribute, which changes the model and the hitbox and is synced to clients. It's checked again every second, since mobs can grow on board.
   - **Restoring:** `removePassenger` takes it off before vanilla looks for a dismount spot, so the spot has room for the full size. The modifier is transient, so it's never saved; loading a base re-adds its passengers, which shrinks them again.
 - **Riders:** `canBoard` also refuses mobs that are riding something or carrying a rider. `FbCommonEvents` stops anyone mounting a mob that is on a base, since the rider would stick up through the upper floor.
@@ -169,8 +173,8 @@ The base can only be damaged by a player who is not on board and holds an FB Shr
 
 Ctrl + left click from any player on board with an FB Sight in the main hand (`FbEntity.canFireRockets`) sends the `fire_rocket` payload, and the server calls `FbEntity.fireRocket`. It takes one FB Rocket from the rocket chest and launches it (see [FB Rocket](#fb-rocket)): straight ahead out of the mouth, with the player's line of sight at that moment (eye position and look vector) as its firing line.
 
-- **Launch point:** the rocket's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 42/16 blocks forward (the face's front, model z = −42) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
-- **Clearance:** no solid block may be closer than `ROCKET_CLEARANCE`, 8 blocks (twice the explosion's radius), to the base's hitbox, except straight behind it. `isBehind` skips blocks that are entirely past the back end with no part past either side, using the hitbox's 5.5-block width for both, turned to the base's yaw. Everything else counts, including blocks behind but off to the side. `distanceToNearestBlock` measures it with `getBlockCollisions`, so what counts is what a rocket can hit: blocks with a collision shape, but not water, lava or plants. It protects the surroundings, not the base: the blast can't hurt passengers (see [Passenger safety](#passenger-safety)), and `FbEntity.ignoreExplosion` returns true, so explosions neither push nor damage a base.
+- **Launch point:** the rocket's centre starts at the middle of the cat's grin, `MOUTH_OFFSET` in the passenger-offset frame: 38/16 blocks forward (the face's front, model z = −38) and (24 − 6.1)/16 blocks up (the grin's middle, model y = 6.1, from `paint_face_lower` in `gen_catbus.py`), rotated by the base's yaw. If the face or grin moves in the model, update the offset.
+- **Clearance:** no solid block may be closer than `ROCKET_CLEARANCE`, 8 blocks (twice the explosion's radius), to the base's hitbox, except straight behind it. `isBehind` skips blocks that are entirely past the back end with no part past either side, using the hitbox's 5-block width for both, turned to the base's yaw. Everything else counts, including blocks behind but off to the side. `distanceToNearestBlock` measures it with `getBlockCollisions`, so what counts is what a rocket can hit: blocks with a collision shape, but not water, lava or plants. It protects the surroundings, not the base: the blast can't hurt passengers (see [Passenger safety](#passenger-safety)), and `FbEntity.ignoreExplosion` returns true, so explosions neither push nor damage a base.
 - **Electricity:** a rocket costs `ROCKET_ELECTRICITY`, a flat 20 whatever the number of passengers. That's about one second of driving at full speed with one passenger (about 21).
 - **Cooldown:** `ROCKET_COOLDOWN`, 10 ticks per base, counted from the last rocket in game time (`lastRocketFired`, not saved). Clicks during it are ignored without a message. `lastRocketFired` starts at −10 rather than `Long.MIN_VALUE`, which would overflow in `now - lastRocketFired` and block every rocket.
 - **Order of checks:** sight, cooldown, rocket, electricity, clearance (last, because it looks at thousands of blocks). A request without the sight is ignored without a message, since the client only sends one when it's held. A refused click doesn't start the cooldown. No rocket, not enough electricity, or too little clearance gives the player an action-bar message.
@@ -306,7 +310,7 @@ The FB Fuel and FB Shrink Ray icons are plain PNGs carried over from the old mod
 | Seat or carpet positions in `gen_catbus.py` | `PASSENGER_PLAYER_OFFSETS` / `PASSENGER_OTHER_OFFSETS` in `FbEntity` (model px ÷ 16; model −z is forward x) |
 | The face or grin in `gen_catbus.py` | `MOUTH_OFFSET` in `FbEntity`, where rockets start |
 | The bus's footprint | `sized(...)` in `FbEntities`, and the shadow radius in `FbRenderer` |
-| The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` in `FbEntity` |
+| The lower deck's size | `MAX_MOB_HEIGHT` / `MAX_MOB_WIDTH` / `MAX_LONG_MOB_WIDTH` in `FbEntity`; check in game that long mobs stay inside the walls |
 | Number of seats | The seat lists, and the ranges of `maxPlayerPassengers` / `maxOtherPassengers` |
 | Number of players' chests | `FbEntity.INVENTORY_COUNT` (also used by `FbPlayerChests` and the panel's tabs) |
 | Any generated data | Run `./gradlew runData` |
@@ -323,8 +327,8 @@ Turning the headless checks into permanent game tests would be a good next step.
 
 ## Known limitations
 
-- **Hitbox:** square and not rotating, ½ block wider than the bus at the sides. The tail and the last paws stick out ⅛ block at the back.
-- **Ears:** their inner corners cross the bottom corners of the upper deck's windscreen by a pixel or two.
+- **Hitbox:** square and not rotating, so its corners stick out when the bus is turned diagonally, and the bus's corners stick out of its sides. The tail and the last paws stick out ⅛ block at the back.
+- **Ears:** they stand in front of the face and stick up past its top edge, so they cover the bottom corners of the upper deck's windscreen.
 - **Mobs that pick targets unusually,** such as wardens and piglins, haven't been checked against the passenger-hiding rules in game.
 - **Multiplayer:** checked with one client on a dedicated server; not with several players at once.
 - **Lava:** the base doesn't float on lava; it sinks unless driven.

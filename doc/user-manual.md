@@ -80,7 +80,7 @@ You can always craft these items. In the recipe book they have a tab of their ow
 
 ## Placing a base
 
-Hold a Floating Base and right-click a block or a water surface. The base appears where you clicked and faces the way you're looking. It is 5½ blocks long, 4½ blocks wide and 5 blocks tall. If there isn't enough room, nothing happens. Placing a base uses up the item, unless you're in Creative mode.
+Hold a Floating Base and right-click a block or a water surface. The base appears where you clicked and faces the way you're looking. It is 5 blocks long, 5 blocks wide and about 4½ blocks tall. If there isn't enough room, nothing happens. Placing a base uses up the item, unless you're in Creative mode.
 
 If you renamed the item on an anvil, the base keeps that name.
 
@@ -94,17 +94,17 @@ When you get off, you're put just outside the base, on the first safe spot it fi
 A base carries up to **5 players** and **4 other mobs**; server owners can lower these limits (see [Settings](#settings)).
 
 - **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, facing the side windows. When you sit down in one of those seats, your view turns to the window, and it turns along with the base. You can still look around, up to 105° either way.
-- **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. There's room for four horses, and bigger mobs are shrunk to fit.
+- **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. Big mobs, including horses, are shrunk to fit.
 
 **Loading mobs with an FB Ticket.** Mobs only board with a ticket; bumping into a base doesn't load them.
 
 - **Load:** hold an FB Ticket and right-click a mob. It boards the nearest floating base within 16 blocks that has a free mob seat. This uses up one ticket (not in Creative mode); if the mob can't board, you keep the ticket.
 - **Unload:** point at a mob on the lower deck, through the base's windows, and right-click it with a ticket. It gets off at a safe spot beside the base, the same way players do. This also uses up one ticket (not in Creative mode). Right-clicking the base with a ticket while not pointing at a mob does nothing (you don't board it).
 - Tickets work on any mob that fits, including villagers (they don't open their trading screen).
-- **Big mobs shrink to fit.** A mob taller than 2 blocks or wider than 1.4 blocks, such as a camel, iron golem, ravager or ghast, gets smaller when it boards and goes back to its own size when it gets off. A Warden that stays calm for about a minute gets off by itself and burrows away, as it always does.
-- Mobs that can't ride: water mobs, the Ender Dragon and the Wither, mobs carrying a rider, and mobs that also refuse to ride boats, such as the Creaking. Horses, donkeys, mules, pandas and polar bears fit. Nobody can climb onto a mob while it's on the base. A message above your hotbar tells you when a mob can't board or no base is in range.
+- **Big mobs shrink to fit.** A mob taller than 1.9 blocks or wider than 1.1 blocks, such as a horse, camel, iron golem, ravager or ghast, gets smaller when it boards and goes back to its own size when it gets off. A Warden that stays calm for about a minute gets off by itself and burrows away, as it always does.
+- Mobs that can't ride: water mobs, the Ender Dragon and the Wither, mobs carrying a rider, and mobs that also refuse to ride boats, such as the Creaking. Nobody can climb onto a mob while it's on the base. A message above your hotbar tells you when a mob can't board or no base is in range.
 
-The base is 5½ blocks long, 4½ wide and 5 tall, with six paws along each side, from its nose to the tip of its short tail; only the tail and the last pair of paws stick out a little at the back.
+The base is 5 blocks long, 5 wide and about 4½ tall, with six paws along each side, from its nose to the tip of its short tail; only the tail and the last pair of paws stick out a little at the back.
 
 Passengers, players and mobs alike, are safe while they ride:
 
@@ -185,7 +185,7 @@ Any player on board with an **FB Sight** in their main hand can **Ctrl + left cl
 - **Aiming:** hold **Ctrl** and the crosshair changes to a ring with a dot in the middle. Hold the **right mouse button** as well to zoom in 4 times; the view then also turns 4 times more slowly, for finer aim. Both work only in first person.
 - **It curves:** the further you aim away from straight ahead, the wider the curve, and the further away a target has to be to get hit exactly. The driver can only look 105° to either side, so only passengers can fire backwards.
 - **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them.
-- **Keep your distance:** the base only fires when there are no solid blocks within **8 blocks** of it in front, beside, above or below. Blocks straight behind the bus, in a strip 5½ blocks wide, don't matter; blocks behind but off to the side do. So you can't fire on the ground, close to a wall or in a tunnel. Water, lava and plants like grass don't count, but leaves do. Too close, a message says how far the nearest block is.
+- **Keep your distance:** the base only fires when there are no solid blocks within **8 blocks** of it in front, beside, above or below. Blocks straight behind the bus, in a strip 5 blocks wide, don't matter; blocks behind but off to the side do. So you can't fire on the ground, close to a wall or in a tunnel. Water, lava and plants like grass don't count, but leaves do. Too close, a message says how far the nearest block is.
 - **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
