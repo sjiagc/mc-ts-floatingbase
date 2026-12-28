@@ -148,7 +148,7 @@ If you're holding Sneak to sink when the base lands, you stay on board; let go a
 
 To change these keys, open **Options > Controls > Key Binds** and find the **Floating Base** section.
 
-**Immersive view** hides the base's model from you while you're on board, so it doesn't block your view. It turns off when you get off.
+**Immersive view** shows you the base as a green wireframe while you're on board, so it doesn't block your view. Other players still see the whole base. It turns off when you get off.
 
 ## Fuel and electricity
 

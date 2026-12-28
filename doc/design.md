@@ -230,7 +230,7 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 
 ## Client
 
-- **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. It hides the model from its own passengers when immersive view is on.
+- **Renderer:** `FbRenderer` uses the standard upright transform (rotate 180° − yaw, scale −1, translate down 1.501) and the texture `ts:textures/entity/fb/fb.png`. When immersive view is on, the base's own passengers see a wireframe instead of the model: the lines in `FbWireframe`, in green (#00FF00). Other players still see the model.
 - **Key bindings:** `FbKeyBindings` registers Rise (Space), Auto-land (Ctrl+L), Immersive view (Ctrl+I), Control panel (Ctrl+P), Fire Rocket (Ctrl + left click) and Zoom In While Aiming (Ctrl + right button) under the "Floating Base" category. Sinking has no binding of its own; it uses the vanilla Sneak key (see below). Rise and sink only set flags on the ridden base, which the driver's client reads in `drive()`. Ctrl+P sends the `open_panel` payload, and Ctrl + left click the `fire_rocket` payload. The two mouse bindings use their own key context, `WITH_SIGHT`, active only while riding a base with an FB Sight in the main hand: Ctrl is also vanilla's Sprint key, and NeoForge gives a Ctrl + click only to the Ctrl binding, so with `IN_GAME` a player sprinting on foot couldn't attack or use items.
 - **Aiming:** `FbAiming` works while a player on a base, with an FB Sight in the main hand, holds Ctrl in first person.
   - **Crosshair:** it wraps vanilla's crosshair layer and draws `ts:hud/aim_crosshair` instead, with the same inverting pipeline. It checks for F1 (hidden HUD) itself, because vanilla's check is inside the wrapped layer.
@@ -290,8 +290,8 @@ After changing any of them, run `./gradlew runData` and commit the changes under
 
 Textures and the base model are produced by Python scripts in `tools/catbus`. They need only the standard library, since they write their own PNGs.
 
-- **`gen_catbus.py`** defines every part of the bus as a box in `PARTS`. It lays out and paints the texture (`assets/ts/textures/entity/fb/fb.png`, 512 × 1024) and writes `client/render/FbModel.java`.
-  - **To change the model:** edit the script and run `python tools/catbus/gen_catbus.py` from the project root. Don't edit `FbModel.java` by hand.
+- **`gen_catbus.py`** defines every part of the bus as a box in `PARTS`. It lays out and paints the texture (`assets/ts/textures/entity/fb/fb.png`, 512 × 1024) and writes `client/render/FbModel.java` and `client/render/FbWireframe.java`, the wireframe for immersive view.
+  - **To change the model:** edit the script and run `python tools/catbus/gen_catbus.py` from the project root. Don't edit `FbModel.java` or `FbWireframe.java` by hand.
   - **Ears:** triangles defined by the three corners in `EAR_TRIANGLE`, built from 1-pixel rows.
   - **Paws:** six per side, with the end paws lined up with the nose and the tail tip.
   - **Seats and carpets:** drawn where the passenger offsets put the passengers.

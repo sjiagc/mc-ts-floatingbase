@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import ts.mc.fb.entity.FbEntity;
 
 /**
- * Client-only state that isn't saved. Immersive view hides the base's model from its own passengers.
+ * Client-only state that isn't saved. Immersive view shows the base to its own passengers as a wireframe.
  */
 public final class FbClientState {
     private static boolean immersive = false;
