@@ -15,6 +15,7 @@ import ts.mc.fb.setup.FbDataComponents;
 import ts.mc.fb.setup.FbEntities;
 import ts.mc.fb.setup.FbItems;
 import ts.mc.fb.setup.FbMenus;
+import ts.mc.fb.setup.FbParticles;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(FloatingBase.MODID)
@@ -34,6 +35,7 @@ public class FloatingBase {
         FbCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         FbMenus.MENUS.register(modEventBus);
         FbAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        FbParticles.PARTICLE_TYPES.register(modEventBus);
         modEventBus.addListener(FbNetwork::register);
         modContainer.registerConfig(ModConfig.Type.SYNCED, FbConfig.SPEC);
     }

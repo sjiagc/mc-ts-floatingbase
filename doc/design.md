@@ -45,7 +45,7 @@ The mod ID is `ts_floatingbase`. The items, the entity, the recipes and the adva
 
 | Namespace | IDs |
 |---|---|
-| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`, `fb_rocket`, `fb_sight`; entities `fb`, `fb_rocket`; a recipe and an advancement named after each item; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
+| `ts` | Items `fb`, `fb_fuel`, `fb_shrink_ray`, `fb_ticket`, `fb_rocket`, `fb_sight`; entities `fb`, `fb_rocket`; particles `fb_rocket_explosion`, `fb_rocket_explosion_emitter`; a recipe and an advancement named after each item; all textures (`assets/ts/textures`) and item models (`assets/ts/models`, `assets/ts/items`) |
 | `ts_floatingbase` | Menu `panel`, creative tab `fb`, data component `stored_base`, player attachment `player_chests`, payloads `open_panel`, `get_off` and `fire_rocket`, key category `fb`, model layer, config file, translations |
 
 Two details follow from this split:
@@ -62,7 +62,7 @@ Everything is under `src/main/java/ts/mc/fb`.
 | `FloatingBaseClient` | Client entry point: config screen, menu screen, renderer and model layer |
 | `FbConfig` | Synced settings (see [Configuration](#configuration)) |
 | `FbCommonEvents` | Capabilities, dismount rule, passenger safety (damage, visibility, targeting) |
-| `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs`, `FbAttachments` |
+| `setup/` | Registrations: `FbItems`, `FbEntities`, `FbMenus`, `FbDataComponents`, `FbCreativeTabs`, `FbAttachments`, `FbParticles` |
 | `entity/FbEntity` | The base: movement, electricity, passengers, saving, damage, dismounting |
 | `entity/FbRocketEntity` | The FB Rocket in flight |
 | `entity/FbInventory`, `FbFuelInventory` | One 54-slot chest each; the fuel chest also counts and burns fuel |
@@ -198,7 +198,7 @@ When a base is shrunk, the same data is written to a tag with `TagValueOutput` a
 - **Same on both sides:** the firing line is synced entity data (`DATA_FIRING_DIRECTION` and `DATA_FIRING_POINT`), so clients steer the rocket themselves between the server's updates. The synced point is in floats, which are coarse far from the world's origin, so the server steers by its own exact `firingPoint`. A deflection sets the line to the new path.
 - **Position is the centre:** `makeBoundingBox` puts the hitbox around the position instead of above it. `ProjectileUtil` traces blocks from the position, so the trace runs exactly along the firing line.
 - **Movement:** it moves with `setPos` and checks its path with `ProjectileUtil`, so it never collides physically and can start inside the face.
-- **Exploding:** on the first block or entity it hits, or after `LIFETIME` (60 ticks). The explosion has TNT's radius of 4, breaks blocks, and follows the `tnt_explodes` game rule. It's centred 0.1 blocks before the point of impact, so it isn't inside the block that was hit.
+- **Exploding:** on the first block or entity it hits, or after `LIFETIME` (60 ticks). The explosion has TNT's radius of 4, breaks blocks, and follows the `tnt_explodes` game rule. It's centred 0.1 blocks before the point of impact, so it isn't inside the block that was hit. It's green like the trail: `level.explode` is given the mod's own particles from `FbParticles`, vanilla's explosion puffs tinted by `FbRocketExplosionParticles`, so other explosions look as usual.
 - **Its own base:** `canHitEntity` never lets it hit its owner's vehicle or anyone on it. Vanilla only guarantees that until the rocket has cleared them, and this one can curve back.
 - **Out of range:** when its next position isn't entity-ticking, the rocket disappears without exploding. Otherwise it would freeze there, be saved with the chunk, and fly on when a player came near.
 - **Drawing:** `FbRocketRenderer` scales the 21 px model to exactly 1 block and points it along its path. Projectiles' yaw and pitch have the opposite sign to other entities', so its transform differs from `FbRenderer`'s. `shouldRenderAtSqrDistance` draws it up to 160 blocks away; vanilla's rule would stop at about 29 for its size.

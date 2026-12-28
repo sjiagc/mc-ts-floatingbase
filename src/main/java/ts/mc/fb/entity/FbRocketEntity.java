@@ -1,6 +1,7 @@
 package ts.mc.fb.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,10 +10,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
@@ -25,6 +28,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 import ts.mc.fb.setup.FbEntities;
+import ts.mc.fb.setup.FbParticles;
 
 /**
  * A cat's paw with a rocket motor, fired from a base's mouth. It flies to the firing line, the line its shooter was aiming
@@ -58,6 +62,11 @@ public class FbRocketEntity extends Projectile {
     private static final int LIFETIME = 60;
     // Same as vanilla TNT.
     private static final float EXPLOSION_RADIUS = 4.0F;
+    // Flying out from broken blocks: vanilla's smoke, and green flames instead of its white puffs.
+    private static final WeightedList<ExplosionParticleInfo> EXPLOSION_BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
+            .add(new ExplosionParticleInfo(ParticleTypes.COPPER_FIRE_FLAME, 0.5F, 1.0F))
+            .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
+            .build();
     // How far the explosion is moved back from the point of impact, so that it isn't inside the block that was hit.
     private static final double IMPACT_BACKOFF = 0.1;
     // From the centre back to the end of the nozzle: 11 of the model's 21 pixels, which are drawn 1 block long.
@@ -239,11 +248,13 @@ public class FbRocketEntity extends Projectile {
         }
     }
 
-    /** Breaks blocks like TNT. Like TNT, it doesn't explode when the tnt_explodes game rule is off. */
+    /** Breaks blocks like TNT, but looks green. Like TNT, it doesn't explode when the tnt_explodes game rule is off. */
     private void explode(ServerLevel level) {
         discard();
         if (level.getGameRules().get(GameRules.TNT_EXPLODES))
-            level.explode(this, getX(), getY(), getZ(), EXPLOSION_RADIUS, Level.ExplosionInteraction.TNT);
+            level.explode(this, Explosion.getDefaultDamageSource(level, this), null, getX(), getY(), getZ(), EXPLOSION_RADIUS, false,
+                    Level.ExplosionInteraction.TNT, FbParticles.ROCKET_EXPLOSION.get(), FbParticles.ROCKET_EXPLOSION_EMITTER.get(),
+                    EXPLOSION_BLOCK_PARTICLES, SoundEvents.GENERIC_EXPLODE);
     }
 
     @Override
