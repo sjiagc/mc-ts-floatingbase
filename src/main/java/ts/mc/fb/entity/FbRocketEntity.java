@@ -60,6 +60,8 @@ public class FbRocketEntity extends Projectile {
     private static final float EXPLOSION_RADIUS = 4.0F;
     // How far the explosion is moved back from the point of impact, so that it isn't inside the block that was hit.
     private static final double IMPACT_BACKOFF = 0.1;
+    // From the centre back to the end of the nozzle: 11 of the model's 21 pixels, which are drawn 1 block long.
+    private static final double NOZZLE_DISTANCE = 11.0 / 21.0;
     // How far away it's drawn. Vanilla would stop at about 29 blocks for its size.
     private static final double RENDER_DISTANCE = 160.0;
     private static final String NBT_KEY_LIFE = "life";
@@ -76,6 +78,8 @@ public class FbRocketEntity extends Projectile {
     // Server only.
     private Vec3 firingPoint = Vec3.ZERO;
     private int life;
+    // Client only: where the nozzle was a tick ago, for the trail, or null in the first tick.
+    private @Nullable Vec3 lastNozzle;
 
     public FbRocketEntity(EntityType<? extends FbRocketEntity> type, Level level) {
         super(type, level);
@@ -141,7 +145,7 @@ public class FbRocketEntity extends Projectile {
                 return;
             }
         } else {
-            addTrail(movement);
+            addTrail();
             if (hit.getType() != HitResult.Type.MISS) {
                 // Wait at the point of impact for the server's explosion instead of flying on through the target.
                 setPos(hit.getLocation());
@@ -206,12 +210,23 @@ public class FbRocketEntity extends Projectile {
         setFiringLine(position(), getDeltaMovement());
     }
 
-    /** Client only: flame and smoke all along this tick's path, since the rocket moves several blocks a tick. */
-    private void addTrail(Vec3 movement) {
-        int steps = Math.max(1, (int) Math.ceil(movement.length() * 2.0));
+    /**
+     * Client only: green copper flame and smoke all along the path the nozzle covered in the last tick, since the rocket
+     * moves several blocks a tick. Not this tick's path: the rocket is drawn moving along that during the tick, so the
+     * flames would show up in front of it.
+     */
+    private void addTrail() {
+        // The way it points, as set in steer().
+        double pitch = getXRot() * Mth.DEG_TO_RAD;
+        double yaw = getYRot() * Mth.DEG_TO_RAD;
+        Vec3 heading = new Vec3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+        Vec3 nozzle = position().subtract(heading.scale(NOZZLE_DISTANCE));
+        Vec3 path = lastNozzle == null ? Vec3.ZERO : lastNozzle.subtract(nozzle);
+        lastNozzle = nozzle;
+        int steps = Math.max(1, (int) Math.ceil(path.length() * 2.0));
         for (int i = 0; i < steps; ++i) {
-            Vec3 pos = position().add(movement.scale((double) i / steps));
-            level().addParticle(i % 2 == 0 ? ParticleTypes.FLAME : ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0);
+            Vec3 pos = nozzle.add(path.scale((double) i / steps));
+            level().addParticle(i % 2 == 0 ? ParticleTypes.COPPER_FIRE_FLAME : ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0);
         }
     }
 

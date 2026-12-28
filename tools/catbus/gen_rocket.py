@@ -26,8 +26,9 @@ BROWN = (124, 74, 34)
 BROWN_DARK = (92, 52, 22)
 PINK = (232, 132, 132)
 DARK = (58, 56, 54)
-FLAME = (255, 150, 40)
-FLAME_LIGHT = (255, 232, 130)
+# Green like the copper torch's flame, to match the trail (see FbRocketEntity)
+FLAME = (105, 178, 110)
+FLAME_LIGHT = (153, 235, 153)
 
 # ---- Parts: (name, x0, y0, z0, x1, y1, z1, style) -------------------------------------------------------------
 PARTS = [
