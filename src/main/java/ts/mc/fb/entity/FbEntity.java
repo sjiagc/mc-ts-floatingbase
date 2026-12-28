@@ -107,9 +107,9 @@ public class FbEntity extends Entity {
     };
     private static final int FORWARD_FACING_MOBS = 2;
     private static final int CHASER_CHECK_INTERVAL = 10;
-    // Night Vision for players on board: refreshed every 10 seconds, lasting 20 seconds.
+    // Night Vision for players on board: refreshed every 10 seconds, lasting 30 seconds.
     private static final int NIGHT_VISION_REFRESH_INTERVAL = 200;
-    private static final int NIGHT_VISION_DURATION = 400;
+    private static final int NIGHT_VISION_DURATION = 600;
     // Auto-landing comes down at sinking speed, then slows to this (blocks per tick) for the last stretch.
     private static final float AUTO_LAND_FINAL_SPEED = 0.15F;
     private static final double AUTO_LAND_SLOWDOWN_DISTANCE = 1.5;
@@ -448,10 +448,9 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * Players on board see in the dark. The effect is refreshed every 10 seconds with 20 seconds' worth, so it is
-     * renewed just as it reaches its flickering last 10 seconds. It is hidden (no particles, no icon) and marked
-     * ambient, which potions never are, so
-     * removePassenger can tell it apart from a Night Vision potion the player drank.
+     * Players on board see in the dark. The effect is refreshed every 10 seconds with 30 seconds' worth, so it
+     * stays well clear of its last 10 seconds, when it flickers, even if the server lags. It is hidden (no particles,
+     * no icon) and marked ambient, which potions never are, so removePassenger can tell it apart from a Night Vision potion the player drank.
      */
     private void giveNightVision() {
         for (Entity passenger : getPassengers()) {
