@@ -17,6 +17,7 @@ Previous: [Client](07-client.md) · [Contents](spec.md) · Next: [Art](09-art.md
 | `maxPlayerPassengers` | 5 | 1 to 5 | Whole | Maximum number of players on one base. |
 | `maxOtherPassengers` | 4 | 0 to 4 | Whole | Maximum number of non-player mobs on one base. |
 | `gaugeFull` | 2,000 | 1 to 1,000,000 | Whole | Electricity shown as a full gauge on the control panel. More than this still shows as full. |
+| `rocketClearance` | 8 | 0 to 16 | Whole | The base only fires rockets with no solid block closer than this many blocks, except straight behind it. 0 turns this off. |
 
 The passenger limits can't go above the number of seats in the model.
 
@@ -24,7 +25,7 @@ The passenger limits can't go above the number of seats in the model.
 
 ## Texts
 
-**CFG-4.** The mod has English texts only (`en_us`). They are generated ([PLT-11](01-platform.md#data-generation)). The 64 texts are listed here with their full keys; other chapters shorten the message keys, for example `fuel.low` for `message.ts_floatingbase.fuel.low`. `%s` stands for a value, filled in from left to right.
+**CFG-4.** The mod has English texts only (`en_us`). They are generated ([PLT-11](01-platform.md#data-generation)). The 65 texts are listed here with their full keys; other chapters shorten the message keys, for example `fuel.low` for `message.ts_floatingbase.fuel.low`. `%s` stands for a value, filled in from left to right.
 
 ### Items, entities and tab
 
@@ -120,6 +121,7 @@ The passenger limits can't go above the number of seats in the model.
 | `ts_floatingbase.configuration.maxOtherPassengers` | Max Other Mobs |
 | `ts_floatingbase.configuration.maxPlayerPassengers` | Max Players |
 | `ts_floatingbase.configuration.rechargeBelow` | Recharge Below |
+| `ts_floatingbase.configuration.rocketClearance` | Rocket Clearance |
 | `ts_floatingbase.configuration.section.ts_floatingbase.synced.toml` | Floating Base Settings |
 | `ts_floatingbase.configuration.section.ts_floatingbase.synced.toml.title` | Floating Base Settings |
 | `ts_floatingbase.configuration.title` | Floating Base Settings |

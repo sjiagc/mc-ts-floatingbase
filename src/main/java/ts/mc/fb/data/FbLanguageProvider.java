@@ -83,5 +83,6 @@ public class FbLanguageProvider extends LanguageProvider {
         add("ts_floatingbase.configuration.maxPlayerPassengers", "Max Players");
         add("ts_floatingbase.configuration.maxOtherPassengers", "Max Other Mobs");
         add("ts_floatingbase.configuration.gaugeFull", "Gauge Full At");
+        add("ts_floatingbase.configuration.rocketClearance", "Rocket Clearance");
     }
 }

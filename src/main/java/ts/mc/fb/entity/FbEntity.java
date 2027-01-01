@@ -121,8 +121,6 @@ public class FbEntity extends Entity {
     private static final int ROCKET_COOLDOWN = 10;
     // Electricity each rocket costs, however many are on board.
     private static final float ROCKET_ELECTRICITY = 20.0F;
-    // Rockets are only fired with no solid block closer to the hitbox than this, except straight behind.
-    private static final double ROCKET_CLEARANCE = 8.0;
     // Driving and turning speed in water (at the surface too) and in lava, relative to air and land. The electricity
     // cost per block and per degree goes up by the same factor (see chargeElectricityForMovement).
     private static final float WATER_SPEED_MULTIPLIER = 1.0F / 1.5F;
@@ -219,7 +217,7 @@ public class FbEntity extends Entity {
      * Ctrl + left click from a player on board: fires one FB Rocket from the rocket chest. It leaves the cat's mouth
      * straight ahead and ends up flying along that player's line of sight at this moment (see {@link FbRocketEntity}).
      * Costs {@link #ROCKET_ELECTRICITY} electricity. Without that, without a rocket, or with a block closer than
-     * {@link #ROCKET_CLEARANCE}, the player gets a message instead.
+     * {@link FbConfig#ROCKET_CLEARANCE}, the player gets a message instead.
      * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored, and so are clicks without an FB Sight
      * (see {@link #canFireRockets}), which the client doesn't normally send.
      */
@@ -244,11 +242,12 @@ public class FbEntity extends Entity {
                     Math.round(ROCKET_ELECTRICITY), (int) getElectricity()));
             return;
         }
-        double clearance = distanceToNearestBlock(ROCKET_CLEARANCE);
-        if (clearance < ROCKET_CLEARANCE) {
+        int clearance = FbConfig.ROCKET_CLEARANCE.getAsInt();
+        double distance = distanceToNearestBlock(clearance);
+        if (distance < clearance) {
             // Rounded down, so that it never shows the needed distance itself.
             player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.fire_rocket.too_close",
-                    String.format(Locale.ROOT, "%.1f", Math.floor(clearance * 10.0) / 10.0), Math.round(ROCKET_CLEARANCE)));
+                    String.format(Locale.ROOT, "%.1f", Math.floor(distance * 10.0) / 10.0), clearance));
             return;
         }
         chest.removeItem(slot, 1);

@@ -46,7 +46,7 @@ Unless a test says otherwise, use Survival mode, default settings and the defaul
 | AT-16 | Put items in chest 3, then open the panel of another base; die and look again | The items are there each time | PNL-3 |
 | AT-17 | Put a hopper with fuel, rockets and stone above a base, and one below it | Fuel and rockets go to their chests, stone stays; items come out rockets first | PNL-14, PNL-15 |
 | AT-18 | Fire in the open air at a distant block, straight ahead and to the side | The rocket leaves the mouth, turns, and hits exactly what was under the crosshair | RKT-7, RKT-10, RKT-12 |
-| AT-19 | Try to fire on the ground, 7 blocks from a wall in front, and with a wall straight behind | Refused; refused with the distance; fires | RKT-3, RKT-4, RKT-5 |
+| AT-19 | Try to fire on the ground, 7 blocks from a wall in front, and with a wall straight behind; set `rocketClearance` to 0 and fire on the ground | Refused; refused with the distance; fires; fires | RKT-3, RKT-4, RKT-5, CFG-2 |
 | AT-20 | Fire without a rocket, with less than 20 electricity, without the sight, and by clicking fast | Two messages; nothing; at most one rocket every half second | RKT-2, RKT-6 |
 | AT-21 | Fire backwards from a window seat, and into the sky | It passes through your own base without harm; in the sky it explodes after 3 seconds | RKT-13, RKT-16, RKT-19 |
 | AT-22 | Watch a rocket from the side, and explode TNT next to where it lands | A green flame starts at the nozzle, never in front of it; the rocket's explosion is green and the TNT's isn't | RKT-22, RKT-24 |

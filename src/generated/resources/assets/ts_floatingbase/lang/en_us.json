@@ -50,6 +50,7 @@
   "ts_floatingbase.configuration.maxOtherPassengers": "Max Other Mobs",
   "ts_floatingbase.configuration.maxPlayerPassengers": "Max Players",
   "ts_floatingbase.configuration.rechargeBelow": "Recharge Below",
+  "ts_floatingbase.configuration.rocketClearance": "Rocket Clearance",
   "ts_floatingbase.configuration.section.ts_floatingbase.synced.toml": "Floating Base Settings",
   "ts_floatingbase.configuration.section.ts_floatingbase.synced.toml.title": "Floating Base Settings",
   "ts_floatingbase.configuration.title": "Floating Base Settings",

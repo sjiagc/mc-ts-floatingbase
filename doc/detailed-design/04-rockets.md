@@ -27,9 +27,9 @@ sequenceDiagram
 ## Firing
 
 - **`canFireRockets`** is the single test for "on a base with an FB Sight". The server uses it before firing, and the client for aiming and the key context ([RKT-1](../spec/05-rockets.md#firing)).
-- **`fireRocket`** makes the checks in the order of [RKT-2](../spec/05-rockets.md#firing). Clearance comes last because it looks at thousands of blocks.
+- **`fireRocket`** makes the checks in the order of [RKT-2](../spec/05-rockets.md#firing). Clearance comes last because it looks at thousands of blocks. That is also why the setting stops at 16.
 - **Cooldown:** `lastRocketFired` starts at −`ROCKET_COOLDOWN`. `Long.MIN_VALUE` would overflow in the subtraction and block every shot.
-- **Clearance:** `distanceToNearestBlock` goes through `getBlockCollisions`, so what counts is what a rocket can hit ([RKT-3](../spec/05-rockets.md#firing)). `isBehind` works in the base's own directions, along and across, and adds how far the block reaches in each ([RKT-4](../spec/05-rockets.md#firing)).
+- **Clearance:** the distance is `FbConfig.ROCKET_CLEARANCE`, and 0 always passes, because no distance is below it. `distanceToNearestBlock` goes through `getBlockCollisions`, so what counts is what a rocket can hit ([RKT-3](../spec/05-rockets.md#firing)). `isBehind` works in the base's own directions, along and across, and adds how far the block reaches in each ([RKT-4](../spec/05-rockets.md#firing)).
 - **Launch point:** `MOUTH_OFFSET` is written with the model coordinates it comes from ([RKT-7](../spec/05-rockets.md#firing)).
 
 ## Flight

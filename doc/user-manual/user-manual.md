@@ -193,7 +193,7 @@ Any player on board with an **FB Sight** in their main hand can **Ctrl + left cl
 - **Aiming:** hold **Ctrl** and the crosshair changes to a ring with a dot in the middle. Hold the **right mouse button** as well to zoom in 4 times; the view then also turns 4 times more slowly, for finer aim. Both work only in first person.
 - **It curves:** the further you aim away from straight ahead, the wider the curve, and the further away a target has to be to get hit exactly. The driver can only look 105° to either side, so only passengers can fire backwards.
 - **The base is safe:** your rocket passes through your own base and everyone on it, and its explosion can't hurt or push them.
-- **Keep your distance:** the base only fires when there are no solid blocks within **8 blocks** of it in front, beside, above or below. Blocks straight behind the bus, in a strip 5 blocks wide, don't matter; blocks behind but off to the side do. So you can't fire on the ground, close to a wall or in a tunnel. Water, lava and plants like grass don't count, but leaves do. Too close, a message says how far the nearest block is.
+- **Keep your distance:** the base only fires when there are no solid blocks within **8 blocks** of it in front, beside, above or below. Blocks straight behind the bus, in a strip 5 blocks wide, don't matter; blocks behind but off to the side do. So you can't fire on the ground, close to a wall or in a tunnel. Water, lava and plants like grass don't count, but leaves do. Too close, a message says how far the nearest block is. The distance can be changed or turned off with `rocketClearance` in the [settings](#settings).
 - **Load it first:** open the control panel, click **Rocket** (under **Fuel**) and put FB Rockets in. When there are none left, a message says so.
 - **It costs electricity:** each rocket uses 20 electricity, however many are on board. Without enough, a message says how much is needed.
 - **Half a second between rockets:** a base fires at most one rocket every half second, however fast you or other passengers click. Extra clicks are ignored.
@@ -238,3 +238,4 @@ The settings are in `config/ts_floatingbase-synced.toml`. To use different setti
 | `maxPlayerPassengers` | 5 | Most players on one base (1 to 5) |
 | `maxOtherPassengers` | 4 | Most other mobs on one base (0 to 4) |
 | `gaugeFull` | 2000 | Electricity shown as a full gauge on the control panel |
+| `rocketClearance` | 8 | How far solid blocks must be away to fire rockets, in blocks (0 to 16). 0 turns this off, so the base also fires on the ground and next to walls |
