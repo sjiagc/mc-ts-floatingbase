@@ -38,7 +38,7 @@ public final class FbConfig {
             .defineInRange("gaugeFull", 2000, 1, 1_000_000);
 
     public static final ModConfigSpec.IntValue ROCKET_CLEARANCE = BUILDER
-            .comment("The base only fires rockets with no solid block closer than this many blocks, except straight behind it. 0 turns this off.")
+            .comment("The base only fires rockets with no solid block closer than this many blocks on the side the player aims at. 0 turns this off.")
             .defineInRange("rocketClearance", 8, 0, 16);
 
     public static final ModConfigSpec SPEC = BUILDER.build();

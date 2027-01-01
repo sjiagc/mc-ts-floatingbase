@@ -17,7 +17,7 @@ Previous: [Client](07-client.md) · [Contents](spec.md) · Next: [Art](09-art.md
 | `maxPlayerPassengers` | 5 | 1 to 5 | Whole | Maximum number of players on one base. |
 | `maxOtherPassengers` | 4 | 0 to 4 | Whole | Maximum number of non-player mobs on one base. |
 | `gaugeFull` | 2,000 | 1 to 1,000,000 | Whole | Electricity shown as a full gauge on the control panel. More than this still shows as full. |
-| `rocketClearance` | 8 | 0 to 16 | Whole | The base only fires rockets with no solid block closer than this many blocks, except straight behind it. 0 turns this off. |
+| `rocketClearance` | 8 | 0 to 16 | Whole | The base only fires rockets with no solid block closer than this many blocks on the side the player aims at. 0 turns this off. |
 
 The passenger limits can't go above the number of seats in the model.
 

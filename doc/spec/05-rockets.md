@@ -14,15 +14,15 @@ Previous: [Passengers](04-passengers.md) · [Contents](spec.md) · Next: [Panel 
 | 2 | At least 10 ticks since this base's last rocket, whoever fired it | None |
 | 3 | The rocket chest holds an FB Rocket | `fire_rocket.no_rocket` |
 | 4 | The base has at least 20 electricity | `fire_rocket.no_power`, with 20 and the electricity left |
-| 5 | No block is too close (RKT-3) | `fire_rocket.too_close`, with the distance and the clearance |
+| 5 | No block is too close on the side aimed at (RKT-3) | `fire_rocket.too_close`, with the distance and the clearance |
 
 The distance in the last message has one decimal and is rounded down, so it never shows the clearance itself. The cooldown isn't saved, and the first shot must never be blocked by it.
 
-**RKT-3. Clearance.** No block may be closer to the base's hitbox than the setting `rocketClearance` ([CFG-2](08-settings-and-texts.md#settings)), 8 blocks by default, measured in a straight line from box to box. Only blocks with a collision shape count, so water, lava and plants don't. At 0 there is no such check. **Why:** 8 is twice the explosion's radius; it protects the surroundings.
+**RKT-3. Clearance.** The side aimed at is the axis direction (up, down, north, south, east or west) closest to the shooter's view: the one of x, y and z with the largest absolute value, with its sign. On that side, no block may be closer to the base's hitbox than the setting `rocketClearance` ([CFG-2](08-settings-and-texts.md#settings)), 8 blocks by default, measured along the axis. At 0 there is no such check. **Why:** 8 is twice the explosion's radius; it protects the surroundings of the base.
 
-**RKT-4.** Blocks **straight behind** the base don't count: those entirely past the back end, with no part past either side. The ends and sides are the hitbox's (2.5 blocks from the middle), turned to the base's yaw, with a tolerance of 0.001 for rounding. Blocks behind but off to the side count.
+**RKT-4.** Only blocks straight ahead of that side of the hitbox count, in an area as wide and high as the side, with a tolerance of 0.001 for rounding. Only blocks with a collision shape count, so water, lava and plants don't. Blocks on the other sides never count, nor do blocks inside the hitbox that don't stick out on this side.
 
-**RKT-5.** On the ground a base therefore can't fire, unless the clearance is 0.
+**RKT-5.** So a base on the ground can fire level or upwards, but not when the view is mostly downwards. The rocket always leaves through the mouth (RKT-7), so when a passenger aims to the side or backwards, a wall close in front of the bus isn't checked and can be hit. This is accepted.
 
 **RKT-6.** A shot takes one FB Rocket from the first slot that has one and 20 electricity, however many are on board. That is about one second of driving at full speed with one passenger.
 

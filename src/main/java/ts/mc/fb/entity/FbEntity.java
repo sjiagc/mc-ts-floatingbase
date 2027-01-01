@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -217,7 +218,7 @@ public class FbEntity extends Entity {
      * Ctrl + left click from a player on board: fires one FB Rocket from the rocket chest. It leaves the cat's mouth
      * straight ahead and ends up flying along that player's line of sight at this moment (see {@link FbRocketEntity}).
      * Costs {@link #ROCKET_ELECTRICITY} electricity. Without that, without a rocket, or with a block closer than
-     * {@link FbConfig#ROCKET_CLEARANCE}, the player gets a message instead.
+     * {@link FbConfig#ROCKET_CLEARANCE} on the side the player aims at, the player gets a message instead.
      * Clicks within {@link #ROCKET_COOLDOWN} ticks of the last rocket are ignored, and so are clicks without an FB Sight
      * (see {@link #canFireRockets}), which the client doesn't normally send.
      */
@@ -243,7 +244,7 @@ public class FbEntity extends Entity {
             return;
         }
         int clearance = FbConfig.ROCKET_CLEARANCE.getAsInt();
-        double distance = distanceToNearestBlock(clearance);
+        double distance = distanceToNearestBlock(Direction.getApproximateNearest(player.getLookAngle()), clearance);
         if (distance < clearance) {
             // Rounded down, so that it never shows the needed distance itself.
             player.sendOverlayMessage(Component.translatable("message.ts_floatingbase.fire_rocket.too_close",
@@ -260,41 +261,26 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * How far the hitbox is from the nearest block that a rocket would hit: blocks with a collision shape, so not water,
-     * lava or plants. Skips blocks straight behind the base (see {@link #isBehind}). Returns {@code maxDistance} when there's none
-     * closer.
+     * How far the hitbox's side facing {@code direction} is from the nearest block straight ahead of it, as wide and high as
+     * that side. Only counts blocks that a rocket would hit: ones with a collision shape, so not water, lava or plants.
+     * Returns {@code maxDistance} when there's none closer.
      */
-    private double distanceToNearestBlock(double maxDistance) {
+    private double distanceToNearestBlock(Direction direction, double maxDistance) {
         AABB box = getBoundingBox();
-        double nearestSqr = maxDistance * maxDistance;
-        Vec3 forward = Vec3.directionFromRotation(0.0F, getYRot());
-        for (VoxelShape shape : level().getBlockCollisions(this, box.inflate(maxDistance))) {
+        Direction.Axis axis = direction.getAxis();
+        boolean positive = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+        double nearest = maxDistance;
+        // A little smaller, so that rounding doesn't make it touch the ground or a wall it's standing against.
+        AABB area = box.deflate(1.0E-3).expandTowards(direction.getUnitVec3().scale(maxDistance));
+        for (VoxelShape shape : level().getBlockCollisions(this, area)) {
             AABB block = shape.bounds();
-            double distanceSqr = box.distanceToSqr(block);
-            if (distanceSqr < nearestSqr && !isBehind(block, forward))
-                nearestSqr = distanceSqr;
+            double start = positive ? block.min(axis) - box.max(axis) : box.min(axis) - block.max(axis);
+            double end = positive ? block.max(axis) - box.max(axis) : box.min(axis) - block.min(axis);
+            // Blocks that are inside the hitbox and don't stick out on this side aren't ahead of it.
+            if (end > 1.0E-3)
+                nearest = Math.min(nearest, Math.max(0.0, start));
         }
-        return Math.sqrt(nearestSqr);
-    }
-
-    /**
-     * Whether a block is straight behind the base: all of it past the back end, and no part of it past either side.
-     * {@code forward} is the way the base faces. The ends and sides are the hitbox's, turned to face that way.
-     */
-    private boolean isBehind(AABB block, Vec3 forward) {
-        // From the base's middle to the block's, along the base and across it.
-        double dx = (block.minX + block.maxX) / 2.0 - getX();
-        double dz = (block.minZ + block.maxZ) / 2.0 - getZ();
-        double along = forward.x * dx + forward.z * dz;
-        double across = forward.x * dz - forward.z * dx;
-        // How far the block reaches from its middle in those two directions.
-        double halfX = block.getXsize() / 2.0;
-        double halfZ = block.getZsize() / 2.0;
-        double reachAlong = Math.abs(forward.x) * halfX + Math.abs(forward.z) * halfZ;
-        double reachAcross = Math.abs(forward.x) * halfZ + Math.abs(forward.z) * halfX;
-        double halfWidth = getBbWidth() / 2.0;
-        // The margin is for rounding, for blocks exactly in line with an end or a side.
-        return along + reachAlong <= -halfWidth + 1.0E-3 && Math.abs(across) + reachAcross <= halfWidth + 1.0E-3;
+        return nearest;
     }
 
     // ---- Electricity -------------------------------------------------------------------------------------------
