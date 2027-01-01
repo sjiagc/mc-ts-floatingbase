@@ -1,0 +1,5 @@
+{
+  // For editors. The types are in mc-ts-bot, expected next to this repository. Running the plugin doesn't need this.
+  "extends": "../../mc-ts-bot/tsconfig.json",
+  "include": ["."]
+}

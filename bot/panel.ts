@@ -1,6 +1,10 @@
-'use strict'
-
 // The control panel of a floating base (FbPanelMenu). It shows one chest at a time.
+
+import type { Bot, Item } from 'mc-ts-bot'
+
+type Window = NonNullable<Bot['currentWindow']>
+/** The base's fuel or rocket chest, or 1 to 9 of the bot's own. */
+export type Chest = 'fuel' | 'rocket' | number
 
 const PANEL = 'ts_floatingbase:panel'
 
@@ -8,7 +12,7 @@ const PANEL = 'ts_floatingbase:panel'
 const CHESTS = { fuel: 0, rocket: 1 }
 const FIRST_PLAYER_CHEST = 2
 const PLAYER_CHESTS = 9
-const ONLY_ITEM = { [CHESTS.fuel]: 'ts:fb_fuel', [CHESTS.rocket]: 'ts:fb_rocket' }
+const ONLY_ITEM: Record<number, string> = { [CHESTS.fuel]: 'ts:fb_fuel', [CHESTS.rocket]: 'ts:fb_rocket' }
 const DATA_SELECTED = 0
 const DATA_FUEL = 1
 const CHEST_SLOTS = 54
@@ -16,32 +20,32 @@ const PLAYER_SLOTS = 36
 
 const TIMEOUT_TICKS = 60
 
-class Panel {
-  #bot
-  #data = new Map()
-  #window = null
+export class Panel {
+  #bot: Bot
+  #data = new Map<number, number>()
+  #openWindow: Window | null = null
 
-  constructor (bot) { this.#bot = bot }
+  constructor (bot: Bot) { this.#bot = bot }
 
   /** Runs `request`, which asks the server for the panel, and returns it when it's open. */
-  static async open (bot, request) {
+  static async open (bot: Bot, request: () => void): Promise<Panel> {
     const panel = new Panel(bot)
-    const onData = ({ windowId, property, value }) => {
-      if (!panel.#window || windowId === panel.#window.id) panel.#data.set(property, value)
+    const onData = ({ windowId, property, value }: { windowId: number, property: number, value: number }) => {
+      if (!panel.#openWindow || windowId === panel.#openWindow.id) panel.#data.set(property, value)
     }
-    const onOpen = (window) => { if (window.type === PANEL) panel.#window = window }
+    const onOpen = (window: Window) => { if (window.type === PANEL) panel.#openWindow = window }
     const stop = () => {
       bot._client.off('craft_progress_bar', onData)
       bot.off('windowOpen', onOpen)
       bot.off('windowClose', onClose)
     }
-    const onClose = (window) => { if (window === panel.#window) stop() }
+    const onClose = (window: Window) => { if (window === panel.#openWindow) stop() }
     bot._client.on('craft_progress_bar', onData)
     bot.on('windowOpen', onOpen)
     bot.on('windowClose', onClose)
     request()
     try {
-      await panel.#until(() => panel.#window && panel.#data.has(DATA_SELECTED) && panel.#data.has(DATA_FUEL), "The control panel didn't open")
+      await panel.#until(() => panel.#openWindow !== null && panel.#data.has(DATA_SELECTED) && panel.#data.has(DATA_FUEL), "The control panel didn't open")
     } catch (error) {
       stop()
       throw error
@@ -50,15 +54,20 @@ class Panel {
   }
 
   /** FB Fuel in the fuel chest, whichever chest is shown. */
-  get fuelCount () { return this.#data.get(DATA_FUEL) }
+  get fuelCount (): number { return this.#data.get(DATA_FUEL) ?? 0 }
+
+  get #window (): Window {
+    if (!this.#openWindow) throw new Error("The control panel isn't open")
+    return this.#openWindow
+  }
 
   /** The items in the chest that's shown. */
-  items () { return this.#window.slots.slice(0, CHEST_SLOTS).filter(Boolean) }
+  items (): Item[] { return this.#window.slots.slice(0, CHEST_SLOTS).filter(item => item !== null) }
 
   /** Shows a chest: 'fuel' or 'rocket' of the base, or 1 to 9 of the bot's own. */
-  async select (chest) {
-    const isOwn = Number.isInteger(chest) && chest >= 1 && chest <= PLAYER_CHESTS
-    const id = isOwn ? FIRST_PLAYER_CHEST + chest - 1 : CHESTS[chest]
+  async select (chest: Chest): Promise<void> {
+    const isOwn = typeof chest === 'number' && Number.isInteger(chest) && chest >= 1 && chest <= PLAYER_CHESTS
+    const id = isOwn ? FIRST_PLAYER_CHEST + chest - 1 : CHESTS[chest as keyof typeof CHESTS]
     if (id === undefined) throw new Error(`Not a chest: ${chest}`)
     if (this.#data.get(DATA_SELECTED) === id) return
     this.#bot._client.write('enchant_item', { windowId: this.#window.id, enchantment: id }) // any menu's button click
@@ -67,31 +76,29 @@ class Panel {
   }
 
   /** Moves items from the bot's inventory into the chest that's shown. */
-  async deposit (name, count) {
-    const only = ONLY_ITEM[this.#data.get(DATA_SELECTED)]
+  async deposit (name: string, count: number): Promise<void> {
+    const only = ONLY_ITEM[this.#data.get(DATA_SELECTED) ?? -1]
     if (only && only !== name) throw new Error(`This chest only takes ${only}`)
     await this.#transfer(name, count, CHEST_SLOTS, CHEST_SLOTS + PLAYER_SLOTS, 0, CHEST_SLOTS)
   }
 
   /** Moves items from the chest that's shown into the bot's inventory. */
-  async withdraw (name, count) {
+  async withdraw (name: string, count: number): Promise<void> {
     await this.#transfer(name, count, 0, CHEST_SLOTS, CHEST_SLOTS, CHEST_SLOTS + PLAYER_SLOTS)
   }
 
-  close () { this.#bot.closeWindow(this.#window) }
+  close (): void { this.#bot.closeWindow(this.#window) }
 
-  async #transfer (name, count, sourceStart, sourceEnd, destStart, destEnd) {
+  async #transfer (name: string, count: number, sourceStart: number, sourceEnd: number, destStart: number, destEnd: number): Promise<void> {
     const item = this.#bot.registry.itemsByName[name]
     if (!item) throw new Error(`There is no item ${name}`)
     await this.#bot.transfer({ window: this.#window, itemType: item.id, metadata: null, count, sourceStart, sourceEnd, destStart, destEnd })
   }
 
-  async #until (condition, problem) {
+  async #until (condition: () => boolean, problem: string): Promise<void> {
     for (let tick = 0; !condition(); ++tick) {
       if (tick >= TIMEOUT_TICKS) throw new Error(problem)
       await this.#bot.waitForTicks(1)
     }
   }
 }
-
-module.exports = { Panel }

@@ -1,17 +1,18 @@
-'use strict'
-
 // Tests of this bot plugin, run by mc-ts-bot: `npm run test-plugin -- <this mod>/bot`. See doc/spec/bot.md.
 
-const assert = require('node:assert/strict')
-const path = require('node:path')
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import type { Entity, Item } from 'mc-ts-bot'
+import type { Kit, PluginTest } from 'mc-ts-bot/test/harness/kit.ts'
+import type {} from '../actions.ts'
 
-const PLUGIN = path.join(__dirname, '..')
+const PLUGIN = path.join(import.meta.dirname, '..')
 
-module.exports = (kit, test) => {
+export default (kit: Kit, test: PluginTest): void => {
   const { FLOOR, GROUND, Vec3, server } = kit
 
   /** Places a base 4 blocks from the bot, gets on and fills its fuel chest. */
-  async function fuelledBase (fuel) {
+  async function fuelledBase (fuel: number): Promise<Entity> {
     const { floatingBase } = kit.bot
     const base = await floatingBase.place(kit.block(0, GROUND, 4))
     await floatingBase.board(base)
@@ -22,7 +23,7 @@ module.exports = (kit, test) => {
     return base
   }
 
-  const positionOnServer = async () => (await kit.data('entity @e[type=ts:fb,limit=1]', 'Pos')).match(/-?[\d.]+/g).map(Number)
+  const positionOnServer = async () => (await kit.data('entity @e[type=ts:fb,limit=1]', 'Pos')).match(/-?[\d.]+/g)?.map(Number) ?? []
 
   test('BT-2: fuel, flight, a rocket, landing', async () => {
     await kit.field('ts:fb', 'ts:fb_fuel 32', 'ts:fb_rocket 8', 'ts:fb_sight')
@@ -93,18 +94,20 @@ module.exports = (kit, test) => {
     await server.command(`summon pig ${x + 1} ${FLOOR} ${z + 1} {NoAI:1b}`)
     await kit.settle()
     const pig = bot.nearestEntity(({ name }) => name === 'pig')
+    assert.ok(pig)
     await fb.useTicket(pig)
     assert.equal(pig.vehicle, base)
     await assert.rejects(fb.shrink(base), /Can't shrink/)
     await server.command('kill @e[type=pig]')
     await bot.waitForTicks(25)
 
-    const dropped = new Promise(resolve => bot.on('itemDrop', entity => {
-      if (entity.getDroppedItem()?.name === 'ts:fb') resolve(entity.getDroppedItem())
+    const dropped = new Promise<Item>(resolve => bot.on('itemDrop', entity => {
+      const item = entity.getDroppedItem()
+      if (item?.name === 'ts:fb') resolve(item)
     }))
     await fb.shrink(base)
     const item = await dropped
-    assert.ok(item.components.some(({ type }) => type === 'ts_floatingbase:stored_base'))
+    assert.ok(item.components.some(({ type }: { type: string }) => type === 'ts_floatingbase:stored_base'))
   })
 
   test('BT-5: on water, with a passenger', async () => {
@@ -141,7 +144,7 @@ module.exports = (kit, test) => {
     const { mods } = kit
     const bot = kit.create('Lone', { mods: mods.filter(folder => path.resolve(folder) !== PLUGIN) })
     const left = new Promise(resolve => bot.once('end', resolve))
-    const error = await new Promise(resolve => bot.once('error', resolve))
+    const error = await new Promise<Error>(resolve => bot.once('error', resolve))
     bot.on('error', () => {}) // the server closes the connection too
     await left
     for (const channel of ['open_panel', 'get_off', 'fire_rocket']) assert.match(error.message, new RegExp(`ts_floatingbase:${channel}`))

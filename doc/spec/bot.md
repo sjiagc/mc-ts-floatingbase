@@ -8,11 +8,12 @@ This describes the `bot` folder completely enough to generate it. The folder is 
 |---|---|
 | `README.md` | How to use the plugin |
 | `plugin.json` | The data, BOT-2 |
-| `actions.js` | `bot.floatingBase`, except what the next two files do |
-| `pilot.js` | The movement of a base, BOT-12 to BOT-17. It knows nothing of the bot, only how to look up blocks |
-| `panel.js` | The control panel, BOT-26 to BOT-30 |
-| `examples/commands.js` | The example script, BOT-31 |
-| `test/floating-base.js` | The tests BT-2 to BT-6 |
+| `actions.ts` | `bot.floatingBase`, except what the next two files do |
+| `pilot.ts` | The movement of a base, BOT-12 to BOT-17. It knows nothing of the bot, only how to look up blocks |
+| `panel.ts` | The control panel, BOT-26 to BOT-30 |
+| `examples/commands.ts` | The example script, BOT-31 |
+| `test/floating-base.ts` | The tests BT-2 to BT-6 |
+| `package.json`, `tsconfig.json` | As [mc-ts-bot specifies](https://github.com/sjiagc/mc-ts-bot/blob/HEAD/doc/spec/02-mod-data.md#the-folder) |
 
 ## Data
 
@@ -22,7 +23,7 @@ This describes the `bot` folder completely enough to generate it. The folder is 
 {
   "id": "ts_floatingbase",
   "dependencies": ["ts_common"],
-  "actions": "actions.js",
+  "actions": "actions.ts",
   "resources": ["../src/main/resources", "../src/generated/resources"],
   "items": {
     "ts:fb": { "stackSize": 1 },
@@ -49,7 +50,7 @@ The three messages have no content.
 
 ## Bases
 
-**BOT-3.** `actions.js` exports the name `floatingBase`. Its object has the members below. All functions that wait for the server use `context.expect` of mc-ts-bot, so they fail after 3 seconds with the mod's message, if there was one. Those that need an item put it in the bot's hand first, and fail if the bot has none.
+**BOT-3.** `actions.ts` exports the name `floatingBase`, and adds its type to those of mc-ts-bot. Its object has the members below. All functions that wait for the server use `context.expect` of mc-ts-bot, so they fail after 3 seconds with the mod's message, if there was one. Those that need an item put it in the bot's hand first, and fail if the bot has none.
 
 **BOT-4.** These tell about bases:
 
@@ -176,17 +177,17 @@ It's afloat if there's water at its position, and neither water nor a block with
 
 ## Example script
 
-**BOT-31.** `examples/commands.js` lets the bot's owner (`owner` in its entry in the configuration) command it in chat: `!board`, `!fly <x> <y> <z>`, `!land`, `!stop` and `!off`. The bot answers "Done: " and the command when it's done, or with the error. It ignores everyone else.
+**BOT-31.** `examples/commands.ts` lets the bot's owner (`owner` in its entry in the configuration) command it in chat: `!board`, `!fly <x> <y> <z>`, `!land`, `!stop` and `!off`. The bot answers "Done: " and the command when it's done, or with the error. It ignores everyone else.
 
 ## Kept in step with the mod
 
 | What | Class | File in `bot` |
 |---|---|---|
 | Items, entities, messages, component, menu | `FbItems`, `FbEntities`, `FbEntity`, `FbRocketEntity`, `FbNetwork`, `FbDataComponents`, `FbMenus` | `plugin.json` |
-| Seats, 105° view limit | `FbEntity` | `actions.js` |
-| Movement rules | `FbEntity` | `pilot.js` |
-| Chest numbers, the items each chest takes, data values | `FbPanelMenu` | `panel.js` |
-| Turning speed | `FbConfig` | `actions.js`; the default is in `pilot.js` |
+| Seats, 105° view limit | `FbEntity` | `actions.ts` |
+| Movement rules | `FbEntity` | `pilot.ts` |
+| Chest numbers, the items each chest takes, data values | `FbPanelMenu` | `panel.ts` |
+| Turning speed | `FbConfig` | `actions.ts`; the default is in `pilot.ts` |
 
 ## Tests
 

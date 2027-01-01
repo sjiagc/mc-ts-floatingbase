@@ -1,10 +1,19 @@
-'use strict'
-
 // What bots of mc-ts-bot can do with floating bases: bot.floatingBase. See doc/spec/bot.md.
 
-const { entities } = require('./plugin.json')
-const { Panel } = require('./panel')
-const { Pilot, wrapDegrees, yawTo } = require('./pilot')
+import type { ActionContext, Block, Entity, TSBot } from 'mc-ts-bot'
+import { Panel } from './panel.ts'
+import { Pilot, wrapDegrees, yawTo, type Input, type Position } from './pilot.ts'
+import plugin from './plugin.json' with { type: 'json' }
+
+declare module 'mc-ts-bot' {
+  interface TSBot { floatingBase: FloatingBase }
+}
+
+/** What a flight does each tick: returns the pilot's input. */
+interface Steer {
+  (): Input | undefined
+  cancel: (error: Error) => void
+}
 
 const BASE = 'ts:fb'
 const ROCKET = 'ts:fb_rocket'
@@ -17,23 +26,23 @@ const MAX_VIEW_ANGLE = 105
 // Progress a flight has to make in this many ticks, or it's stuck.
 const STUCK_TICKS = 100
 
-class FloatingBase {
-  #bot
-  #context
-  #pilot
-  #steer = null // what flying does each tick: returns the pilot's input
+export class FloatingBase {
+  #bot: TSBot
+  #context: ActionContext
+  #pilot: Pilot
+  #steer: Steer | null = null
 
-  constructor (bot, context) {
+  constructor (bot: TSBot, context: ActionContext) {
     this.#bot = bot
     this.#context = context
     this.#pilot = new Pilot({
       blockAt: (x, y, z) => bot.blockAt(new context.Vec3(Math.floor(x), Math.floor(y), Math.floor(z)), false),
-      size: entities[BASE]
+      size: plugin.entities[BASE]
     })
     bot.on('mount', () => this.#takeOver())
     context.onVehicleTick(BASE, () => this.#tick())
     // The server didn't accept a movement and says where the base is.
-    bot._client.on('vehicle_move', packet => {
+    bot._client.on('vehicle_move', (packet: Position & { yaw: number }) => {
       if (this.ridden) this.#pilot.reset(packet, packet.yaw)
     })
   }
@@ -41,33 +50,33 @@ class FloatingBase {
   // ---- Bases ----
 
   /** The base the bot is on, or null. */
-  get ridden () { return this.#bot.vehicle?.name === BASE ? this.#bot.vehicle : null }
+  get ridden (): Entity | null { return this.#bot.vehicle?.name === BASE ? this.#bot.vehicle : null }
 
   /** Whether the bot drives the base it's on: the first player aboard does. */
-  get driving () { return this.ridden !== null && this.ridden.passengers[0] === this.#bot.entity }
+  get driving (): boolean { return this.ridden?.passengers[0] === this.#bot.entity }
 
-  nearest () { return this.#bot.nearestEntity(entity => entity.name === BASE) }
+  nearest (): Entity | null { return this.#bot.nearestEntity(entity => entity.name === BASE) }
 
-  electricity (base = this.#onBase()) { return this.#context.entityData(base).electricity ?? 0 }
+  electricity (base = this.#onBase()): number { return Number(this.#context.entityData(base).electricity ?? 0) }
 
   /** Places a base from the bot's inventory on a block. */
-  async place (block) {
+  async place (block: Block): Promise<Entity> {
     await this.#hold(BASE)
     await this.#bot.lookAt(block.position.offset(0.5, 1, 0.5), true)
     return this.#spawned(BASE, () => this.#bot.activateItem(), 'place the base')
   }
 
   /** Turns an empty base back into an item, which drops where the base was. */
-  async shrink (base) {
+  async shrink (base: Entity): Promise<void> {
     await this.#hold('ts:fb_shrink_ray')
     await this.#bot.lookAt(base.position.offset(0, base.height / 2, 0), true)
     await this.#context.expect({
-      what: 'shrink the base', act: () => this.#bot.attack(base), event: 'entityGone', matches: entity => entity === base
+      what: 'shrink the base', act: () => this.#bot.attack(base), event: 'entityGone', matches: (entity: Entity) => entity === base
     })
   }
 
   /** Gets on a base. */
-  async board (base = this.nearest()) {
+  async board (base = this.nearest()): Promise<Entity> {
     if (!base) throw new Error('There is no floating base near')
     if (this.ridden === base) return base
     // A ticket in hand is for mobs, and sneaking opens the panel.
@@ -80,13 +89,13 @@ class FloatingBase {
   }
 
   /** Gets off. Only possible on the ground or at the water's surface. */
-  async getOff () {
+  async getOff (): Promise<void> {
     this.#onBase()
     await this.#context.expect({ what: 'get off the base', act: () => this.#context.send('ts_floatingbase:get_off'), event: 'dismount' })
   }
 
   /** Puts a mob on the nearest base with a free place, or lets it off if it's on one. Uses up an FB Ticket. */
-  async useTicket (mob) {
+  async useTicket (mob: Entity): Promise<void> {
     await this.#hold('ts:fb_ticket')
     const { vehicle = null } = mob
     await this.#context.expect({
@@ -106,7 +115,7 @@ class FloatingBase {
    *
    * @param options cruise: the height to fly at; reach: how close is close enough, in blocks
    */
-  async flyTo ({ x, y, z }, { cruise = Math.max(this.#onBase().position.y, y) + 4, reach = 0.5 } = {}) {
+  async flyTo ({ x, y, z }: Position, { cruise = Math.max(this.#onBase().position.y, y) + 4, reach = 0.5 }: { cruise?: number, reach?: number } = {}): Promise<void> {
     const pilot = this.#pilot
     const target = { x, y, z }
     await this.#fly(() => {
@@ -124,7 +133,7 @@ class FloatingBase {
   }
 
   /** Turns the base towards a position without moving it. */
-  async turnTo (target) {
+  async turnTo (target: Omit<Position, 'y'>): Promise<void> {
     await this.#fly(() => {
       const turn = wrapDegrees(yawTo(this.#pilot.position, target) - this.#pilot.yaw)
       return Math.abs(turn) < 0.1 ? null : { turn }
@@ -132,49 +141,50 @@ class FloatingBase {
   }
 
   /** Comes straight down until the base touches ground, water or lava. */
-  async land () {
+  async land (): Promise<void> {
     await this.#fly(() => this.#pilot.landed() ? null : { rise: -this.#pilot.landingSpeed() })
   }
 
   /** Ends what the base is doing. The action that was running fails. */
-  stop () { this.#steer?.cancel(new Error('Stopped')) }
+  stop (): void { this.#steer?.cancel(new Error('Stopped')) }
 
   /** Steers until `next` returns null. It returns the input for each tick. */
-  #fly (next) {
+  #fly (next: () => Input | null): Promise<void> {
     this.#onBase()
     if (!this.driving) throw new Error("The bot isn't the base's driver")
     this.stop()
     return new Promise((resolve, reject) => {
-      let best = null
+      let best: (Position & { yaw: number }) | null = null
       let idle = 0
-      const finish = (settle, value) => {
+      const finish = (error?: Error): undefined => {
         if (this.#steer === steer) this.#steer = null
         this.#bot.off('dismount', onLeft)
         this.#bot.off('end', onLeft)
-        settle(value)
+        if (error) reject(error)
+        else resolve()
       }
-      const onLeft = () => finish(reject, new Error('The bot is no longer on the base'))
-      const steer = () => {
+      const onLeft = () => finish(new Error('The bot is no longer on the base'))
+      const steer: Steer = () => {
         const input = next()
-        if (!input) return finish(resolve)
-        if (this.electricity() <= 0) return finish(reject, new Error('The base is out of electricity'))
+        if (!input) return finish()
+        if (this.electricity() <= 0) return finish(new Error('The base is out of electricity'))
         const { position, yaw } = this.#pilot
         if (best && Math.hypot(position.x - best.x, position.y - best.y, position.z - best.z) < 1 && Math.abs(wrapDegrees(yaw - best.yaw)) < 1) {
-          if (++idle > STUCK_TICKS) return finish(reject, new Error('The base is stuck'))
+          if (++idle > STUCK_TICKS) return finish(new Error('The base is stuck'))
         } else {
           best = { ...position, yaw }
           idle = 0
         }
         return input
       }
-      steer.cancel = error => finish(reject, error)
+      steer.cancel = finish
       this.#bot.once('dismount', onLeft)
       this.#bot.once('end', onLeft)
       this.#steer = steer
     })
   }
 
-  #takeOver () {
+  #takeOver (): void {
     if (!this.ridden) return
     const speed = this.#context.config('ts_floatingbase-synced.toml')?.match(/^\s*turnSpeed\s*=\s*([\d.]+)/m)
     if (speed) this.#pilot.turnSpeed = Number(speed[1])
@@ -182,11 +192,11 @@ class FloatingBase {
   }
 
   /** Moves the base if the bot drives it, and puts the bot in its seat. */
-  #tick () {
-    const base = this.ridden
+  #tick (): void {
+    const base = this.#onBase()
     const pilot = this.#pilot
     if (this.driving) {
-      pilot.tick(this.#steer?.() || {}, this.electricity() > 0)
+      pilot.tick(this.#steer?.() ?? {}, this.electricity() > 0)
       base.position.set(pilot.position.x, pilot.position.y, pilot.position.z)
       base.yaw = (180 - pilot.yaw) * Math.PI / 180
       this.#bot._client.write('vehicle_move', { ...pilot.position, yaw: pilot.yaw, pitch: 0, onGround: pilot.onGround })
@@ -205,14 +215,14 @@ class FloatingBase {
   }
 
   /** The bot's seat: its place among the players on board. */
-  #seat () {
-    return Math.max(0, this.ridden.passengers.filter(({ type }) => type === 'player').indexOf(this.#bot.entity))
+  #seat (): number {
+    return Math.max(0, this.#onBase().passengers.filter(({ type }) => type === 'player').indexOf(this.#bot.entity))
   }
 
   // ---- Rockets ----
 
   /** Fires a rocket at a position, and returns its entity. Needs an FB Sight, and a rocket in the base's rocket chest. */
-  async fireAt (target) {
+  async fireAt (target: Position): Promise<Entity> {
     this.#onBase()
     await this.#hold('ts:fb_sight')
     if (this.driving) await this.turnTo(target)
@@ -227,27 +237,29 @@ class FloatingBase {
   // ---- Control panel ----
 
   /** Opens the control panel of the base the bot is on. */
-  async openPanel () {
+  async openPanel (): Promise<Panel> {
     this.#onBase()
     return Panel.open(this.#bot, () => this.#context.send('ts_floatingbase:open_panel'))
   }
 
   // ---- Helpers ----
 
-  #onBase () {
+  #onBase (): Entity {
     if (!this.ridden) throw new Error("The bot isn't on a floating base")
     return this.ridden
   }
 
-  async #hold (name) {
+  async #hold (name: string): Promise<void> {
     const item = this.#bot.inventory.items().find(item => item.name === name)
     if (!item) throw new Error(`The bot has no ${name}`)
     await this.#bot.equip(item, 'hand')
   }
 
-  #spawned (name, act, what) {
-    return this.#context.expect({ what, act, event: 'entitySpawn', matches: entity => entity.name === name })
+  #spawned (name: string, act: () => unknown, what: string): Promise<Entity> {
+    return this.#context.expect({ what, act, event: 'entitySpawn', matches: (entity: Entity) => entity.name === name })
   }
 }
 
-module.exports = { name: 'floatingBase', create: (bot, context) => new FloatingBase(bot, context) }
+export const name = 'floatingBase'
+
+export const create = (bot: TSBot, context: ActionContext): FloatingBase => new FloatingBase(bot, context)

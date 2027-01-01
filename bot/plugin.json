@@ -1,7 +1,7 @@
 {
   "id": "ts_floatingbase",
   "dependencies": ["ts_common"],
-  "actions": "actions.js",
+  "actions": "actions.ts",
   "resources": ["../src/main/resources", "../src/generated/resources"],
   "items": {
     "ts:fb": { "stackSize": 1 },

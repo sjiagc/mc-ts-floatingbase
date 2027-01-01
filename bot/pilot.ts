@@ -1,8 +1,16 @@
-'use strict'
-
 // Drives a floating base. Its driver's client moves it and tells the server where it is, so a bot that drives has to do what
 // FbEntity does on the client: updateMotion, drive and move, once a tick. Angles are Minecraft's, in degrees.
 
+import type { Block } from 'mc-ts-bot'
+
+export interface Position { x: number, y: number, z: number }
+/** How far to turn (degrees) and rise (blocks) in a tick, and how much to drive forward (-1 to 1). */
+export interface Input { forward?: number, turn?: number, rise?: number }
+type Axis = keyof Position
+/** minX, minY, minZ, maxX, maxY, maxZ */
+type Box = number[]
+
+const AXES = ['x', 'y', 'z'] as const
 const MOMENTUM = 0.05
 // A player's forward input. Less than a full step is allowed: it's what the client sends the server that counts.
 const MAX_INPUT = 0.98
@@ -12,20 +20,26 @@ const LANDING_SPEED = 0.15
 const LANDING_SLOWDOWN_DISTANCE = 1.5
 const EPSILON = 1e-7
 
-class Pilot {
-  /**
-   * @param blockAt (x, y, z) => mineflayer block, or null where the world isn't loaded
-   * @param size the base's { width, height }
-   */
-  constructor ({ blockAt, size }) {
+export class Pilot {
+  /** A block, or null where the world isn't loaded. */
+  blockAt: (x: number, y: number, z: number) => Block | null
+  /** The base's. */
+  size: { width: number, height: number }
+  turnSpeed = 3 // degrees in a tick: the default of FbConfig.TURN_SPEED
+  position: Position = { x: 0, y: 0, z: 0 }
+  yaw = 0
+  motion: Position = { x: 0, y: 0, z: 0 }
+  turning = 0
+  onGround = false
+  blocked = false
+
+  constructor ({ blockAt, size }: Pick<Pilot, 'blockAt' | 'size'>) {
     this.blockAt = blockAt
     this.size = size
-    this.turnSpeed = 3 // degrees in a tick: the default of FbConfig.TURN_SPEED
-    this.reset({ x: 0, y: 0, z: 0 }, 0)
   }
 
   /** Puts the base where the server says it is. */
-  reset ({ x, y, z }, yaw) {
+  reset ({ x, y, z }: Position, yaw: number): void {
     this.position = { x, y, z }
     this.yaw = yaw
     this.motion = { x: 0, y: 0, z: 0 }
@@ -35,12 +49,9 @@ class Pilot {
   }
 
   /**
-   * Moves the base one tick.
-   *
-   * @param input forward (-1 to 1), turn and rise: how far to turn (degrees) and rise (blocks) in this tick, which it does as
-   *   far as the base's speed allows
+   * Moves the base one tick, as far as its speed allows.
    */
-  tick ({ forward = 0, turn = 0, rise = 0 }, hasPower) {
+  tick ({ forward = 0, turn = 0, rise = 0 }: Input, hasPower: boolean): void {
     const { motion, position } = this
     if (!hasPower) {
       forward = turn = 0
@@ -67,21 +78,21 @@ class Pilot {
     position.z += moved.z
     this.onGround = motion.y < 0 && moved.y > motion.y + EPSILON
     this.blocked = Math.abs(moved.x - motion.x) > EPSILON || Math.abs(moved.z - motion.z) > EPSILON
-    for (const axis of ['x', 'y', 'z']) {
+    for (const axis of AXES) {
       if (Math.abs(moved[axis] - motion[axis]) > EPSILON) motion[axis] = 0
     }
   }
 
   // ---- Surroundings ----
 
-  box ({ x, y, z } = this.position) {
+  box ({ x, y, z } = this.position): Box {
     const half = this.size.width / 2
     return [x - half, y, z - half, x + half, y + this.size.height, z + half]
   }
 
-  inWater () { return this.inFluid('water') }
+  inWater (): boolean { return this.inFluid('water') }
 
-  inFluid (fluid) {
+  inFluid (fluid: 'water' | 'lava'): boolean {
     const [minX, minY, minZ, maxX, maxY, maxZ] = this.box().map((value, index) => value + (index < 3 ? 0.001 : -0.001))
     for (let y = Math.floor(minY); y <= Math.floor(maxY); ++y) {
       for (let x = Math.floor(minX); x <= Math.floor(maxX); ++x) {
@@ -94,15 +105,15 @@ class Pilot {
   }
 
   /** Floating at the water's surface (FbEntity.isAboveWater). */
-  afloat () {
+  afloat (): boolean {
     const { x, y, z } = this.position
     return this.#hasFluid(x, y, z, 'water') && !this.#hasFluid(x, y + 1.5, z, 'water') && !this.blockAt(x, y + 1.5, z)?.shapes.length
   }
 
-  landed () { return this.onGround || this.inWater() || this.inFluid('lava') }
+  landed (): boolean { return this.onGround || this.inWater() || this.inFluid('lava') }
 
   /** How fast to come down here: slowly for the last stretch, as auto-landing does. */
-  landingSpeed () {
+  landingSpeed (): number {
     const { x, y, z } = this.position
     const below = this.#collide({ x: 0, y: -LANDING_SLOWDOWN_DISTANCE, z: 0 }).y
     if (below > -LANDING_SLOWDOWN_DISTANCE + EPSILON) return LANDING_SPEED
@@ -112,17 +123,17 @@ class Pilot {
     return 1
   }
 
-  #hasFluid (x, y, z, fluid) {
+  #hasFluid (x: number, y: number, z: number, fluid: 'water' | 'lava'): boolean {
     const block = this.blockAt(x, y, z)
     return block != null && (block.name === fluid || (fluid === 'water' && block.getProperties().waterlogged === true))
   }
 
   /** How much of a movement blocks allow: up and down first, then the longer of the other two. */
-  #collide (motion) {
+  #collide (motion: Position): Position {
     const box = this.box()
     const obstacles = this.#obstacles(box, motion)
     const moved = { x: 0, y: 0, z: 0 }
-    const axes = Math.abs(motion.x) >= Math.abs(motion.z) ? ['y', 'x', 'z'] : ['y', 'z', 'x']
+    const axes: Axis[] = Math.abs(motion.x) >= Math.abs(motion.z) ? ['y', 'x', 'z'] : ['y', 'z', 'x']
     for (const axis of axes) {
       const a = 'xyz'.indexOf(axis)
       const others = [0, 1, 2].filter(other => other !== a)
@@ -140,18 +151,18 @@ class Pilot {
   }
 
   /** The collision boxes of blocks in a box's way. Where the world isn't loaded, it's solid: nothing is known to be free. */
-  #obstacles (box, motion) {
-    const reach = ['x', 'y', 'z'].map((axis, a) => [
+  #obstacles (box: Box, motion: Position): Box[] {
+    const reach = AXES.map((axis, a) => [
       Math.floor(box[a] + Math.min(0, motion[axis]) - EPSILON),
       Math.floor(box[a + 3] + Math.max(0, motion[axis]) + EPSILON)
     ])
-    const obstacles = []
+    const obstacles: Box[] = []
     // A block below can reach up into the space above it, like a fence.
     for (let y = reach[1][0] - 1; y <= reach[1][1]; ++y) {
       for (let x = reach[0][0]; x <= reach[0][1]; ++x) {
         for (let z = reach[2][0]; z <= reach[2][1]; ++z) {
           const shapes = this.blockAt(x, y, z)?.shapes ?? [[0, 0, 0, 1, 1, 1]]
-          for (const shape of shapes) obstacles.push(shape.map((value, index) => value + [x, y, z][index % 3]))
+          for (const shape of shapes as Box[]) obstacles.push(shape.map((value, index) => value + [x, y, z][index % 3]))
         }
       }
     }
@@ -159,11 +170,9 @@ class Pilot {
   }
 }
 
-function clamp (value, limit) { return Math.max(-limit, Math.min(limit, value)) }
+function clamp (value: number, limit: number): number { return Math.max(-limit, Math.min(limit, value)) }
 
-function wrapDegrees (degrees) { return ((degrees + 180) % 360 + 360) % 360 - 180 }
+export function wrapDegrees (degrees: number): number { return ((degrees + 180) % 360 + 360) % 360 - 180 }
 
 /** The yaw of the direction from one point to another. */
-function yawTo (from, to) { return Math.atan2(from.x - to.x, to.z - from.z) * 180 / Math.PI }
-
-module.exports = { Pilot, wrapDegrees, yawTo }
+export function yawTo (from: Omit<Position, 'y'>, to: Omit<Position, 'y'>): number { return Math.atan2(from.x - to.x, to.z - from.z) * 180 / Math.PI }

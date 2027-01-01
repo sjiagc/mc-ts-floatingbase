@@ -1,8 +1,9 @@
-'use strict'
-
 // An example script for mc-ts-bot: the bot's owner (`owner` in the bot's entry in the configuration) flies it by chat.
 
-const commands = {
+import type { Script, TSBot } from 'mc-ts-bot'
+import type {} from '../actions.ts' // adds floatingBase to the type of bots
+
+const commands: Record<string, (bot: TSBot, ...args: string[]) => unknown> = {
   board: ({ floatingBase }) => floatingBase.board(),
   fly: async ({ floatingBase }, x, y, z) => {
     const target = { x: Number(x), y: Number(y), z: Number(z) }
@@ -14,7 +15,7 @@ const commands = {
   off: ({ floatingBase }) => floatingBase.getOff()
 }
 
-module.exports = (bot, { owner }) => {
+const script: Script = (bot, { owner }) => {
   bot.on('chat', async (username, message) => {
     const [name, ...args] = message.slice(1).trim().split(/\s+/)
     if (username !== owner || !message.startsWith('!') || !Object.hasOwn(commands, name)) return
@@ -22,7 +23,9 @@ module.exports = (bot, { owner }) => {
       await commands[name](bot, ...args)
       bot.chat(`Done: ${name}`)
     } catch (error) {
-      bot.chat(error.message)
+      bot.chat((error as Error).message)
     }
   })
 }
+
+export default script

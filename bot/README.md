@@ -4,8 +4,10 @@ This folder lets bots of [mc-ts-bot](https://github.com/sjiagc/mc-ts-bot/blob/HE
 
 ## Example
 
-```js
-module.exports = (bot) => {
+```ts
+import type { Script } from 'mc-ts-bot'
+
+const script: Script = (bot) => {
   bot.once('spawn', async () => {
     const fb = bot.floatingBase
     await fb.board()
@@ -17,6 +19,8 @@ module.exports = (bot) => {
     await fb.getOff()
   })
 }
+
+export default script
 ```
 
 Functions that wait for the server throw an error when it doesn't do what was asked, with the mod's own message if there is one. The bot doesn't walk to things: what it uses has to be in reach.
@@ -62,8 +66,9 @@ Only the driver, the first on board, can fly. All of this needs electricity.
 | File | Content |
 |---|---|
 | `plugin.json` | What the mod adds to the game |
-| `actions.js`, `pilot.js`, `panel.js` | `bot.floatingBase`, the movement of a base, and the control panel |
-| `examples/commands.js` | A script to fly a bot by chat: `!board`, `!fly <x> <y> <z>`, `!land`, `!stop`, `!off` |
+| `actions.ts`, `pilot.ts`, `panel.ts` | `bot.floatingBase`, the movement of a base, and the control panel |
+| `examples/commands.ts` | A script to fly a bot by chat: `!board`, `!fly <x> <y> <z>`, `!land`, `!stop`, `!off` |
 | `test/` | Tests of the actions |
+| `package.json`, `tsconfig.json` | For Node.js and for editors |
 
 When you change the mod, see [what has to be kept in step](../doc/spec/bot.md#kept-in-step-with-the-mod). Then run `npm run check-plugin -- ../mc-ts-floatingbase/bot` and `npm run test-plugin -- ../mc-ts-floatingbase/bot` in mc-ts-bot.
