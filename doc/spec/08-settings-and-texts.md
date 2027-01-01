@@ -1,6 +1,6 @@
 # 8. Settings and texts
 
-Previous: [Client](07-client.md) · [Contents](README.md) · Next: [Art](09-art.md)
+Previous: [Client](07-client.md) · [Contents](spec.md) · Next: [Art](09-art.md)
 
 ## Settings
 

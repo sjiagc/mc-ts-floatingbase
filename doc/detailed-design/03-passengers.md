@@ -1,6 +1,6 @@
 # 3. Passengers
 
-Previous: [The base](02-base.md) · [Contents](README.md) · Next: [Rockets](04-rockets.md)
+Previous: [The base](02-base.md) · [Contents](design.md) · Next: [Rockets](04-rockets.md)
 
 Most of this is in [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java). Rules that hook into other entities' events are in [FbCommonEvents](../../src/main/java/ts/mc/fb/FbCommonEvents.java).
 

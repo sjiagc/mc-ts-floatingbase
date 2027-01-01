@@ -1,6 +1,6 @@
 # 1. Platform
 
-[Contents](README.md) · Next: [Items and progression](02-items.md)
+[Contents](spec.md) · Next: [Items and progression](02-items.md)
 
 ## Versions
 
@@ -89,7 +89,7 @@
 
 ## The ts-common library
 
-ts-common is a separate project (`../mc-ts-common`) with its own README. This mod uses these parts of it:
+ts-common is a [separate project](https://github.com/sjiagc/mc-ts-common) with its own README. This mod uses these parts of it:
 
 | Part | What it is |
 |---|---|
@@ -98,12 +98,7 @@ ts-common is a separate project (`../mc-ts-common`) with its own README. This mo
 | `ts.mc.common.advancement.TsAdvancements.root()` | A stand-in for the advancement `ts:root`, to use as a parent |
 | `assets/ts/textures/item/ts.png` | The TS icon, a badge on this mod's icon ([pixels](09-art.md#mod-icon)) |
 
-**PLT-10.** If ts-common has to be rebuilt too, it must supply the following:
-
-- **Registrations in `ts`:** the recipe book category `ts:ts`; an item `ts:ts` named "TS" that is only the tab's icon and is in no creative tab; and the recipe serializer `ts:crafting_shaped`.
-- **The recipe type:** a subclass of vanilla's `ShapedRecipe` that reuses its codecs and returns the TS category. It has to be a subclass, because the recipe book only lays ingredients out in their shape for that class. It needs an access transformer that makes `ShapedRecipe.result` public.
-- **The recipe book tab:** added after vanilla's crafting tabs the first time the player joins a world. `CraftingRecipeBookComponent.TABS` is a constant, so an access transformer makes it public and not final. It can't be done at client setup, because item stacks can't be made yet. The crafting search tab lists vanilla's four categories plus this one.
-- **The advancement `ts:root`:** title "TS", description "Advancements from TS mods", icon `ts:ts`, background `ts:background/advancement` (64 × 64). It is earned on a player's first tick, with no toast and no chat message.
+**PLT-10.** If ts-common has to be rebuilt too, follow its own [specification](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md). This mod needs its [recipe type](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md#recipe-type), [recipe book tab](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md#recipe-book), [advancement root](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md#advancements) and [classes for other mods](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md#for-other-mods).
 
 ## Data generation
 

@@ -4,9 +4,9 @@ A NeoForge mod for Minecraft 26.3 that adds the floating base: a double-decker c
 
 ## Documentation
 
-- [User manual](doc/user-manual.md): items, crafting, driving, fuel, storage, loading mobs with tickets, and settings.
-- [Detailed design](doc/detailed-design/README.md): the structure and main decisions, how each class works, what to keep in sync when changing it, and how to test.
-- [Functional specification](doc/spec/README.md): everything needed to rebuild the mod from nothing, with exact numbers, texts and art.
+- [User manual](doc/user-manual/user-manual.md): items, crafting, driving, fuel, storage, loading mobs with tickets, and settings.
+- [Detailed design](doc/detailed-design/design.md): the structure and main decisions, how each class works, what to keep in sync when changing it, and how to test.
+- [Functional specification](doc/spec/spec.md): everything needed to rebuild the mod from nothing, with exact numbers, texts and art.
 
 ## Building and running
 

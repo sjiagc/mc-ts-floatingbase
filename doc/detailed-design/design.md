@@ -1,6 +1,6 @@
 # TS Floating Base: detailed design
 
-This describes how the code implements the [specification](../spec/README.md): which class does what, how they work together, and why it's done that way. This page gives the big picture; the chapters go into detail. The [user manual](../user-manual.md) explains how to play.
+This describes how the code implements the [specification](../spec/spec.md): which class does what, how they work together, and why it's done that way. This page gives the big picture; the chapters go into detail. The [user manual](../user-manual/user-manual.md) explains how to play.
 
 Rules and numbers aren't repeated here. References such as [VEH-9](../spec/03-base.md#movement) lead to the specification, and constants are given by name. If the code and the specification disagree, one of them has a mistake.
 

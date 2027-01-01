@@ -1,6 +1,6 @@
 # 2. Items and progression
 
-Previous: [Platform](01-platform.md) · [Contents](README.md) · Next: [The base](03-base.md)
+Previous: [Platform](01-platform.md) · [Contents](spec.md) · Next: [The base](03-base.md)
 
 ## The items
 

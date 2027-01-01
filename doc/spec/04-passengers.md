@@ -1,6 +1,6 @@
 # 4. Passengers
 
-Previous: [The base](03-base.md) · [Contents](README.md) · Next: [Rockets](05-rockets.md)
+Previous: [The base](03-base.md) · [Contents](spec.md) · Next: [Rockets](05-rockets.md)
 
 ## Seats
 

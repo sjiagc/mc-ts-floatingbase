@@ -1,6 +1,6 @@
 # 10. Rebuild plan and acceptance tests
 
-Previous: [Art](09-art.md) · [Contents](README.md)
+Previous: [Art](09-art.md) · [Contents](spec.md)
 
 ## Build order
 

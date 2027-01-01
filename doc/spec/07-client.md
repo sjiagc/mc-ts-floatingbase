@@ -1,6 +1,6 @@
 # 7. Client
 
-Previous: [Panel and storage](06-panel.md) · [Contents](README.md) · Next: [Settings and texts](08-settings-and-texts.md)
+Previous: [Panel and storage](06-panel.md) · [Contents](spec.md) · Next: [Settings and texts](08-settings-and-texts.md)
 
 ## Keys
 

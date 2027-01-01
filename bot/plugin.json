@@ -1,0 +1,24 @@
+{
+  "id": "ts_floatingbase",
+  "dependencies": ["ts_common"],
+  "actions": "actions.js",
+  "resources": ["../src/main/resources", "../src/generated/resources"],
+  "items": {
+    "ts:fb": { "stackSize": 1 },
+    "ts:fb_fuel": {},
+    "ts:fb_rocket": {},
+    "ts:fb_shrink_ray": { "stackSize": 1 },
+    "ts:fb_sight": { "stackSize": 1 },
+    "ts:fb_ticket": {}
+  },
+  "entities": {
+    "ts:fb": { "width": 5.0, "height": 4.625, "data": ["electricity"] },
+    "ts:fb_rocket": { "width": 0.45, "height": 0.45, "data": ["firing_direction", "firing_point"] }
+  },
+  "channels": {
+    "version": "2",
+    "serverbound": ["ts_floatingbase:open_panel", "ts_floatingbase:get_off", "ts_floatingbase:fire_rocket"]
+  },
+  "components": { "ts_floatingbase:stored_base": "nbt" },
+  "menus": { "ts_floatingbase:panel": { "slots": 54 } }
+}

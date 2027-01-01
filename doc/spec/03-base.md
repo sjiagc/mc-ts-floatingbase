@@ -1,6 +1,6 @@
 # 3. The base
 
-Previous: [Items and progression](02-items.md) · [Contents](README.md) · Next: [Passengers](04-passengers.md)
+Previous: [Items and progression](02-items.md) · [Contents](spec.md) · Next: [Passengers](04-passengers.md)
 
 ## Shape
 

@@ -1,6 +1,6 @@
 # 5. Rockets
 
-Previous: [Passengers](04-passengers.md) · [Contents](README.md) · Next: [Panel and storage](06-panel.md)
+Previous: [Passengers](04-passengers.md) · [Contents](spec.md) · Next: [Panel and storage](06-panel.md)
 
 ## Firing
 

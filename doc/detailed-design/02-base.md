@@ -1,6 +1,6 @@
 # 2. The base
 
-Previous: [Code structure](01-structure.md) · [Contents](README.md) · Next: [Passengers](03-passengers.md)
+Previous: [Code structure](01-structure.md) · [Contents](design.md) · Next: [Passengers](03-passengers.md)
 
 The base is [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java), a direct subclass of vanilla's `Entity`.
 

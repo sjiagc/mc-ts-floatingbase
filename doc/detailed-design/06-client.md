@@ -1,6 +1,6 @@
 # 6. Client
 
-Previous: [Panel and storage](05-panel-and-storage.md) · [Contents](README.md) · Next: [Data and art](07-data-and-art.md)
+Previous: [Panel and storage](05-panel-and-storage.md) · [Contents](design.md) · Next: [Data and art](07-data-and-art.md)
 
 ## State
 

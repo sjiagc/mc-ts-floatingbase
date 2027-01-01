@@ -1,6 +1,6 @@
 # 7. Data and art
 
-Previous: [Client](06-client.md) · [Contents](README.md) · Next: [Maintenance](08-maintenance.md)
+Previous: [Client](06-client.md) · [Contents](design.md) · Next: [Maintenance](08-maintenance.md)
 
 ## Data generation
 

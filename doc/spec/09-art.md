@@ -1,6 +1,6 @@
 # 9. Art
 
-Previous: [Settings and texts](08-settings-and-texts.md) · [Contents](README.md) · Next: [Rebuild plan and acceptance tests](10-rebuild-and-tests.md)
+Previous: [Settings and texts](08-settings-and-texts.md) · [Contents](spec.md) · Next: [Rebuild plan and acceptance tests](10-rebuild-and-tests.md)
 
 All art is made of boxes and pixel maps, so this chapter is enough to redraw it. The quickest way, if you still have the project, is to copy the scripts in `tools/catbus`: they make every file below except the FB Fuel and FB Shrink Ray icons. Running them gives exactly the committed files.
 

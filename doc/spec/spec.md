@@ -19,13 +19,19 @@ TS Floating Base is a NeoForge mod for Minecraft 26.3. It adds one vehicle, the 
 | [9. Art](09-art.md) | Models, textures, icons, wireframe | none; tables |
 | [10. Rebuild plan and acceptance tests](10-rebuild-and-tests.md) | Build order and checks | `AT` |
 
+The mod works without this separate part:
+
+| Part | Covers | Requirements |
+|---|---|---|
+| [Bot plugin](bot.md) | The `bot` folder, which lets bots of mc-ts-bot use the mod | `BOT`, `BT` |
+
 ## How to use it
 
 1. Follow the build order in [chapter 10](10-rebuild-and-tests.md#build-order). Each step names the chapters it needs.
 2. Treat every numbered requirement (such as `VEH-12`) as binding. Text marked **Why** gives the reason, so you can tell a deliberate choice from an accident.
 3. Finish with the acceptance tests. Each one names the requirements it checks.
 
-Class names are not part of the specification, except where a chapter says so. How the current code meets the specification is described in the [detailed design](../detailed-design/README.md). The [user manual](../user-manual.md) describes the same behaviour for players. If this specification and the code disagree, find out which is wrong before changing either.
+Class names are not part of the specification, except where a chapter says so. How the current code meets the specification is described in the [detailed design](../detailed-design/design.md). The [user manual](../user-manual/user-manual.md) describes the same behaviour for players. If this specification and the code disagree, find out which is wrong before changing either.
 
 ## Conventions
 

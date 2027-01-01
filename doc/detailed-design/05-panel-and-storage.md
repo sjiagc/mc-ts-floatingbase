@@ -1,6 +1,6 @@
 # 5. Panel and storage
 
-Previous: [Rockets](04-rockets.md) · [Contents](README.md) · Next: [Client](06-client.md)
+Previous: [Rockets](04-rockets.md) · [Contents](design.md) · Next: [Client](06-client.md)
 
 ## Chests
 

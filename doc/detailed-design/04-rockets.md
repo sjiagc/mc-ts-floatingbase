@@ -1,6 +1,6 @@
 # 4. Rockets
 
-Previous: [Passengers](03-passengers.md) · [Contents](README.md) · Next: [Panel and storage](05-panel-and-storage.md)
+Previous: [Passengers](03-passengers.md) · [Contents](design.md) · Next: [Panel and storage](05-panel-and-storage.md)
 
 Firing is in [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java), flight in [FbRocketEntity](../../src/main/java/ts/mc/fb/entity/FbRocketEntity.java).
 

@@ -2,16 +2,18 @@
 
 TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a rocket chest, plus 9 chests of your own that you can open from any base. It fires rockets shaped like a cat's paw.
 
+![The floating base from the side and from the front](images/outside.svg)
+
 ## Items
 
-| Item | What it does |
-|---|---|
-| **Floating Base** | Places a floating base. Doesn't stack. |
-| **FB Fuel** | Burned by the base to make electricity. Stacks to 64. |
-| **FB Shrink Ray** | The only tool that turns a placed base back into an item. Doesn't stack. |
-| **FB Ticket** | Loads a mob onto a floating base, or lets it off. Each load or unload uses up one ticket. Stacks to 64. |
-| **FB Rocket** | A rocket shaped like a cat's paw. Load it into a base's rocket chest and fire it (see [Firing rockets](#firing-rockets)). Stacks to 64. |
-| **FB Sight** | Hold it in your main hand on a base to aim, zoom and fire rockets. Doesn't stack. |
+| | Item | What it does |
+|---|---|---|
+| ![Floating Base](images/fb.png) | **Floating Base** | Places a floating base. Doesn't stack. |
+| ![FB Fuel](images/fb_fuel.png) | **FB Fuel** | Burned by the base to make electricity. Stacks to 64. |
+| ![FB Shrink Ray](images/fb_shrink_ray.png) | **FB Shrink Ray** | The only tool that turns a placed base back into an item. Doesn't stack. |
+| ![FB Ticket](images/fb_ticket.png) | **FB Ticket** | Loads a mob onto a floating base, or lets it off. Each load or unload uses up one ticket. Stacks to 64. |
+| ![FB Rocket](images/fb_rocket.png) | **FB Rocket** | A rocket shaped like a cat's paw. Load it into a base's rocket chest and fire it (see [Firing rockets](#firing-rockets)). Stacks to 64. |
+| ![FB Sight](images/fb_sight.png) | **FB Sight** | Hold it in your main hand on a base to aim, zoom and fire rockets. Doesn't stack. |
 
 All of these items are in the **Floating Base** creative tab.
 
@@ -67,7 +69,9 @@ I R I      D = Block of Diamond
            R = Block of Redstone
 ```
 
-You can always craft these items. In the recipe book they have a tab of their own, marked **TS**, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Sight for floating base → Rockets for floating base as a second branch after Fuel, and Tickets for floating base as a second branch after Floating base.
+![The TS icon](images/ts.png)
+
+You can always craft these items. In the recipe book they have a tab of their own, **TS**, with this icon, under vanilla's tabs; the search tab shows them too. The TS tab comes from the **ts-common** mod, which TS Floating Base needs installed next to it. Their recipes appear in the recipe book as you earn the mod's advancements. In the Advancements screen (L) these are in the **TS** tab, also from ts-common, as a branch: TS → Floating base → Fuel for floating base → Light to shrink floating base, with Sight for floating base → Rockets for floating base as a second branch after Fuel, and Tickets for floating base as a second branch after Floating base.
 
 | Advancement | How to earn it | Recipe unlocked |
 |---|---|---|
@@ -95,6 +99,10 @@ A base carries up to **5 players** and **4 other mobs**; server owners can lower
 
 - **Players** sit on the upper deck. The first player to board is the driver and sits in front, behind the open windscreen above the cat's face; the others sit behind in a 2 by 2 square, facing the side windows. When you sit down in one of those seats, your view turns to the window, and it turns along with the base. You can still look around, up to 105° either way.
 - **Mobs** stand on four carpets on the lower deck, a whole deck below the players: two side by side at the front facing forwards, two at the back facing backwards. Big mobs, including horses, are shrunk to fit.
+
+![Both decks from above, with the seats of 4 mobs and 5 players](images/decks.svg)
+
+In this drawing, the front of the base is at the top, and **P** is a player.
 
 **Loading mobs with an FB Ticket.** Mobs only board with a ticket; bumping into a base doesn't load them.
 

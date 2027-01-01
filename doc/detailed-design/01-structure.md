@@ -1,6 +1,6 @@
 # 1. Code structure
 
-[Contents](README.md) · Next: [The base](02-base.md)
+[Contents](design.md) · Next: [The base](02-base.md)
 
 ## Packages
 
