@@ -230,6 +230,8 @@ Hitting a base with anything else, or while you're on board, does nothing. This 
 
 The settings are in `config/ts_floatingbase-synced.toml`. To use different settings in one world, put a copy in that world's `syncedconfig` folder. On a server, players get the server's settings when they join. In single-player you can also change them in game: open **Mods**, select **TS Floating Base** and click **Config**.
 
+While a server runs, its operators can change them with [commands of TS Common](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/user-manual/user-manual.md#changing-settings-while-the-server-runs), such as `/ts:cfg_set ts_floatingbase rocketClearance 0`. They work right away, for everyone.
+
 | Setting | Default | What it does |
 |---|---|---|
 | `fuelElectricity` | 500 | Electricity from one FB Fuel |

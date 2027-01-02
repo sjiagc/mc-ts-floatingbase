@@ -64,7 +64,7 @@ Unless a test says otherwise, use Survival mode, default settings and the defaul
 | AT-34 | Open the panel with Ctrl + P and by sneaking and right-clicking; compare it with the layout; switch between all chests; walk away | Both ways open the fuel chest; the layout matches; it closes beyond 12 blocks | VEH-5, PNL-4 to PNL-13 |
 | AT-35 | Turn off the game rule `tnt_explodes` and fire at a block; turn off `entity_drops` and shrink a base | The rocket disappears without exploding; the base disappears without an item | RKT-18, ITM-8 |
 | AT-36 | Put sand or a wall against a base, set off TNT beside it, and let mobs walk into it | It doesn't move, break or lose anything | VEH-3, VEH-22 |
-| AT-37 | Change each setting in the Mods screen | Each takes effect, and the panel's gauge follows `gaugeFull` | CFG-1, CFG-2, CFG-3 |
+| AT-37 | Change each setting in the Mods screen, and with `/ts:cfg_set` on a server with players | Each takes effect, and the panel's gauge follows `gaugeFull` | CFG-1, CFG-2, CFG-3 |
 
 ## Known limitations
 

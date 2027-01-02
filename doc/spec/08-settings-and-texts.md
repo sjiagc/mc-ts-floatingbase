@@ -21,7 +21,7 @@ Previous: [Client](07-client.md) · [Contents](spec.md) · Next: [Art](09-art.md
 
 The passenger limits can't go above the number of seats in the model.
 
-**CFG-3.** The settings can be changed in the game with the Config button in the Mods screen, using NeoForge's standard configuration screen.
+**CFG-3.** The settings can be changed in the game with the Config button in the Mods screen, using NeoForge's standard configuration screen. They can also be changed while the server runs, with the [commands of ts-common](https://github.com/sjiagc/mc-ts-common/blob/HEAD/doc/spec/spec.md#commands). So the mod reads a setting each time it needs it.
 
 ## Texts
 
