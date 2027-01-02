@@ -65,6 +65,7 @@ Unless a test says otherwise, use Survival mode, default settings and the defaul
 | AT-35 | Turn off the game rule `tnt_explodes` and fire at a block; turn off `entity_drops` and shrink a base | The rocket disappears without exploding; the base disappears without an item | RKT-18, ITM-8 |
 | AT-36 | Put sand or a wall against a base, set off TNT beside it, and let mobs walk into it | It doesn't move, break or lose anything | VEH-3, VEH-22 |
 | AT-37 | Change each setting in the Mods screen, and with `/ts:cfg_set` on a server with players | Each takes effect, and the panel's gauge follows `gaugeFull` | CFG-1, CFG-2, CFG-3 |
+| AT-38 | Drink a potion of Slowness and board. On board, in Survival mode, go near a Warden and an Elder Guardian, and have splash potions of Poison and of Healing thrown at you and at a mob on board. Get off and repeat | On board neither of you gets a harmful effect, Healing works, and the Slowness runs out normally. Off the base, the effects apply | PAS-24 |
 
 ## Known limitations
 
@@ -73,6 +74,7 @@ These are accepted, not defects to fix in a rebuild:
 - The hitbox doesn't turn with the bus, so at an angle the bus's corners stick out of it.
 - The ears cover the bottom corners of the upper windscreen.
 - A calm Warden leaves the base by itself after about a minute and digs down. That's vanilla behaviour.
+- An Elder Guardian's ghost still appears to players on board, with its sound, about once a minute. Vanilla shows it whether or not the effect was applied.
 - The base sinks in lava without a driver, and lava fog isn't cleared.
 - Wardens and piglins, which choose targets in their own way, haven't been checked against PAS-18. Several players at once on one server haven't been tested either.
 - The cat bus is inspired by a Studio Ghibli character. That is fine for personal use, but matters if the mod is published.

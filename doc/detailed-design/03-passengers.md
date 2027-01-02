@@ -48,6 +48,7 @@ sequenceDiagram
 | [PAS-17](../spec/04-passengers.md#safety) fire and air | `positionRider`; `canBeRiddenUnderFluidType` keeps riders on under water |
 | [PAS-18](../spec/04-passengers.md#safety) not seen | `onVisibility` and `onChangeTarget`; `makeChasersGiveUp` for mobs already chasing |
 | [PAS-19](../spec/04-passengers.md#safety) Night Vision | `giveNightVision` from `addPassenger` and every `NIGHT_VISION_REFRESH_INTERVAL`; removed in `removePassenger` |
+| [PAS-24](../spec/04-passengers.md#safety) no harmful effects | `onEffectApplicable` refuses them in `MobEffectEvent.Applicable`, on the server only |
 | [PAS-11](../spec/04-passengers.md#which-mobs-can-ride) no riding of mobs | `onMount` cancels `EntityMountEvent` |
 
 **Night Vision and potions:** the "ambient" mark tells the base's effect from a potion's, since potions never set it. Vanilla copies the display flags of a newer effect onto the existing one, which is why a longer potion isn't refreshed.

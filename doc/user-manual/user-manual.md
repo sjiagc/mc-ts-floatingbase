@@ -119,6 +119,7 @@ Passengers, players and mobs alike, are safe while they ride:
 - **Nothing can hurt them:** no attacks, arrows, explosions, fire, lava, falls or hunger. Only falling into the void and `/kill` still work.
 - **Mobs can't see them:** monsters and other mobs don't target passengers, and a mob already chasing someone gives up once they board.
 - **They don't run out of air** while the base is under water, so the air bubbles are hidden on board.
+- **They can't get harmful effects,** such as Darkness from a Warden, Mining Fatigue from an Elder Guardian, or Poison. Effects they already had when they boarded stay until they run out. An Elder Guardian's ghost can still appear on your screen, but does nothing. Weakness is blocked too, so let a zombie villager off before you cure it.
 - **Players see clearly under water:** there's no underwater haze on board, so you can see as far as your render distance.
 - **Players see in the dark:** players get Night Vision as soon as they board, renewed every 10 seconds, without particles or an icon. It goes away when you get off; a Night Vision potion you drank yourself is kept.
 

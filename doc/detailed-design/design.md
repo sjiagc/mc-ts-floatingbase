@@ -102,7 +102,7 @@ Classes are under `src/main/java/ts/mc/fb`.
 | VEH-1 to VEH-18, VEH-22 to VEH-26 | [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java) |
 | VEH-19 to VEH-21 | [FbFuelWarning](../../src/main/java/ts/mc/fb/entity/FbFuelWarning.java) |
 | PAS-1 to PAS-15, PAS-17, PAS-19, PAS-21, PAS-23 | [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java) |
-| PAS-11, PAS-16, PAS-18, PAS-22 | [FbCommonEvents](../../src/main/java/ts/mc/fb/FbCommonEvents.java); chasing mobs also in [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java) |
+| PAS-11, PAS-16, PAS-18, PAS-22, PAS-24 | [FbCommonEvents](../../src/main/java/ts/mc/fb/FbCommonEvents.java); chasing mobs also in [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java) |
 | PAS-20 | [FbClientEvents](../../src/main/java/ts/mc/fb/client/FbClientEvents.java) |
 | RKT-1 to RKT-7 | [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java): `fireRocket` |
 | RKT-8 to RKT-23 | [FbRocketEntity](../../src/main/java/ts/mc/fb/entity/FbRocketEntity.java), [FbRocketRenderer](../../src/main/java/ts/mc/fb/client/render/FbRocketRenderer.java) |

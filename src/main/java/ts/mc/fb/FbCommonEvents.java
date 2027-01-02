@@ -1,6 +1,7 @@
 package ts.mc.fb;
 
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import ts.mc.fb.entity.FbEntity;
 import ts.mc.fb.setup.FbEntities;
 
@@ -40,6 +42,18 @@ public final class FbCommonEvents {
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (isPassengerOfBase(event.getEntity()) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             event.setCanceled(true);
+    }
+
+    /**
+     * Passengers, players and mobs alike, can't get harmful effects, such as a Warden's Darkness or an Elder
+     * Guardian's Mining Fatigue. Effects they had before boarding stay. Server only: the client has to accept
+     * whatever effects the server sends it.
+     */
+    @SubscribeEvent
+    static void onEffectApplicable(MobEffectEvent.Applicable event) {
+        if (!event.getEntity().level().isClientSide() && isPassengerOfBase(event.getEntity())
+                && event.getEffectInstance().getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
     }
 
     /** Mobs can't see passengers when looking for something to attack. */

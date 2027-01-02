@@ -73,6 +73,8 @@ These apply to every passenger, player or mob, unless stated otherwise.
 
 **PAS-20.** Under water, players on board see clearly ([CLI-19](07-client.md#hud-and-fog)).
 
+**PAS-24.** Passengers can't get harmful effects (vanilla's category `HARMFUL`), whatever they come from: a Warden's Darkness, an Elder Guardian's Mining Fatigue, potions, food or `/effect`. Other effects work as usual. Effects a passenger had before boarding stay and run out normally.
+
 ## Getting off
 
 **PAS-21.** Players get off with Sneak, but only where it is safe:
