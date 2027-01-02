@@ -91,7 +91,7 @@ If you renamed the item on an anvil, the base keeps that name.
 ## Getting on and off
 
 - **Board:** right-click the base.
-- **Get off:** press Sneak (Shift). You can only get off while the base is on the ground or floating at the water's surface. In the air, under water (even resting on the bottom of a lake or the sea) or in lava, Sneak doesn't get you off; for the driver it sinks the base instead (see [Controls](#controls)). Shallow water is fine. A waterlogged block, such as a waterlogged slab, counts as water.
+- **Get off:** tap Sneak (Shift). As the driver, don't hold it, and wait 2 seconds after landing (see [Controls](#controls)). You can only get off while the base is on the ground or floating at the water's surface. In the air, under water (even resting on the bottom of a lake or the sea) or in lava, Sneak doesn't get you off; for the driver it sinks the base instead (see [Controls](#controls)). Shallow water is fine. A waterlogged block, such as a waterlogged slab, counts as water.
 
 When you get off, you're put just outside the base, on the first safe spot it finds: ground level first, starting at your right side, then your left, the corners, behind and ahead. Spots with lava, fire or a drop, or without room to stand, are skipped. On open water you're put in the water beside the base. If there's no room anywhere, you stay where you are.
 
@@ -137,20 +137,20 @@ So you can drive through lava too (the base doesn't float on lava; it sinks unle
 | Ctrl + left click | With an FB Sight in your main hand: fire one rocket where you're looking (see [Firing rockets](#firing-rockets)) |
 | Ctrl, held | With an FB Sight in your main hand: aim, which shows the aiming crosshair (first person only) |
 | Ctrl + right mouse button, held | Zoom in 4 times while aiming |
-| Sneak (Shift), held | Sink, while in the air, under water or in lava; at the water's surface, hold for half a second to dive |
-| Sneak (Shift) | Get off, on the ground; at the water's surface, a quick tap |
+| Sneak (Shift), held | Sink; at the water's surface, hold for half a second to dive |
+| Sneak (Shift), a quick tap | Get off, on the ground or at the water's surface |
 
 The base drives, turns, rises and sinks more slowly in water, including at the surface (two thirds of its normal speed), and in lava (half).
 
 Only the driver can steer, rise, sink and auto-land. Any player on board can open the control panel, and fire rockets if they hold an FB Sight.
 
-**Sneak sinks or gets you off.** For the driver:
+**Hold Sneak to sink, tap it to get off.** For the driver:
 
-- **In the air, under water or in lava:** holding Sneak sinks the base.
-- **On the ground:** Sneak gets you off.
-- **At the water's surface:** tap Sneak to get off, or hold it for half a second to dive. The base keeps diving while you hold it.
+- **Holding** it sinks the base: at once in the air, under water or in lava, and after half a second at the water's surface. On the ground, holding it does nothing.
+- **A quick tap** (less than half a second) gets you off, on the ground or at the water's surface.
+- **For 2 seconds after sinking or landing,** a tap doesn't get you off yet. So you can come down with short presses without being thrown off when the base lands. A message tells you to wait.
 
-If you're holding Sneak to sink when the base lands, you stay on board; let go and press Sneak again to get off. For passengers, Sneak only ever gets them off.
+If you're holding Sneak when the base lands, you stay on board. For passengers, Sneak never sinks the base: one press gets them off where that's possible.
 
 **Auto-land** (Ctrl + L) lowers the base at normal sinking speed, slowing down for the last 1½ blocks for a soft landing, until it touches something that isn't air: the ground or a block, water (it then floats at the surface) or lava (it then hovers on top). Pressing Ctrl + L again, Rise, sinking with Sneak, or any driving or turning key (W, A, S, D) stops it. A driving key you were already holding when you pressed Ctrl + L doesn't stop it, so you can keep driving forwards while it lands; once you let go of that key, pressing it again does. A message above your hotbar says when it starts and when it lands or stops. Ctrl + L doesn't open the Advancements screen, which is on plain L.
 

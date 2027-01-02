@@ -67,6 +67,8 @@ public class FbLanguageProvider extends LanguageProvider {
         add("message.ts_floatingbase.fire_rocket.no_power", "Not enough electricity to fire a rocket: %s needed, %s left");
         add("message.ts_floatingbase.fire_rocket.too_close", "Too close to blocks to fire a rocket: %s blocks away, %s needed");
         add("message.ts_floatingbase.shrink.occupied", "Can't shrink a floating base with players or mobs on board");
+        add("message.ts_floatingbase.get_off.tap", "To get off, tap Sneak instead of holding it");
+        add("message.ts_floatingbase.get_off.wait", "The base has just come down: wait a moment, then tap Sneak to get off");
         add("message.ts_floatingbase.fuel.low", "Low fuel: %s FB Fuel left");
         add("message.ts_floatingbase.fuel.empty", "Out of fuel: %s electricity left");
         add("message.ts_floatingbase.auto_land.start", "Auto-landing: descending until the base touches ground or water");

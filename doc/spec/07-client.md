@@ -27,16 +27,23 @@ Driving uses vanilla's movement keys, and sinking uses vanilla's Sneak key.
 
 ## Sneak
 
-**CLI-6.** What Sneak does depends on who presses it and where the base is. "Safe" is defined in [PAS-21](04-passengers.md#getting-off).
+**CLI-6.** What Sneak does depends on who presses it and where the base is. "Safe" is defined in [PAS-21](04-passengers.md#getting-off). A tap is a press shorter than 10 ticks; a longer one is a hold.
 
 | | On the ground | At the water's surface | In the air, under water or in lava |
 |---|---|---|---|
-| **Driver** | Gets off | Tap: gets off. Hold for 10 ticks: dives | Sinks while held |
+| **Driver** | Tap: gets off. Hold: nothing | Tap: gets off. Hold: dives | Sinks at once, while held |
 | **Passenger** | Gets off | Gets off | Nothing |
 
-**CLI-7.** Once a press of Sneak has started sinking the base, it keeps sinking it until it is released, and it never lets the driver off, even if the base lands.
+**CLI-7. Lock.** For 40 ticks (2 seconds) after the base was last in a place where getting off isn't safe, or was last diving because of Sneak, a tap doesn't get the driver off. What counts is when Sneak was pressed, not when it was released. **Why:** the driver comes down with short presses of Sneak, and the first one after landing would otherwise throw them off. The lock also follows auto-landing and driving off an edge. It starts at 0 when the player boards, and doesn't apply to passengers.
 
-**CLI-8.** Where Sneak must not let the player off, the client removes it from the movement input, so the game doesn't predict it. At the surface the driver's press is always held back; if it's released before 10 ticks, the client sends `get_off`.
+Once a press of Sneak has started sinking the base, it keeps sinking it until it is released, and it never lets the driver off, even if the base lands.
+
+**CLI-8.** The driver's Sneak never reaches the game: the client always removes it from the movement input, and sends `get_off` when a tap ends where it's safe, outside the lock, with no screen open. For a passenger, it's removed only where getting off isn't safe, so the game doesn't predict it. Two overlay messages help the driver:
+
+| When | Message |
+|---|---|
+| A tap ends within the lock | `get_off.wait` |
+| A press on the ground becomes a hold | `get_off.tap` |
 
 ## Auto-landing
 

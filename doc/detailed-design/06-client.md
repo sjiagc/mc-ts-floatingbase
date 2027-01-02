@@ -22,21 +22,21 @@ Previous: [Panel and storage](05-panel-and-storage.md) · [Contents](design.md) 
 
 ## Sneak
 
-`FbClientEvents.onMovementInputUpdate` in [FbClientEvents](../../src/main/java/ts/mc/fb/client/FbClientEvents.java) runs after the game has read the keys and before it uses them. It implements the table in [CLI-6](../spec/07-client.md#sneak) with two variables:
+`FbClientEvents.onMovementInputUpdate` in [FbClientEvents](../../src/main/java/ts/mc/fb/client/FbClientEvents.java) runs after the game has read the keys and before it uses them. It implements the table in [CLI-6](../spec/07-client.md#sneak). This is for the driver:
 
 ```mermaid
 stateDiagram-v2
     [*] --> Up
     Up --> Sinking: pressed, not safe
-    Up --> Waiting: pressed at the surface
-    Up --> GetsOff: pressed on the ground
-    Waiting --> Sinking: held for DIVE_HOLD_TICKS, or no longer safe
-    Waiting --> Up: released, send get_off
+    Up --> Waiting: pressed where it's safe
+    Waiting --> Sinking: held for HOLD_TICKS, or no longer safe
+    Waiting --> Up: released, get off unless locked
     Sinking --> Up: released
-    GetsOff --> [*]
 ```
 
-This is for the driver. `sneakSinking` is the state Sinking, and `surfaceHoldTicks` above 0 is Waiting. In both, Sneak is taken out of the input. In Sinking, `setSinking` tells the base. For passengers, Sneak is only taken out where getting off isn't safe.
+- **States:** `sneakSinking` is the state Sinking, and `holdTicks` above 0 is Waiting. In Sinking, `setSinking` tells the base. On the ground that moves nothing, but the press can't get the driver off any more.
+- **Lock:** `lockTicks` is set to `LOCK_TICKS` in every tick in which getting off isn't safe or the base is diving, and counts down otherwise ([CLI-7](../spec/07-client.md#sneak)). So landing needs no check of its own. `lockTicksAtPress` keeps its value from when Sneak was pressed.
+- **The input:** the driver's Sneak is always taken out of it, and getting off is a request to the server (`get_off`). For passengers, Sneak is only taken out where getting off isn't safe.
 
 ## Auto-landing
 

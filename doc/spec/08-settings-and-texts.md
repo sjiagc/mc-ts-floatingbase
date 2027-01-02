@@ -25,7 +25,7 @@ The passenger limits can't go above the number of seats in the model.
 
 ## Texts
 
-**CFG-4.** The mod has English texts only (`en_us`). They are generated ([PLT-11](01-platform.md#data-generation)). The 65 texts are listed here with their full keys; other chapters shorten the message keys, for example `fuel.low` for `message.ts_floatingbase.fuel.low`. `%s` stands for a value, filled in from left to right.
+**CFG-4.** The mod has English texts only (`en_us`). They are generated ([PLT-11](01-platform.md#data-generation)). The 67 texts are listed here with their full keys; other chapters shorten the message keys, for example `fuel.low` for `message.ts_floatingbase.fuel.low`. `%s` stands for a value, filled in from left to right.
 
 ### Items, entities and tab
 
@@ -104,6 +104,8 @@ The passenger limits can't go above the number of seats in the model.
 | `message.ts_floatingbase.fire_rocket.too_close` | Too close to blocks to fire a rocket: %s blocks away, %s needed |
 | `message.ts_floatingbase.fuel.empty` | Out of fuel: %s electricity left |
 | `message.ts_floatingbase.fuel.low` | Low fuel: %s FB Fuel left |
+| `message.ts_floatingbase.get_off.tap` | To get off, tap Sneak instead of holding it |
+| `message.ts_floatingbase.get_off.wait` | The base has just come down: wait a moment, then tap Sneak to get off |
 | `message.ts_floatingbase.shrink.occupied` | Can't shrink a floating base with players or mobs on board |
 | `message.ts_floatingbase.ticket.boarded` | %s boarded the floating base |
 | `message.ts_floatingbase.ticket.cannot_board` | %s can't ride a floating base |

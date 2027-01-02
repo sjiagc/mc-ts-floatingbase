@@ -91,7 +91,7 @@ Texts have no shadow. Tab numbers are at y = 7, or 5 on the selected tab, centre
 | Message | Sent when | The server |
 |---|---|---|
 | `open_panel` | Ctrl + P on a base | Opens the panel, if the player is on a base |
-| `get_off` | The driver taps Sneak at the water's surface | Lets the player off, if it's safe ([PAS-21](04-passengers.md#getting-off)) |
+| `get_off` | The driver taps Sneak ([CLI-8](07-client.md#sneak)) | Lets the player off, if it's safe ([PAS-21](04-passengers.md#getting-off)) |
 | `fire_rocket` | Ctrl + left click with an FB Sight on a base | Fires, if allowed ([RKT-2](05-rockets.md#firing)) |
 
 Everything else uses vanilla's own mechanisms: entity data, menu data and buttons, and vehicle movement.
