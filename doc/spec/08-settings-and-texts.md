@@ -47,6 +47,7 @@ The passenger limits can't go above the number of seats in the model.
 |---|---|
 | `item.ts_floatingbase.fb.stored_electricity` | Electricity: %s |
 | `item.ts_floatingbase.fb.stored_fuel` | Fuel: %s |
+| `item.ts_floatingbase.fb.stored_misc` | Misc: %s |
 | `item.ts_floatingbase.fb.stored_rockets` | Rockets: %s |
 
 ### Advancements
@@ -77,6 +78,8 @@ The passenger limits can't go above the number of seats in the model.
 | `ui.ts_floatingbase.panel.fuel` | Fuel |
 | `ui.ts_floatingbase.panel.fuel_button` | Fuel |
 | `ui.ts_floatingbase.panel.fuel_chest` | Fuel Chest |
+| `ui.ts_floatingbase.panel.misc_button` | Misc |
+| `ui.ts_floatingbase.panel.misc_chest` | Misc Chest |
 | `ui.ts_floatingbase.panel.rocket_button` | Rocket |
 | `ui.ts_floatingbase.panel.rocket_chest` | Rocket Chest |
 

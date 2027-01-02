@@ -9,7 +9,7 @@ The base is [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java), a dir
 | Field | Where it lives | Purpose |
 |---|---|---|
 | `DATA_ELECTRICITY` | Synced, saved | Electricity ([VEH-14](../spec/03-base.md#electricity)) |
-| `fuelInventory`, `rocketInventory` | Server, saved | The two chests |
+| `fuelInventory`, `rocketInventory`, `miscInventory` | Server, saved | The three chests |
 | `fuelWarning` | Server | Low-fuel messages |
 | `lastRocketFired` | Server | Cooldown, in game time |
 | `lastChargedPosition`, `lastChargedYRot` | Server | Where electricity was last charged |

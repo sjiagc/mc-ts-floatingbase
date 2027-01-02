@@ -17,7 +17,7 @@ Always update the specification along with the code. Beyond that:
 | The number of player chests | `INVENTORY_COUNT` in `FbEntity`; check that the tabs still fit |
 | The rocket model's length or nozzle | `SCALE` in `FbRocketRenderer`; `NOZZLE_DISTANCE` in `FbRocketEntity` |
 | Saved keys of the base | The tooltip in `FbItem`, which reads them |
-| A network message | `PROTOCOL_VERSION` in `FbNetwork` |
+| A network message, or the chest IDs in `FbPanelMenu` | `PROTOCOL_VERSION` in `FbNetwork`; for the IDs also `bot/panel.ts` |
 | Anything in `data` | Run `./gradlew runData` |
 | ts-common | Run `./gradlew publish` there, then rebuild this mod |
 | The Floating Base icon or the TS icon | Run `gen_mod_icon.py` |

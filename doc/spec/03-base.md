@@ -125,9 +125,10 @@ It never goes below 0. All passengers count, players and mobs. An empty base mov
 | `electricity` | Float |
 | `fuelInventory` | The fuel chest, in vanilla's container format (`Items`) |
 | `rocketInventory` | The rocket chest, the same way |
+| `miscInventory` | The misc chest, the same way |
 
 Missing keys load as 0 or empty. Passengers are saved by vanilla.
 
-**VEH-25.** The data component `ts_floatingbase:stored_base` on a Floating Base item holds the same three keys as a custom data tag. It is saved, and also sent to clients. **Why:** the tooltip needs it, and moving an item in a Creative inventory would otherwise erase it.
+**VEH-25.** The data component `ts_floatingbase:stored_base` on a Floating Base item holds the same four keys as a custom data tag. It is saved, and also sent to clients. **Why:** the tooltip needs it, and moving an item in a Creative inventory would otherwise erase it.
 
 **VEH-26.** Shrinking a base writes this component, and placing the item reads it back. The players' own chests aren't part of it.

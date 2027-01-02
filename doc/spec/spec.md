@@ -50,7 +50,7 @@ Class names are not part of the specification, except where a chapter says so. H
 | Window seat | Any player seat except the driver's |
 | Mob | Any living entity that isn't a player |
 | Electricity | The base's stored energy, a number that isn't capped |
-| Fuel chest, rocket chest | The two chests that belong to a base |
+| Fuel chest, rocket chest, misc chest | The three chests that belong to a base |
 | Player's chests | Chests 1 to 9, which belong to each player and open from any base |
 | Panel | The control panel screen |
 | Firing line | The line a shooter was looking along when they fired |

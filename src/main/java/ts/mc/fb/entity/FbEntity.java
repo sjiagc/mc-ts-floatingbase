@@ -73,7 +73,8 @@ import ts.mc.fb.setup.FbItems;
 
 /**
  * The floating base: a double-decker cat bus for up to 5 players (upper deck) and 4 other mobs (lower deck). It
- * floats on and dives under water, flies on electricity made from fuel in its fuel chest, and carries 10 extra chests.
+ * floats on and dives under water, flies on electricity made from fuel in its fuel chest, and has a rocket chest and
+ * a misc chest.
  */
 public class FbEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -81,6 +82,7 @@ public class FbEntity extends Entity {
     private static final String NBT_KEY_ELECTRICITY = "electricity";
     private static final String NBT_KEY_FUEL_INVENTORY = "fuelInventory";
     public static final String NBT_KEY_ROCKET_INVENTORY = "rocketInventory";
+    public static final String NBT_KEY_MISC_INVENTORY = "miscInventory";
 
     private static final double MOMENTUM = 0.05F;
     /** How many chests of their own each player has (see {@link FbPlayerChests}), shown as tabs 1 to 9 in the panel. */
@@ -142,6 +144,7 @@ public class FbEntity extends Entity {
 
     private final FbFuelInventory fuelInventory;
     private final FbInventory rocketInventory;
+    private final FbInventory miscInventory;
     private final FbFuelWarning fuelWarning = new FbFuelWarning(this);
     // Driver input, set on the driving client by the key bindings.
     private boolean rising;
@@ -168,13 +171,14 @@ public class FbEntity extends Entity {
         super(type, level);
         fuelInventory = new FbFuelInventory(this);
         rocketInventory = new FbInventory(this);
+        miscInventory = new FbInventory(this);
     }
 
     // ---- Inventories -------------------------------------------------------------------------------------------
 
     /**
-     * Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST}, {@link FbPanelMenu#ROCKET_CHEST}, or
-     * one of the player's own chests ({@link FbPanelMenu#playerChest}).
+     * Opens the control panel showing {@code chest}: {@link FbPanelMenu#FUEL_CHEST}, {@link FbPanelMenu#ROCKET_CHEST},
+     * {@link FbPanelMenu#MISC_CHEST}, or one of the player's own chests ({@link FbPanelMenu#playerChest}).
      */
     public void openPanel(ServerPlayer player, int chest) {
         player.openMenu(new SimpleMenuProvider(
@@ -184,14 +188,16 @@ public class FbEntity extends Entity {
     }
 
     /**
-     * The base's own chests: the fuel chest for {@link FbPanelMenu#FUEL_CHEST} and the rocket chest for
-     * {@link FbPanelMenu#ROCKET_CHEST}. Chests 1 to 9 belong to each player instead (see {@link FbPlayerChests}).
+     * The base's own chests: the fuel chest for {@link FbPanelMenu#FUEL_CHEST}, the rocket chest for
+     * {@link FbPanelMenu#ROCKET_CHEST} and the misc chest for {@link FbPanelMenu#MISC_CHEST}. Chests 1 to 9 belong to each player instead (see {@link FbPlayerChests}).
      */
     public SimpleContainer getChest(int chest) {
         if (chest == FbPanelMenu.FUEL_CHEST)
             return fuelInventory.getContainer();
         if (chest == FbPanelMenu.ROCKET_CHEST)
             return rocketInventory.getContainer();
+        if (chest == FbPanelMenu.MISC_CHEST)
+            return miscInventory.getContainer();
         throw new IllegalArgumentException("Not one of the base's own chests: " + chest);
     }
 
@@ -967,6 +973,7 @@ public class FbEntity extends Entity {
         setElectricity(input.getFloatOr(NBT_KEY_ELECTRICITY, 0.0F));
         fuelInventory.load(input.childOrEmpty(NBT_KEY_FUEL_INVENTORY));
         rocketInventory.load(input.childOrEmpty(NBT_KEY_ROCKET_INVENTORY));
+        miscInventory.load(input.childOrEmpty(NBT_KEY_MISC_INVENTORY));
     }
 
     @Override
@@ -974,6 +981,7 @@ public class FbEntity extends Entity {
         output.putFloat(NBT_KEY_ELECTRICITY, getElectricity());
         fuelInventory.save(output.child(NBT_KEY_FUEL_INVENTORY));
         rocketInventory.save(output.child(NBT_KEY_ROCKET_INVENTORY));
+        miscInventory.save(output.child(NBT_KEY_MISC_INVENTORY));
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------------------

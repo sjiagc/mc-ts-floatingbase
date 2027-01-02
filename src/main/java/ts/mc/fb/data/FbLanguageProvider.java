@@ -30,6 +30,7 @@ public class FbLanguageProvider extends LanguageProvider {
         add("item.ts_floatingbase.fb.stored_electricity", "Electricity: %s");
         add("item.ts_floatingbase.fb.stored_fuel", "Fuel: %s");
         add("item.ts_floatingbase.fb.stored_rockets", "Rockets: %s");
+        add("item.ts_floatingbase.fb.stored_misc", "Misc: %s");
         add(FbEntities.BASE.get(), "Floating Base");
         add(FbEntities.ROCKET.get(), "FB Rocket");
 
@@ -49,8 +50,10 @@ public class FbLanguageProvider extends LanguageProvider {
         add("ui.ts_floatingbase.panel", "Floating Base Panel");
         add("ui.ts_floatingbase.panel.fuel_chest", "Fuel Chest");
         add("ui.ts_floatingbase.panel.rocket_chest", "Rocket Chest");
+        add("ui.ts_floatingbase.panel.misc_chest", "Misc Chest");
         add("ui.ts_floatingbase.panel.fuel_button", "Fuel");
         add("ui.ts_floatingbase.panel.rocket_button", "Rocket");
+        add("ui.ts_floatingbase.panel.misc_button", "Misc");
         add("ui.ts_floatingbase.panel.chest", "Chest %s");
         add("ui.ts_floatingbase.panel.electricity", "Electricity");
         add("ui.ts_floatingbase.panel.electricity_tooltip", "Electricity: %s / %s");

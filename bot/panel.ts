@@ -3,14 +3,14 @@
 import type { Bot, Item } from 'mc-ts-bot'
 
 type Window = NonNullable<Bot['currentWindow']>
-/** The base's fuel or rocket chest, or 1 to 9 of the bot's own. */
-export type Chest = 'fuel' | 'rocket' | number
+/** The base's fuel, rocket or misc chest, or 1 to 9 of the bot's own. */
+export type Chest = 'fuel' | 'rocket' | 'misc' | number
 
 const PANEL = 'ts_floatingbase:panel'
 
 // FbPanelMenu: the chests' numbers, the only item some take, its data values, and its slots before the player's.
-const CHESTS = { fuel: 0, rocket: 1 }
-const FIRST_PLAYER_CHEST = 2
+const CHESTS = { fuel: 0, rocket: 1, misc: 2 }
+const FIRST_PLAYER_CHEST = 3
 const PLAYER_CHESTS = 9
 const ONLY_ITEM: Record<number, string> = { [CHESTS.fuel]: 'ts:fb_fuel', [CHESTS.rocket]: 'ts:fb_rocket' }
 const DATA_SELECTED = 0
@@ -64,7 +64,7 @@ export class Panel {
   /** The items in the chest that's shown. */
   items (): Item[] { return this.#window.slots.slice(0, CHEST_SLOTS).filter(item => item !== null) }
 
-  /** Shows a chest: 'fuel' or 'rocket' of the base, or 1 to 9 of the bot's own. */
+  /** Shows a chest: 'fuel', 'rocket' or 'misc' of the base, or 1 to 9 of the bot's own. */
   async select (chest: Chest): Promise<void> {
     const isOwn = typeof chest === 'number' && Number.isInteger(chest) && chest >= 1 && chest <= PLAYER_CHESTS
     const id = isOwn ? FIRST_PLAYER_CHEST + chest - 1 : CHESTS[chest as keyof typeof CHESTS]

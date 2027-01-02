@@ -56,7 +56,7 @@ Only the driver, the first on board, can fly. All of this needs electricity.
 
 | Function | Does |
 |---|---|
-| `select(chest)` | Shows `'fuel'`, `'rocket'`, or the bot's own chest 1 to 9 |
+| `select(chest)` | Shows `'fuel'`, `'rocket'`, `'misc'`, or the bot's own chest 1 to 9 |
 | `items()`, `fuelCount` | What's in the chest shown, and how much fuel is in the fuel chest |
 | `deposit(name, count)`, `withdraw(name, count)` | Moves items into or out of the chest shown |
 | `close()` | Closes the panel |

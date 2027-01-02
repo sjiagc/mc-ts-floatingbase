@@ -16,7 +16,7 @@
     "ts:fb_rocket": { "width": 0.45, "height": 0.45, "data": ["firing_direction", "firing_point"] }
   },
   "channels": {
-    "version": "2",
+    "version": "3",
     "serverbound": ["ts_floatingbase:open_panel", "ts_floatingbase:get_off", "ts_floatingbase:fire_rocket"]
   },
   "components": { "ts_floatingbase:stored_base": "nbt" },

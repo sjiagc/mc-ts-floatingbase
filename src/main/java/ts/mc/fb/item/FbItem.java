@@ -42,7 +42,7 @@ public class FbItem extends Item {
         super(properties);
     }
 
-    /** For an item from a shrunk base: its stored electricity, fuel and rockets. */
+    /** For an item from a shrunk base: its stored electricity, fuel and rockets, and how many items its misc chest has. */
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> builder, TooltipFlag flag) {
@@ -63,11 +63,15 @@ public class FbItem extends Item {
             if (type == FbItems.ROCKET.get())
                 rockets += item.getIntOr("count", 1);
         }
+        int misc = 0;
+        for (CompoundTag item : tag.getCompoundOrEmpty(FbEntity.NBT_KEY_MISC_INVENTORY).getListOrEmpty("Items").compoundStream().toList())
+            misc += item.getIntOr("count", 1);
 
         builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_electricity", String.format(Locale.ROOT, "%,d", electricity))
                 .withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_fuel", fuel).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_rockets", rockets).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("item.ts_floatingbase.fb.stored_misc", misc).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

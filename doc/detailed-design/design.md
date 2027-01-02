@@ -44,7 +44,7 @@ flowchart TB
     data -- recipes, models, texts --> items
 ```
 
-The base entity is the centre: it owns movement, electricity, passengers and its two chests. Everything else feeds it input, shows it, or reacts to its passengers.
+The base entity is the centre: it owns movement, electricity, passengers and its three chests. Everything else feeds it input, shows it, or reacts to its passengers.
 
 ## Main decisions
 
@@ -107,7 +107,7 @@ Classes are under `src/main/java/ts/mc/fb`.
 | RKT-1 to RKT-7 | [FbEntity](../../src/main/java/ts/mc/fb/entity/FbEntity.java): `fireRocket` |
 | RKT-8 to RKT-23 | [FbRocketEntity](../../src/main/java/ts/mc/fb/entity/FbRocketEntity.java), [FbRocketRenderer](../../src/main/java/ts/mc/fb/client/render/FbRocketRenderer.java) |
 | RKT-24 | [FbRocketExplosionParticles](../../src/main/java/ts/mc/fb/client/render/FbRocketExplosionParticles.java), [FbRocketEntity](../../src/main/java/ts/mc/fb/entity/FbRocketEntity.java) |
-| PNL-1 to PNL-3 | [FbInventory](../../src/main/java/ts/mc/fb/entity/FbInventory.java), [FbFuelInventory](../../src/main/java/ts/mc/fb/entity/FbFuelInventory.java), [FbPlayerChests](../../src/main/java/ts/mc/fb/entity/FbPlayerChests.java) |
+| PNL-1 to PNL-3, PNL-18 | [FbInventory](../../src/main/java/ts/mc/fb/entity/FbInventory.java), [FbFuelInventory](../../src/main/java/ts/mc/fb/entity/FbFuelInventory.java), [FbPlayerChests](../../src/main/java/ts/mc/fb/entity/FbPlayerChests.java) |
 | PNL-4 to PNL-9 | [FbPanelMenu](../../src/main/java/ts/mc/fb/menu/FbPanelMenu.java) |
 | PNL-10 to PNL-13 | [FbPanelScreen](../../src/main/java/ts/mc/fb/client/gui/FbPanelScreen.java) |
 | PNL-14 to PNL-16 | [FbItemHandler](../../src/main/java/ts/mc/fb/entity/FbItemHandler.java) |

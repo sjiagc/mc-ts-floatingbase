@@ -32,7 +32,7 @@ Fuel, shrink ray, rocket and sight have no behaviour of their own when used. Non
 
 **ITM-4.** A custom name on the item becomes the base's name. Contents stored on the item are restored to the base ([VEH-26](03-base.md#saving)).
 
-**ITM-5.** An item with stored contents shows three grey tooltip lines: electricity (whole number, thousands separated by commas), the number of FB Fuel in the fuel chest, and the number of FB Rockets in the rocket chest. An item without stored contents shows none.
+**ITM-5.** An item with stored contents shows four grey tooltip lines: electricity (whole number, thousands separated by commas), the number of FB Fuel in the fuel chest, the number of FB Rockets in the rocket chest, and the number of items in the misc chest. An item without stored contents shows none.
 
 ## Shrinking a base
 

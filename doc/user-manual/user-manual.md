@@ -1,6 +1,6 @@
 # TS Floating Base: user manual
 
-TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest and a rocket chest, plus 9 chests of your own that you can open from any base. It fires rockets shaped like a cat's paw.
+TS Floating Base adds a large vehicle for Minecraft 26.3 (NeoForge): a double-decker cat bus. It floats on water, dives under it, and flies on electricity made from fuel. It seats up to 5 players on the upper deck and 4 mobs on the lower deck, and has a fuel chest, a rocket chest and a misc chest, plus 9 chests of your own that you can open from any base. It fires rockets shaped like a cat's paw.
 
 ![The floating base from the side and from the front](images/outside.svg)
 
@@ -203,21 +203,22 @@ Any player on board with an **FB Sight** in their main hand can **Ctrl + left cl
 
 ## Storage
 
-The control panel (Ctrl + P on board, or sneak and right-click from outside) shows 12 chests with 54 slots each:
+The control panel (Ctrl + P on board, or sneak and right-click from outside) shows 13 chests with 54 slots each:
 
 - **Fuel chest and rocket chest:** these belong to the base. Everyone who opens this base's panel shares them. Click **Fuel** under the fuel count, or **Rocket** under that. The panel opens on the fuel chest. The fuel chest only takes FB Fuel and the rocket chest only takes FB Rockets. Anything else already in them from an older version stays there until you take it out.
+- **Misc chest:** this also belongs to the base and is shared, for anything else you want to keep on board. Click **Misc** under **Rocket**. It doesn't take Floating Bases, shulker boxes or bundles.
 - **Chests 1 to 9:** these belong to you, like an ender chest. Click the numbered tabs above the chest grid to switch between them. Each player sees only their own, and you see the same items from the panel of any base. They stay with you when you die, and they aren't affected when a base is shrunk or lost.
 
 The panel works like a large chest, including shift-clicking items between the chest and your inventory. It closes if you move more than 12 blocks away from the base, or if the base is removed.
 
-**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's fuel and rocket chests, but not anyone's chests 1 to 9:
+**Hoppers and pipes.** Hoppers, droppers and item pipes from other mods can reach the base's fuel, rocket and misc chests, but not anyone's chests 1 to 9:
 
-- **Putting items in:** FB Fuel goes into the fuel chest and FB Rockets into the rocket chest. Nothing else is taken.
-- **Taking items out:** items come out of the rocket chest first, then the fuel chest.
+- **Putting items in:** FB Fuel goes into the fuel chest and FB Rockets into the rocket chest. If that chest is full, they wait in the hopper. Everything else goes into the misc chest, except what it doesn't take.
+- **Taking items out:** items come out of the rocket chest first, then the fuel chest, then the misc chest. So a hopper below a base empties all three.
 
 ## Picking a base back up
 
-Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. The base has to be empty: with any player or mob on board, nothing happens and a message says why. Let mobs off with FB Tickets first. That item keeps the base's electricity and the contents of its fuel and rocket chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
+Stand off the base, hold a **FB Shrink Ray** in your main hand, and hit the base. It turns back into a Floating Base item. The base has to be empty: with any player or mob on board, nothing happens and a message says why. Let mobs off with FB Tickets first. That item keeps the base's electricity and the contents of its fuel, rocket and misc chests; hover over it to see them. Place it again and everything is still there. Your chests 1 to 9 are yours, not the base's, so shrinking a base doesn't touch them.
 
 Hitting a base with anything else, or while you're on board, does nothing. This is also true in Creative mode. If the `entity_drops` game rule is off, the base disappears without dropping its item, and its contents are lost.
 

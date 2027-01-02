@@ -38,7 +38,7 @@ This describes the `bot` folder completely enough to generate it. The folder is 
     "ts:fb_rocket": { "width": 0.45, "height": 0.45, "data": ["firing_direction", "firing_point"] }
   },
   "channels": {
-    "version": "2",
+    "version": "3",
     "serverbound": ["ts_floatingbase:open_panel", "ts_floatingbase:get_off", "ts_floatingbase:fire_rocket"]
   },
   "components": { "ts_floatingbase:stored_base": "nbt" },
@@ -163,17 +163,17 @@ It's afloat if there's water at its position, and neither water nor a block with
 
 | Member | Does |
 |---|---|
-| `select(chest)` | Shows `fuel`, `rocket`, or the bot's own chest 1 to 9 |
+| `select(chest)` | Shows `fuel`, `rocket`, `misc`, or the bot's own chest 1 to 9 |
 | `items()` | The items in the chest shown |
 | `fuelCount` | The fuel in the fuel chest, whichever chest is shown |
 | `deposit(name, count)`, `withdraw(name, count)` | Moves items between the chest shown and the bot's inventory |
 | `close()` | Closes the panel |
 
-**BOT-28.** The chests' numbers are 0 for `fuel`, 1 for `rocket`, and 2 to 10 for the bot's own 1 to 9. `select` sends the number as a menu button click (the packet `enchant_item`). It waits until data value 0 has that number, at most 60 ticks. By then the slots are right too, because the server sends them first. If the chest is shown already, it does nothing.
+**BOT-28.** The chests' numbers are 0 for `fuel`, 1 for `rocket`, 2 for `misc`, and 3 to 11 for the bot's own 1 to 9. `select` sends the number as a menu button click (the packet `enchant_item`). It waits until data value 0 has that number, at most 60 ticks. By then the slots are right too, because the server sends them first. If the chest is shown already, it does nothing.
 
 **BOT-29.** Slots 0 to 53 are the chest, and 54 to 89 the bot's inventory.
 
-**BOT-30.** `deposit` fails for items the chest doesn't take: `fuel` takes only `ts:fb_fuel`, and `rocket` only `ts:fb_rocket`.
+**BOT-30.** `deposit` fails for items the chest doesn't take: `fuel` takes only `ts:fb_fuel`, and `rocket` only `ts:fb_rocket`. For `misc`, the server refuses the items in [PNL-18](06-panel.md#chests).
 
 ## Example script
 
@@ -194,7 +194,7 @@ It's afloat if there's water at its position, and neither water nor a block with
 | Test | Checks |
 |---|---|
 | **BT-1** | `check-plugin` of mc-ts-bot passes |
-| **BT-2** | A bot places a base, can't fly without electricity, and fuels it. It can't fire without rockets, and moves rockets into and out of the rocket chest. It flies over a wall to a target, stops a flight, hits a block with a rocket, lands and gets off. The server has the base within 1 block of the target |
+| **BT-2** | A bot places a base, can't fly without electricity, and fuels it. It can't fire without rockets, and moves rockets into and out of the rocket chest, and one into the misc chest. It flies over a wall to a target, stops a flight, hits a block with a rocket, lands and gets off. The server has the base within 1 block of the target |
 | **BT-3** | Getting off in the air fails. So does shrinking a base with a mob on board, with the mod's message |
 | **BT-4** | The item of a shrunk base has the stored base |
 | **BT-5** | A base with two bots lands on water. The passenger moves with it, can't turn it, and becomes the driver when the first gets off |

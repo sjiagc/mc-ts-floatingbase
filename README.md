@@ -1,6 +1,6 @@
 # TS Floating Base
 
-A NeoForge mod for Minecraft 26.3 that adds the floating base: a double-decker cat bus that floats on water, dives under it, and flies on electricity made from fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest and a rocket chest; each player also has 9 chests of their own, opened from any base. It fires rockets shaped like a cat's paw.
+A NeoForge mod for Minecraft 26.3 that adds the floating base: a double-decker cat bus that floats on water, dives under it, and flies on electricity made from fuel. It seats 5 players on the upper deck and 4 mobs on the lower deck, and carries a fuel chest, a rocket chest and a misc chest; each player also has 9 chests of their own, opened from any base. It fires rockets shaped like a cat's paw.
 
 ## Documentation
 

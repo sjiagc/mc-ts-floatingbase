@@ -47,7 +47,7 @@ classDiagram
     Projectile <|-- FbRocketEntity
     FbInventory <|-- FbFuelInventory
     FbEntity *-- FbFuelInventory : fuel chest
-    FbEntity *-- FbInventory : rocket chest
+    FbEntity *-- FbInventory : rocket chest, misc chest
     FbEntity *-- FbFuelWarning
     FbEntity *-- FbItemHandler : for hoppers
     FbEntity ..> FbRocketEntity : launches

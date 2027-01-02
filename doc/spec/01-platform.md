@@ -33,7 +33,7 @@
 
 **PLT-2.** The mod metadata (`neoforge.mods.toml`) is a template in `src/main/templates/META-INF`, filled in from `gradle.properties` at build time. It declares:
 
-- the description: "A large floating vehicle that sails on water, dives under it and flies on electricity made from fuel. Carries up to 5 players and 4 mobs, with a fuel chest, a rocket chest, and 9 chests of each player's own.";
+- the description: "A large floating vehicle that sails on water, dives under it and flies on electricity made from fuel. Carries up to 5 players and 4 mobs, with a fuel chest, a rocket chest, a misc chest, and 9 chests of each player's own.";
 - the icon `ts_floatingbase.png` with `iconBlur=false`;
 - three required dependencies on both sides: `neoforge` (`[26.3.0.100,)`), `minecraft` (`[26.3]`) and `ts_common` (`[1.0.0-26.3,)`, loaded before this mod: `ordering="AFTER"`).
 

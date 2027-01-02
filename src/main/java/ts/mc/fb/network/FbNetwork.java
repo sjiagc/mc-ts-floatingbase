@@ -17,7 +17,7 @@ import ts.mc.fb.menu.FbPanelMenu;
  * vanilla's menu button click instead (see FbPanelMenu#clickMenuButton).
  */
 public final class FbNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
 
     private FbNetwork() {
     }

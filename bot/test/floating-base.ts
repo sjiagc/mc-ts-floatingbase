@@ -54,6 +54,10 @@ export default (kit: Kit, test: PluginTest): void => {
     await rockets.withdraw('ts:fb_rocket', 1)
     await kit.settle()
     assert.deepEqual(rockets.items().map(({ name, count }) => [name, count]), [['ts:fb_rocket', 4]])
+    await rockets.select('misc')
+    await rockets.deposit('ts:fb_rocket', 1)
+    await kit.settle()
+    assert.deepEqual(rockets.items().map(({ name, count }) => [name, count]), [['ts:fb_rocket', 1]])
     rockets.close()
 
     await server.command(`fill 4 ${FLOOR} 14 12 ${FLOOR + 12} 15 stone`) // a wall in the way

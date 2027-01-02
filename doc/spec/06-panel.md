@@ -10,21 +10,24 @@ Previous: [Rockets](05-rockets.md) · [Contents](spec.md) · Next: [Client](07-c
 |---|---|---|---|
 | Fuel chest | The base, shared by everyone | Only FB Fuel | On the base |
 | Rocket chest | The base, shared by everyone | Only FB Rockets | On the base |
+| Misc chest | The base, shared by everyone | Anything except the items in PNL-18 | On the base |
 | Chests 1 to 9 | Each player | Anything | On the player |
 
 **PNL-2.** The restriction applies when items are put in: by hand, by shift-click and by hoppers. It does not apply on loading, so other items already in a chest stay until someone takes them out. Fuel that isn't FB Fuel is never burned.
 
 **PNL-3.** A player's chests work like an ender chest: the same items from every base, visible only to that player, kept on death, and untouched when a base is shrunk or lost. They are the player attachment `ts_floatingbase:player_chests`, with the keys `chest_00` to `chest_08`, each in vanilla's container format. They exist only on the server.
 
+**PNL-18.** The misc chest refuses Floating Base items, bundles, and every item that vanilla keeps out of shulker boxes, such as shulker boxes themselves. **Why:** its contents are stored in the item of a shrunk base. Bases could otherwise be nested without limit, directly or inside a container, and the item's data would grow too big. Empty bundles are refused too, because a bundle can be filled while it lies in a slot.
+
 ## Panel behaviour
 
 **PNL-4.** The panel opens on the fuel chest. It opens with Ctrl + P on board, for any player, or by sneaking and right-clicking a base.
 
-**PNL-5.** It shows one chest at a time in a single grid, plus the player's inventory. Chests have these IDs: 0 the fuel chest, 1 the rocket chest, 2 to 10 the player's chests 1 to 9.
+**PNL-5.** It shows one chest at a time in a single grid, plus the player's inventory. Chests have these IDs: 0 the fuel chest, 1 the rocket chest, 2 the misc chest, 3 to 11 the player's chests 1 to 9.
 
 **PNL-6.** Switching chests uses vanilla's menu button click with the chest ID as the button. Other IDs are refused. The server then resends the slots by itself.
 
-**PNL-7.** Shift-click moves items between the chest shown and the inventory. From the chest they fill the inventory from its end. The restriction in PNL-1 must be checked here too, because vanilla's stack merging doesn't ask the slot.
+**PNL-7.** Shift-click moves items between the chest shown and the inventory. From the chest they fill the inventory from its end. The restrictions in PNL-1 and PNL-18 must be checked here too, because vanilla's stack merging doesn't ask the slot.
 
 **PNL-8.** The panel closes when the base is gone or the player is more than 12 blocks from it, whichever chest is shown.
 
@@ -49,9 +52,10 @@ All positions are in GUI pixels from the panel's top left corner. The panel is 2
 | "Fuel" | 6, 142 | | |
 | FB Fuel icon | 8, 153 | 16 × 16 | |
 | Fuel amount | 28, 157 | | "× " and the number |
-| Fuel button | 4, 178 | 60 × 20 | Shows the fuel chest |
-| Rocket button | 4, 200 | 60 × 20 | Shows the rocket chest |
-| Name of the chest shown | 72, 22 | | Fuel Chest, Rocket Chest or Chest n |
+| Fuel button | 4, 172 | 60 × 20 | Shows the fuel chest |
+| Rocket button | 4, 193 | 60 × 20 | Shows the rocket chest |
+| Misc button | 4, 214 | 60 × 20 | Shows the misc chest |
+| Name of the chest shown | 72, 22 | | Fuel Chest, Rocket Chest, Misc Chest or Chest n |
 | "Inventory" | 72, 144 | | |
 
 **PNL-11.** The button of the chest shown is disabled. The selected tab is drawn on top of the chest texture so that it joins it; the others are drawn behind. Clicking a tab plays the button sound. A tab's click area is 16 wide and 16 tall, from y = 0.
@@ -80,13 +84,13 @@ Texts have no shadow. Tab numbers are at y = 7, or 5 on the selected tab, centre
 
 **PNL-14.** Hoppers, droppers and other mods' pipes reach the base through NeoForge's item capabilities `Capabilities.Item.ENTITY` and `ENTITY_AUTOMATION`, from every side.
 
-**PNL-15.** They see 108 slots: the rocket chest (0 to 53), then the fuel chest (54 to 107). They put only FB Rockets in the first and only FB Fuel in the second. They take out anything, rocket chest first. They never reach players' chests, since they can't tell whose to use.
+**PNL-15.** They see 162 slots: the rocket chest (0 to 53), the fuel chest (54 to 107), then the misc chest (108 to 161). They put only FB Rockets in the first, only FB Fuel in the second, and anything else that PNL-18 allows in the third. FB Rockets and FB Fuel never go into the misc chest this way, even when their own chest is full. They take out anything, in the order of the slots. They never reach players' chests, since they can't tell whose to use.
 
 **PNL-16.** NeoForge's combined handler, when given an item without a slot, passes it to the first chest with room and skips the per-slot check. Insert slot by slot instead.
 
 ## Network messages
 
-**PNL-17.** There are three messages, all from client to server and all empty. The protocol version is `2`. The server checks each again and ignores it when it doesn't apply.
+**PNL-17.** There are three messages, all from client to server and all empty. The protocol version is `3`. It also goes up when the chest IDs in PNL-5 change, so that an old client can't open the wrong chest. The server checks each again and ignores it when it doesn't apply.
 
 | Message | Sent when | The server |
 |---|---|---|
